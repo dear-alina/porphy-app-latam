@@ -1,0 +1,219 @@
+# Requisitos no funcionales
+
+## Cuadro de requisitos no funcionales
+
+| ID | Nombre |
+|---|---|
+| RNF-01 | Qué datos se guardan y por qué |
+| RNF-02 | Los datos viajan y se guardan cifrados |
+| RNF-03 | Entrar en la app y mantener la sesión |
+| RNF-04 | Registro de quién hizo qué |
+| RNF-05 | Nada del paciente sale hacia terceros |
+| RNF-06 | Proveedores, brechas y entrega forzosa |
+| RNF-07 | La frontera de lo regulado |
+| RNF-08 | Los datos del paciente y el contenido clínico nunca juntos |
+| RNF-09 | Un registro que dura años |
+| RNF-10 | Dónde viven los datos, y entornos separados |
+| RNF-11 | Fuentes externas sustituibles y funciones apagables |
+| RNF-12 | El servicio |
+| RNF-13 | La app funciona sin conexión |
+| RNF-14 | No se pierde nada |
+| RNF-15 | El espacio que ocupa |
+| RNF-16 | Rapidez |
+| RNF-17 | El contenido es dato, no páginas |
+| RNF-18 | Cómo se construye y se entrega la app |
+| RNF-19 | Accesibilidad mínima de esta versión |
+| RNF-20 | Ningún mensaje juzga al paciente |
+
+## Especificación
+
+#### RNF-01 · Qué datos se guardan y por qué
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-01 |
+| **Descripción** | El sistema debe guardar solo los datos que necesita lo que la persona pidió, clasificados según lo sensibles que sean, y tratar los de salud como datos sensibles según la ley de datos de cada país. |
+| **Criterio de aceptación** | Existe una lista de todos los datos que el sistema guarda, con su clasificación; ningún dato de salud se trata como uno corriente; no se guarda nada que no sostenga una función aprobada; antes de guardar un dato de salud, la persona ha dado su consentimiento expreso y aparte del resto de los términos, y queda constancia de cuándo lo dio. |
+
+> **Ejemplo: Perú.** Rige la Ley N.º 29733 con su reglamento, el DS 016-2024-JUS, vigente desde el
+> 31-03-2025 [1]. Los datos de salud son sensibles, y su tratamiento requiere consentimiento por
+> escrito, que puede ser una firma electrónica u otro medio que deje constancia [2].
+
+#### RNF-02 · Los datos viajan y se guardan cifrados
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-02 |
+| **Descripción** | El sistema debe cifrar los datos de la persona cuando viajan por la red, cuando están en el servidor y cuando están en el teléfono, con claves que no dependan solo de una contraseña. |
+| **Criterio de aceptación** | Ninguna comunicación viaja sin cifrar y ni un servidor ni un teléfono en manos de otra persona revelan el contenido; los textos escritos a mano se cifran en el teléfono con una clave que solo tienen sus teléfonos, y las alergias y el especialista quedan legibles para la tarjeta de urgencias; **Riesgo aceptado:** la copia local la protege el cifrado del sistema operativo, no una clave de la app. |
+
+#### RNF-03 · Entrar en la app y mantener la sesión
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-03 |
+| **Descripción** | El sistema debe permitir entrar solo con una cuenta de Google o de Apple, no exigir nunca la huella o el rostro como única forma de entrar y cerrar la sesión de forma segura cuando corresponda. |
+| **Criterio de aceptación** | Una persona entra con su cuenta de Google o de Apple, y no hay otra vía de acceso; quien no puede o no quiere usar biometría entra igual; la sesión no se puede reutilizar desde otro dispositivo. |
+
+#### RNF-04 · Registro de quién hizo qué
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-04 |
+| **Descripción** | El sistema debe llevar un registro inalterable de los accesos y los cambios sobre los datos de cada persona, sin información clínica en él. |
+| **Criterio de aceptación** | El registro permite reconstruir quién accedió y cuándo, no se puede modificar sin que se note, y leerlo entero no revela qué porfiria tiene nadie. |
+
+#### RNF-05 · Nada del paciente sale hacia terceros
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-05 |
+| **Descripción** | El sistema no debe enviar información de la persona a servicios de terceros: ni analíticas sobre contenido de salud, ni informes de fallos con sus datos, ni enlaces que lleven su tipo de porfiria, ni avisos que digan lo que registró. |
+| **Criterio de aceptación** | Capturando todo el tráfico de la app, ningún dato de salud ni identificador de la persona sale hacia un tercero; los avisos en la pantalla bloqueada no dicen síntomas, valores ni el nombre de la porfiria; la telemetría es anónima y se limita a la lista de sucesos publicada, y los informes de fallos solo salen con consentimiento; la ubicación para los datos de luz va redondeada a unos 10 km y sin identificador. |
+
+#### RNF-06 · Proveedores, brechas y entrega forzosa
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-06 |
+| **Descripción** | El sistema debe trabajar solo con proveedores bajo contrato para cualquier dato de la persona, estar preparado para detectar y notificar una brecha según la ley de cada país, y estar diseñado sabiendo que una autoridad puede exigir la entrega de los datos. |
+| **Criterio de aceptación** | Todo proveedor que toca datos de la persona tiene contrato firmado; existe un procedimiento de brecha con plazos; está documentado qué podría entregarse ante una exigencia legal, y es poco porque el servidor guarda poco. |
+
+#### RNF-07 · La frontera de lo regulado
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-07 |
+| **Descripción** | El sistema debe mantener separada, y reconocible en su construcción, la frontera entre lo que es acompañamiento y lo que sería software sanitario regulado. |
+| **Criterio de aceptación** | Ninguna función interpreta, diagnostica ni recomienda tratamiento; si alguna vez se cruzara esa línea, se puede identificar qué parte del sistema lo hace. |
+
+#### RNF-08 · Los datos del paciente y el contenido clínico nunca juntos
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-08 |
+| **Descripción** | El sistema debe guardar los datos de las personas y el contenido clínico en almacenes separados, de modo que quien edita el contenido no pueda llegar a los datos de nadie. |
+| **Criterio de aceptación** | Un editor de contenido no tiene ninguna vía de acceso a los datos de una persona, y publicar contenido no toca el registro de nadie; nadie del equipo de UPA Latinoamérica lee datos de una persona en producción: solo los sistemas, y un acceso de emergencia aprobado y registrado. |
+
+#### RNF-09 · Un registro que dura años
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-09 |
+| **Descripción** | El sistema debe conservar el registro de la persona mientras tenga cuenta, permitir consultarlo por fechas con rapidez, seguir funcionando cuando el modelo de datos evolucione y no dejar restos incoherentes al borrar. |
+| **Criterio de aceptación** | Un registro de varios años se consulta sin degradarse; una versión nueva no obliga a migraciones que rompan lo guardado; al borrar algo, nada queda apuntando a lo borrado. |
+
+#### RNF-10 · Dónde viven los datos, y entornos separados
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-10 |
+| **Descripción** | El sistema debe guardar los datos en el país de residencia que se configure, transferirlos fuera de él solo como lo permita la ley de datos de cada país, y mantener separados los entornos de desarrollo y producción, con datos sintéticos fuera de producción. |
+| **Criterio de aceptación** | El país de residencia de los datos se configura sin rehacer el sistema; está documentado a qué país viaja cada dato y con qué base legal se transfiere; ningún dato real aparece en un entorno de desarrollo o de pruebas, que usan solo datos sintéticos. |
+
+> **Ejemplo: Perú.** Antes de lanzar en Perú, se revisa con la Ley N.º 29733 y su reglamento [1] si
+> los datos pueden guardarse en otro país y con qué base legal se transfieren.
+
+#### RNF-11 · Fuentes externas sustituibles y funciones apagables
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-11 |
+| **Descripción** | El sistema debe aislar cada fuente externa detrás de su propia interfaz, para cambiarla, añadirla por país o apagarla sin tocar los datos de las personas, y permitir encender y apagar una función sin publicar una versión nueva en la tienda. |
+| **Criterio de aceptación** | Sustituir una fuente solo cambia su propia pieza; al apagar una función, la app sigue siendo coherente y no queda ningún botón que lleve a ninguna parte. |
+
+#### RNF-12 · El servicio
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-12 |
+| **Descripción** | El sistema debe ofrecer interfaces de servicio versionadas que no dupliquen un envío repetido, vigilarse sin mirar datos de las personas, cumplir un objetivo escrito de disponibilidad y de recuperación, y tener un coste acorde a una población de enfermedad rara. |
+| **Criterio de aceptación** | Disponibilidad del **99,5 % mensual**; ante un desastre, el servicio se restablece en **24 horas** con una pérdida máxima de **1 hora** de datos; la restauración de las copias de seguridad se ensaya dos veces al año; enviar dos veces lo mismo no duplica nada; los paneles de vigilancia no muestran datos de ninguna persona. |
+
+#### RNF-13 · La app funciona sin conexión
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-13 |
+| **Descripción** | El sistema debe guardar en el teléfono todo lo que la persona necesita (sus registros, su tarjeta de urgencias, sus tratamientos y el contenido de su tipo) y funcionar sin conexión, diciendo con calma qué está al día y qué no. |
+| **Criterio de aceptación** | Existe una lista escrita de lo que funciona sin conexión y se cumple; en modo avión la persona registra el día, abre su tarjeta y lee el contenido de su tipo; los recordatorios suenan igual; una caída del servidor no se nota en esos caminos; los avisos de «sin conexión» informan sin alarmar. |
+
+#### RNF-14 · No se pierde nada
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-14 |
+| **Descripción** | El sistema no debe perder nada de lo que la persona escribió, aunque se interrumpa, se quede sin batería, cambie de teléfono o de huso horario. |
+| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito; repetir la sincronización no duplica; al entrar en un teléfono nuevo, el anterior deja de mostrar datos y, si choca con un cambio posterior del nuevo, gana el nuevo y se avisa a la persona; un viaje entre husos horarios no cambia la fecha de un registro. |
+
+#### RNF-15 · El espacio que ocupa
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-15 |
+| **Descripción** | El sistema debe decir cuánto ocupan en el teléfono los datos y las fotos de la persona, y ofrecerle sacar las fotos más antiguas sin perder el registro escrito. |
+| **Criterio de aceptación** | La persona ve cuánto ocupa la app; al mover las fotos antiguas, el registro de esos días sigue completo y dice dónde están las fotos. |
+
+#### RNF-16 · Rapidez
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-16 |
+| **Descripción** | El sistema debe responder en los tiempos fijados en los caminos que importan, sin gastar batería ni datos de forma desproporcionada. |
+| **Criterio de aceptación** | La tarjeta de urgencias aparece en la pantalla bloqueada en **1,5 segundos**; abrir el registro del día y guardarlo tarda **menos de 1 segundo**; ver el historial o el calendario de un año, **menos de 2 segundos**; una corrección de contenido llega a un teléfono conectado en **menos de 1 hora**. Todo se mide en el teléfono de gama baja de referencia, no en el mejor. |
+
+#### RNF-17 · El contenido es dato, no páginas
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-17 |
+| **Descripción** | El sistema debe guardar el contenido clínico como datos con campos declarados, no como páginas maquetadas, con la regla de a quién se muestra viajando junto al contenido, las palabras fuera del código y los nueve tipos definidos en un archivo de datos. |
+| **Criterio de aceptación** | Un contenido sin sus tipos o sin fecha de revisión no se publica; cambiar a qué tipos se muestra algo no exige tocar código; cada pantalla puede decir qué versión del contenido mostró; ninguna palabra visible está incrustada en una imagen o un video. |
+
+#### RNF-18 · Cómo se construye y se entrega la app
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-18 |
+| **Descripción** | El sistema debe construirse con la lógica separada de la interfaz y una navegación sin callejones sin salida, probarse de forma automática en los nueve tipos y en un teléfono de gama baja definido, y entregarse de forma trazable, por fases y con vuelta atrás. |
+| **Criterio de aceptación** | Cada versión pasa sus pruebas automáticas, incluidas las de los nueve tipos y las de funcionamiento sin conexión, antes de publicarse; toda versión publicada se puede reconstruir y se sabe qué contiene; una versión se despliega por fases y se puede echar atrás; existe un procedimiento de incidente probado, y más de una persona sabe operar cada parte. |
+
+#### RNF-19 · Accesibilidad mínima de esta versión
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-19 |
+| **Descripción** | El sistema debe respetar el tamaño de letra elegido en el teléfono, usar botones grandes en el botón de emergencia y en el registro del día, no usar nunca el color como única forma de decir algo clínico y escribir siempre en lenguaje observable. |
+| **Criterio de aceptación** | Con el tamaño de letra del sistema al máximo, ninguna pantalla pierde información ni corta texto; el calendario de síntomas se entiende sin distinguir colores, porque cada día lleva su número; ningún texto interpreta, solo describe. |
+
+#### RNF-20 · Ningún mensaje juzga al paciente
+
+| Campo | Contenido |
+|---|---|
+| **ID** | RNF-20 |
+| **Descripción** | El sistema no debe, en ninguna pantalla ni aviso, contar los días sin síntomas, calificar el estado de la persona («estable», «inestable») ni reprocharle lo que no hizo («te saltaste un día», «perdiste tu racha»). |
+| **Criterio de aceptación** | En ninguna pantalla ni aviso de los nueve tipos y las dos familias aparece una cuenta de días sin síntomas, una calificación del día ni una frase que señale una omisión; la única cuenta es el total de días registrados, que solo baja si la persona borra registros; dejar de registrar no genera aviso ni penalización. |
+
+## Cifras comprometidas
+
+Son metas del proyecto. Se confirman cuando se elija la infraestructura de la región y se midan en
+el teléfono de gama baja de referencia.
+
+| Qué | Cifra |
+|---|---|
+| Tarjeta de urgencias en la pantalla bloqueada | 1,5 segundos |
+| Abrir el registro del día y guardarlo | menos de 1 segundo |
+| Historial o calendario de un año | menos de 2 segundos |
+| Una corrección de contenido llega a un teléfono conectado | menos de 1 hora |
+| Disponibilidad del servicio | 99,5 % mensual |
+| Recuperación ante desastre | 24 horas, con pérdida máxima de 1 hora de datos |
+| Borrado de la cuenta, copias de seguridad incluidas | 30 días |
+| Borrado por inactividad, con aviso previo | 2 años sin entrar |
+| Máximo de avisos no críticos al día | 3 |
+
+## Fuentes
+
+1. Autoridad Nacional de Protección de Datos Personales (Perú). *Nuevo reglamento de protección de
+   datos personales.* [gob.pe](https://www.gob.pe/institucion/anpd/campa%C3%B1as/128319-nuevo-reglamento-de-proteccion-de-datos-personales)
+2. Decreto Supremo N.º 016-2024-JUS, Reglamento de la Ley N.º 29733, Ley de Protección de Datos
+   Personales. [gob.pe](https://cdn.www.gob.pe/uploads/document/file/7568330/6426760-decreto-supremo-n-016-2024-jus-reglamento-de-la-ley-n-29733-ley-de-proteccion-de-datos-personales-publicado-nov-2024.pdf?v=1738386453)
