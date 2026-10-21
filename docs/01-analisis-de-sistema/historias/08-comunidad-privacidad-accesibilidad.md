@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-25 · Encuentros y noticias, sin foro
+## HU25 · Encuentros y noticias, sin foro
 
 Como paciente, quiero un calendario de los encuentros de la comunidad y noticias de UPA para mi
 tipo, sin un foro más dentro de la app.
@@ -16,7 +16,7 @@ Una dejó claro que ya tienen sus grupos de mensajería y que la app no es el si
 **Qué cubre la primera versión.** Los eventos abiertos y los de su tipo, con la inscripción y la
 invitación en su calendario. Los mensajes de UPA a grupos de pacientes llegan más adelante.
 
-## HU-26 · Mis datos, en mi teléfono
+## HU26 · Mis datos, en mi teléfono
 
 Como paciente, quiero que mis datos más íntimos se queden en mi teléfono y bajo mi control, para
 confiar en la app.
@@ -28,7 +28,7 @@ accedieran a datos tan íntimos, y volvió al papel (ficha 124).
 confirme. Cada uso que no sea imprescindible lleva su propio consentimiento, y la cuenta se puede
 borrar con todos sus datos.
 
-## HU-27 · Fácil en un mal día
+## HU27 · Fácil en un mal día
 
 Como paciente con las manos afectadas o con niebla mental, quiero una app con pocos pasos y botones
 grandes, para poder usarla en un mal día.

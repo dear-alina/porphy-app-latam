@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-01 · Entrar y elegir mi tipo
+## HU01 · Entrar y elegir mi tipo
 
 Como paciente, quiero entrar con mi cuenta de Google o de Apple y elegir mi tipo de porfiria, o mi
 familia si estoy en estudio, para ver solo lo que me corresponde.
@@ -15,7 +15,7 @@ de acceso porque no sabía cómo escribir su correo (ficha 94).
 elige uno de los nueve tipos, o la familia aguda o cutánea si aún no tiene diagnóstico, y puede
 corregirlo después.
 
-## HU-02 · Mis otras enfermedades
+## HU02 · Mis otras enfermedades
 
 Como paciente que convive con otras enfermedades, quiero registrarlas junto a mi porfiria, para
 tener todo en un solo sitio.

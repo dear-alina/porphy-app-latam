@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-13 · Ver cómo cambio
+## HU13 · Ver cómo cambio
 
 Como paciente, quiero ver cómo cambian mis síntomas con el tiempo junto a mis tratamientos, para
 hablarlo con mi médico.
@@ -17,7 +17,7 @@ prueba pidieron ver todo esto a lo largo del tiempo (ficha oct-1).
 con los tratamientos y las visitas a urgencias, descrito y sin interpretar. Se calcula en el
 teléfono. Las cifras de la comunidad y la conexión con relojes o anillos quedan para después.
 
-## HU-14 · Un aviso cuando llevo días mal
+## HU14 · Un aviso cuando llevo días mal
 
 Como paciente, quiero que la app me avise cuando llevo varios días mal, con un umbral que elija yo,
 para animarme a pedir ayuda.
@@ -29,7 +29,7 @@ clínica y queda fuera, porque la app no interpreta (ficha 112).
 **Qué cubre la primera versión.** La persona crea avisos sobre sus propios registros, con su umbral.
 El aviso dice qué pasó en sus datos, sin interpretarlo ni recomendar nada.
 
-## HU-15 · Mis análisis
+## HU15 · Mis análisis
 
 Como paciente, quiero guardar mis análisis de laboratorio y ver cómo cambian, para seguirlos sin
 depender de los informes en papel.

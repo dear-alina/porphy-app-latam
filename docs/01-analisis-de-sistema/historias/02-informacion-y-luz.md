@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-03 · Información correcta de mi tipo
+## HU03 · Información correcta de mi tipo
 
 Como paciente, quiero información correcta y específica de mi tipo, para no recibir consejos que no
 me sirven o que me pueden dañar.
@@ -16,7 +16,7 @@ tipo no es la misma que en la protoporfiria (ficha 55).
 **Qué cubre la primera versión.** Cada texto clínico declara a qué tipos se aplica y pasa por el
 comité de especialistas antes de publicarse. Cada contenido muestra su fuente y su fecha de revisión.
 
-## HU-04 · Algo que pueda enseñar
+## HU04 · Algo que pueda enseñar
 
 Como paciente con un tipo poco conocido, quiero explicaciones y vídeos que pueda enseñar a otros,
 porque ni algunos médicos conocen mi porfiria.
@@ -27,7 +27,7 @@ enseñarlo cuando un médico no conoce su tipo (ficha 52).
 **Qué cubre la primera versión.** Cada tipo tiene su información y sus vídeos dentro de la app,
 revisados por especialistas.
 
-## HU-05 · Consejos de protección que funcionan
+## HU05 · Consejos de protección que funcionan
 
 Como paciente con porfiria cutánea, quiero consejos prácticos de protección que funcionan de verdad,
 para protegerme mejor.
@@ -40,7 +40,7 @@ lugar (ficha 8). Y en una operación hay que pedir filtros para las luces del qu
 **Qué cubre la primera versión.** Estos consejos forman parte de la información de cada tipo,
 siempre con la revisión del comité.
 
-## HU-06 · Cómo está la luz hoy
+## HU06 · Cómo está la luz hoy
 
 Como paciente con porfiria cutánea, quiero saber cómo está la luz hoy según mi tipo, y no solo el
 índice UV, para decidir si salgo.

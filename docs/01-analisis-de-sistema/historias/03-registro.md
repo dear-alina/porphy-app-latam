@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-07 · Mis síntomas, no los de una lista
+## HU07 · Mis síntomas, no los de una lista
 
 Como paciente, quiero registrar cómo me siento con los síntomas de mi tipo y añadir los míos, para
 que el registro me represente.
@@ -17,7 +17,7 @@ prueba pidieron anotar rápido, sin pasos de más (ficha oct-4).
 frecuentes y deja añadir los propios, que vuelven cada día. Relacionar el sueño, el ejercicio o la
 hidratación queda para después (ficha 105).
 
-## HU-08 · Todo en un solo sitio
+## HU08 · Todo en un solo sitio
 
 Como paciente con porfiria aguda, quiero llevar en un solo sitio mis síntomas, mis dosis y mi ciclo,
 porque hoy lo hago en hojas de cálculo o en papel.
@@ -32,7 +32,7 @@ más (ficha 106).
 tratamientos y la menstruación como un hecho del día. El seguimiento completo del ciclo queda para
 después (ficha 108).
 
-## HU-09 · Días pasados
+## HU09 · Días pasados
 
 Como paciente, quiero anotar días pasados en un calendario fácil de leer, para no perder lo que
 olvidé apuntar.
@@ -44,7 +44,7 @@ traducía la escala de dolor en colores (fichas 103 y 104).
 **Qué cubre la primera versión.** Un calendario muestra los días anotados y permite registrar o
 corregir cualquier día anterior.
 
-## HU-10 · Mis lesiones de piel
+## HU10 · Mis lesiones de piel
 
 Como paciente con porfiria cutánea, quiero registrar cada lesión con cómo empezó, sus fotos y cómo
 evoluciona, para entender mi piel.
@@ -61,7 +61,7 @@ las heridas es lo más difícil de su enfermedad (ficha 44). Una reacción puede
 la app y cómo cambia con los días, hasta que se cierra. Las señales tempranas y el cuidado de las
 heridas esperan la revisión del comité.
 
-## HU-11 · Mi umbral de luz
+## HU11 · Mi umbral de luz
 
 Como paciente con protoporfiria, quiero registrar cuánto tiempo aguanto en la luz hasta sentir
 ardor, con protección y sin ella, para conocer mi umbral.
@@ -76,7 +76,7 @@ dónde anotarse (ficha 24).
 directa o a través de un vidrio, y la protección. El temporizador en vivo y el registro del alivio
 quedan para después.
 
-## HU-12 · Registrar por otra persona
+## HU12 · Registrar por otra persona
 
 Como cuidadora, quiero registrar los síntomas de la persona a la que cuido, para descubrir qué le
 hace daño.

@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-16 · ¿Ya tomé mi dosis?
+## HU16 · ¿Ya tomé mi dosis?
 
 Como paciente que toma muchos medicamentos, quiero saber si ya tomé mi dosis y cuándo toca la
 siguiente, para no equivocarme.
@@ -17,7 +17,7 @@ fechas de inicio y fin de cada tratamiento (ficha oct-5).
 que toca, la app pregunta si se tomó y calcula la siguiente dosis. No hay avisos ni reproches por lo
 que no se anotó.
 
-## HU-17 · Mis tratamientos, a mi manera
+## HU17 · Mis tratamientos, a mi manera
 
 Como paciente, quiero registrar mis tratamientos y mi forma de protegerme a mi manera, porque lo que
 le sirve a otro no siempre me sirve a mí.

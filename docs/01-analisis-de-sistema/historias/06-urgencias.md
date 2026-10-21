@@ -2,7 +2,7 @@
 
 > Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
 
-## HU-18 · Una tarjeta que hable por mí
+## HU18 · Una tarjeta que hable por mí
 
 Como paciente, quiero una tarjeta de urgencias que hable por mí cuando no pueda explicarme, para que
 me atiendan bien.
@@ -17,7 +17,7 @@ médico (ficha 120). A una paciente la trataron como si buscara fármacos (ficha
 sanguíneo, las alergias, a quién llamar y su historial médico. Las mismas filas sirven para los
 nueve tipos.
 
-## HU-19 · Visible cuando hace falta, privada siempre
+## HU19 · Visible cuando hace falta, privada siempre
 
 Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi
 enfermedad quede a la vista de todos.
@@ -29,7 +29,7 @@ todos (ficha 144).
 **Qué cubre la primera versión.** Lo esencial se ve con el teléfono bloqueado y sin conexión; el
 resto, solo al desbloquearlo.
 
-## HU-20 · Lo último que me pasó
+## HU20 · Lo último que me pasó
 
 Como paciente, quiero que la tarjeta diga mi historial reciente y, en las porfirias agudas, cómo
 preparar la hemina, para que no se pierda tiempo.
@@ -42,7 +42,7 @@ prepararse mal o tarde (ficha oct-3).
 hospitalización, los últimos síntomas y la última medicación. La guía de la hemina depende de su
 disponibilidad en cada país y de la revisión del comité.
 
-## HU-21 · Saber qué hará el botón
+## HU21 · Saber qué hará el botón
 
 Como paciente, quiero que el botón de emergencia me diga qué va a hacer antes de hacerlo, para no
 avisar a nadie por error.
@@ -53,7 +53,7 @@ vez o a uno por uno (ficha 83).
 **Qué cubre la primera versión.** El botón explica qué va a hacer, pide confirmación y se puede
 cancelar. Llama al número de emergencias del país y avisa a sus contactos.
 
-## HU-22 · La prueba de mi diagnóstico
+## HU22 · La prueba de mi diagnóstico
 
 Como paciente a quien no siempre creen, quiero poder mostrar la prueba de mi diagnóstico, para que
 me tomen en serio.
