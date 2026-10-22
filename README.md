@@ -43,9 +43,9 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
 - [`docs/00-contexto/`](docs/00-contexto/): la visión, el alcance y el glosario. Es el punto de
   partida.
 - [`docs/01-analisis-de-sistema/`](docs/01-analisis-de-sistema/): quién usa la app, sus historias, los requisitos y las decisiones.
-- `docs/02-arquitectura-software/`: cómo se organiza el sistema a grandes rasgos.
-- `docs/03-diseño-de-software/`: el diseño de los módulos y de cada pantalla.
-- `docs/04-modelo-c4/`: los diagramas de arquitectura, del más general al más detallado.
+- [`docs/02-arquitectura-software/`](docs/02-arquitectura-software/): cómo se organiza el sistema a grandes rasgos.
+- [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla.
+- [`docs/04-modelo-c4/`](docs/04-modelo-c4/): los diagramas de arquitectura, del más general al más detallado.
 - `docs/05-modelo-de-datos/`: qué datos guarda la app y cómo se relacionan.
 - `docs/06-privacidad-y-legal/`: cómo se cuidan los datos de salud en cada país.
 - `docs/07-tecnologia/`: las herramientas con las que se construye.
