@@ -9,6 +9,6 @@
 | RC05 | **Contenido como paquete** | El contenido clínico debe publicarse como un paquete firmado que la app descarga aparte de las tiendas. |
 | RC06 | **Consola de contenido** | La consola con la que el equipo de UPA escribe y publica debe ser una aplicación web en Cloud Run. |
 | RC07 | **Avisos** | Los recordatorios debe programarlos el propio teléfono; el servicio de notificaciones solo se usa para avisar de una corrección de contenido. |
-| RC08 | **Fuentes externas** | El sistema debe integrarse con un proveedor externo de datos de luz y con la fuente de fármacos de cada país, cada uno a través de su propia interfaz. |
+| RC08 | **Fuentes externas** | El sistema debe integrarse con un proveedor externo de datos de luz y con la Porphyria Drug List, cada uno a través de su propia interfaz. |
 | RC09 | **Entornos separados** | Desarrollo, pruebas y producción deben ir en entornos separados, con solo datos sintéticos fuera de producción. |
 | RC10 | **Control de versiones** | El código fuente debe gestionarse con Git en un repositorio compartido, y las versiones de la app deben compilarse y publicarse con EAS. |

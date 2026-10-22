@@ -10,8 +10,8 @@ porque con la niebla mental no quiero ir de un sitio a otro.
 **Lo que contaron.** Una paciente con HCP agradeció consultarlo dentro de la app (ficha 84). Otra con
 AIP quiere guardar los medicamentos que consulta a menudo para no buscarlos cada vez (ficha 116).
 
-**Qué cubre la primera versión.** La consulta funciona sin conexión sobre la lista autorizada en cada
-país, y muestra la clasificación tal como la publica la fuente. Los favoritos quedan para después.
+**Qué cubre la primera versión.** La consulta funciona sin conexión sobre la Porphyria Drug List, la
+misma en todas las regiones, y muestra la clasificación tal como la publica. Los favoritos quedan para después.
 
 ## HU24 · Llevárselo al médico
 

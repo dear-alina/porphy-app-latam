@@ -11,5 +11,5 @@
 | **Servicio de notificaciones** | Entregar los avisos al teléfono. |
 | **Tiendas de aplicaciones** | Distribuir la app y revisar cada versión. |
 | **Sitio de UPA Latinoamérica** | Proporcionar la información clínica actualizada (porphyria.lat). |
-| **Fuente de fármacos del país** | Proporcionar la lista de medicamentos seguros en porfirias agudas. |
+| **Porphyria Drug List** | Proporcionar la lista de medicamentos seguros en porfirias agudas, la misma en todas las regiones. |
 | **Proveedor de datos de luz** | Proporcionar las condiciones de luz del día. |

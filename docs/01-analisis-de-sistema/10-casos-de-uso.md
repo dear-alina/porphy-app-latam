@@ -300,7 +300,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente tiene un tipo agudo de porfiria. |
-| **Postcondición** | El paciente conoce la clasificación del medicamento según la fuente de su país; nada de lo que buscó sale del teléfono. |
+| **Postcondición** | El paciente conoce la clasificación del medicamento según la Porphyria Drug List; nada de lo que buscó sale del teléfono. |
 | **Requisitos** | RF-30 |
 
 **Flujo principal**
@@ -308,11 +308,11 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 1. El paciente abre la consulta de fármacos.
 2. La primera vez, marca las tres frases de aviso antes de buscar.
 3. Busca un medicamento.
-4. El sistema muestra su clasificación tal como la publica la fuente autorizada de su país, con el nombre y la versión de esa fuente, sin dar una respuesta propia.
+4. El sistema muestra su clasificación tal como la publica la Porphyria Drug List, con su versión, sin dar una respuesta propia.
 
 **Flujos alternativos**
 
-- **2a.** Las frases o la fuente cambiaron: el sistema le pide marcarlas de nuevo.
+- **2a.** Las frases o la versión de la lista cambiaron: el sistema le pide marcarlas de nuevo.
 - **3a.** No hay conexión: la búsqueda funciona igual.
 
 #### CU-14 · Apuntarse a un evento

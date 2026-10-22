@@ -360,10 +360,10 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-30 |
-| **Descripción** | El sistema debe permitir al paciente de un tipo agudo consultar un medicamento en la fuente de fármacos autorizada en su país, sin conexión y sin que la app dé una respuesta propia. |
+| **Descripción** | El sistema debe permitir al paciente de un tipo agudo consultar un medicamento en la Porphyria Drug List, sin conexión y sin que la app dé una respuesta propia. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Sin conexión, el paciente busca un medicamento y ve las clases tal como las publica la fuente autorizada, con su nombre y su versión; la app no afirma por su cuenta si un fármaco es seguro; antes de la primera búsqueda marca las tres frases, que se le vuelven a pedir si cambian ellas o la fuente; nada de lo buscado sale del teléfono. |
+| **Criterio de aceptación** | Sin conexión, el paciente busca un medicamento y ve las clases tal como las publica la Porphyria Drug List, con su versión; la app no afirma por su cuenta si un fármaco es seguro; antes de la primera búsqueda marca las tres frases, que se le vuelven a pedir si cambian ellas o la versión de la lista; nada de lo buscado sale del teléfono. |
 
 #### RF-31 · Ver los eventos de la comunidad
 
@@ -569,7 +569,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 
 ## Lo que cambia según el país
 
-Los requisitos son los mismos en toda la región, pero algunos datos salen de la configuración de cada país y no del código: el número de emergencias al que llama el botón y que aparece en la tarjeta, la ley de datos que fija cómo se piden y se guardan los consentimientos, la mayoría de edad que exige la cuenta, la división territorial con la que se pide la dirección, el formato de las fechas y la fuente de fármacos autorizada. Las unidades son métricas en toda la región. Llevar PorphyApp a un país nuevo consiste en completar esa configuración y hacer revisar sus textos legales, sin tocar los requisitos.
+Los requisitos son los mismos en toda la región, pero algunos datos salen de la configuración de cada país y no del código: el número de emergencias al que llama el botón y que aparece en la tarjeta, la ley de datos que fija cómo se piden y se guardan los consentimientos, la mayoría de edad que exige la cuenta, la división territorial con la que se pide la dirección, y el formato de las fechas. La lista de fármacos es la misma en toda la región: la Porphyria Drug List. Las unidades son métricas en toda la región. Llevar PorphyApp a un país nuevo consiste en completar esa configuración y hacer revisar sus textos legales, sin tocar los requisitos.
 
 ## Relación entre historias y requisitos
 
