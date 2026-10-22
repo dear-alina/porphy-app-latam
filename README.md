@@ -46,7 +46,8 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
 - [`docs/02-arquitectura-software/`](docs/02-arquitectura-software/): cómo se organiza el sistema a grandes rasgos.
 - [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla.
 - [`docs/04-modelo-c4/`](docs/04-modelo-c4/): los diagramas de arquitectura, del más general al más detallado.
-- [`img/`]: los diagramas, con sus archivos editables en `img/fuentes-svg/`, y los logos.
+- [`tecnologia/boilerplate-mvvm-arquitecture/`](tecnologia/boilerplate-mvvm-arquitecture/): el proyecto base de la app, con la arquitectura MVVM ya armada y el registro diario como ejemplo.
+- [`img/`](img/fuentes-svg/): los diagramas, con sus archivos editables en `img/fuentes-svg/`, y los logos.
 - `entregables/`: el documento Word que reúne todo.
 
 Las carpetas aparecen a medida que se escriben.
