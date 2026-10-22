@@ -1,6 +1,6 @@
 # Mis patrones
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU13 · Ver cómo cambio
 
@@ -14,8 +14,8 @@ distinguir lo crónico de lo agudo para explicárselo al médico (ficha 74). Tra
 prueba pidieron ver todo esto a lo largo del tiempo (ficha oct-1).
 
 **Qué cubre la primera versión.** La app muestra cómo cambió cada síntoma en semanas o meses, junto
-con los tratamientos y las visitas a urgencias, descrito y sin interpretar. Se calcula en el
-teléfono. Las cifras de la comunidad y la conexión con relojes o anillos quedan para después.
+con los tratamientos, las visitas a urgencias y las hospitalizaciones, descrito y sin interpretar. Se calcula en el
+teléfono.
 
 ## HU14 · Un aviso cuando llevo días mal
 

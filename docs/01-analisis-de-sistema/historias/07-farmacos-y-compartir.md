@@ -1,6 +1,6 @@
 # Fármacos y compartir
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU23 · ¿Puedo tomar este medicamento?
 

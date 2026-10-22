@@ -1,6 +1,6 @@
 # Cuidados
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU16 · ¿Ya tomé mi dosis?
 

@@ -1,6 +1,6 @@
 # Urgencias
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU18 · Una tarjeta que hable por mí
 
@@ -26,8 +26,8 @@ enfermedad quede a la vista de todos.
 los datos de sus especialistas (ficha 17). Otra no quiere una pulsera médica porque la expone ante
 todos (ficha 144).
 
-**Qué cubre la primera versión.** Lo esencial se ve con el teléfono bloqueado y sin conexión; el
-resto, solo al desbloquearlo.
+**Qué cubre la primera versión.** Con el teléfono bloqueado solo se ve lo esencial, que la persona
+elige al activarla, también sin conexión; el resto, solo al desbloquearlo.
 
 ## HU20 · Lo último que me pasó
 
@@ -39,8 +39,9 @@ preparar la hemina, para que no se pierda tiempo.
 prepararse mal o tarde (ficha oct-3).
 
 **Qué cubre la primera versión.** La tarjeta suma otras enfermedades, cirugías previas, la última
-hospitalización, los últimos síntomas y la última medicación. La guía de la hemina depende de su
-disponibilidad en cada país y de la revisión del comité.
+hospitalización, los últimos síntomas y la última medicación. En las porfirias agudas con
+diagnóstico, la guía de la hemina va en la tarjeta y en la exportación, y la revisa el comité de
+especialistas de la región.
 
 ## HU21 · Saber qué hará el botón
 
@@ -50,8 +51,8 @@ avisar a nadie por error.
 **Lo que contaron.** Una paciente con VP no entendía si el botón llamaría a todos sus contactos a la
 vez o a uno por uno (ficha 83).
 
-**Qué cubre la primera versión.** El botón explica qué va a hacer, pide confirmación y se puede
-cancelar. Llama al número de emergencias del país y avisa a sus contactos.
+**Qué cubre la primera versión.** El botón explica qué va a hacer: llama al número de emergencias
+del país y avisa a sus contactos. Siempre pide confirmación y se puede cancelar.
 
 ## HU22 · La prueba de mi diagnóstico
 

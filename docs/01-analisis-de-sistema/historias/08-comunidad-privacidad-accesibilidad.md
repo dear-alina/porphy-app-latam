@@ -1,6 +1,6 @@
 # Comunidad, privacidad y accesibilidad
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU25 · Encuentros y noticias, sin foro
 

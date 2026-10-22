@@ -1,17 +1,18 @@
 # Acceso y perfil
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU01 · Entrar y elegir mi tipo
 
-Como paciente, quiero entrar con mi cuenta de Google o de Apple y elegir mi tipo de porfiria, o mi
-familia si estoy en estudio, para ver solo lo que me corresponde.
+Como paciente, quiero entrar con mi cuenta de Google o de Apple, o con un enlace a mi correo, y elegir
+mi tipo de porfiria, o mi familia si estoy en estudio, para ver solo lo que me corresponde.
 
 **Lo que contaron.** Una paciente con HCP llegó al texto de su tipo y lo repitió con exactitud: le
 importaba que no se mezclara con el de VP (ficha 92). Otra paciente se quedó atascada en la pantalla
 de acceso porque no sabía cómo escribir su correo (ficha 94).
 
-**Qué cubre la primera versión.** Se entra con Google o con Apple, sin escribir nada. La persona
+**Qué cubre la primera versión.** Se entra con Google, con Apple o con un enlace que llega al
+correo, nunca con código ni contraseña. La persona
 elige uno de los nueve tipos, o la familia aguda o cutánea si aún no tiene diagnóstico, y puede
 corregirlo después.
 
@@ -24,5 +25,5 @@ tener todo en un solo sitio.
 que también registran y tratan, y la app no tenía dónde ponerlas (ficha oct-6).
 
 **Qué cubre la primera versión.** Las otras enfermedades se declaran al registrarse o desde el
-perfil. Cada una tiene sus síntomas en el registro diario y sus tratamientos en cuidados, y aparece
+perfil. Cada una tiene su color, sus síntomas en el registro diario y sus tratamientos en cuidados, y aparece
 en la tarjeta de urgencias. La porfiria siempre va primero.

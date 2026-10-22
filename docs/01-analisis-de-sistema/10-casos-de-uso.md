@@ -1,0 +1,563 @@
+# Casos de uso
+
+PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equipo de UPA Latinoamérica con el comité de especialistas.
+
+## Catálogo
+
+| ID | Caso de uso | Actor | Requisitos |
+|---|---|---|---|
+| CU-01 | Crear la cuenta y completar el perfil | Paciente | RF-01, RF-02, RF-03, RF-05, RF-06, RF-07, RF-48 |
+| CU-02 | Corregir el tipo de porfiria | Paciente | RF-02, RF-03, RF-04 |
+| CU-03 | Añadir otra enfermedad | Paciente | RF-07, RF-17, RF-25, RF-29 |
+| CU-04 | Registrar el día | Paciente | RF-12, RF-14, RF-15, RF-16, RF-17, RF-19 |
+| CU-05 | Registrar una lesión de piel | Paciente | RF-14, RF-22, RF-23, RF-47 |
+| CU-06 | Ver mis patrones | Paciente | RF-21, RF-49 |
+| CU-07 | Crear un aviso sobre mis registros | Paciente | RF-20, RF-21 |
+| CU-08 | Consultar la luz del día | Paciente | RF-13, RF-24 |
+| CU-09 | Registrar un tratamiento y anotar las tomas | Paciente | RF-25, RF-35 |
+| CU-10 | Mostrar la tarjeta de urgencias | Paciente, personal sanitario | RF-26, RF-29 |
+| CU-11 | Pedir ayuda de emergencia | Paciente | RF-27 |
+| CU-12 | Compartir la tarjeta o llevarse el registro | Paciente | RF-18, RF-28, RF-46 |
+| CU-13 | Comprobar si un medicamento es seguro | Paciente | RF-30 |
+| CU-14 | Apuntarse a un evento | Paciente | RF-13, RF-31, RF-32 |
+| CU-15 | Consultar la información de mi tipo | Paciente | RF-03, RF-11, RF-33, RF-40, RF-44 |
+| CU-16 | Configurar los avisos | Paciente | RF-35, RF-36, RF-42 |
+| CU-17 | Entrar desde un teléfono nuevo | Paciente | RF-01, RF-09, RF-47 |
+| CU-18 | Borrar la cuenta | Paciente | RF-08, RF-28 |
+| CU-19 | Publicar contenido clínico | Equipo de UPA Latinoamérica, comité de especialistas | RF-38, RF-39, RF-40, RF-43 |
+| CU-20 | Corregir contenido publicado | Equipo de UPA Latinoamérica, comité de especialistas | RF-41, RF-42 |
+| CU-21 | Opinar sobre la app | Paciente | RF-34 |
+| CU-22 | Elegir claro u oscuro | Paciente | RF-37 |
+| CU-23 | Actualizar la app por seguridad | Paciente | RF-45 |
+| CU-24 | Abrir el registro desde el widget | Paciente | RF-50 |
+| CU-25 | Editar mis datos | Paciente | RF-06, RF-10 |
+
+## Especificación
+
+#### CU-01 · Crear la cuenta y completar el perfil
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | La persona tiene la app instalada y aún no tiene cuenta. |
+| **Postcondición** | La cuenta existe, con los datos personales y médicos y el tipo de porfiria; queda guardada la versión de la política y los términos que aceptó. |
+| **Requisitos** | RF-01, RF-02, RF-03, RF-05, RF-06, RF-07, RF-48 |
+
+**Flujo principal**
+
+1. El paciente entra con su cuenta de Google, con la de Apple o con un enlace que recibe en su correo, sin código ni contraseña.
+2. Indica que usa la app como paciente.
+3. Acepta la política de privacidad y los términos de uso. Los consentimientos, como registrar su ciclo, van aparte y sin marcar.
+4. Registra sus datos personales, con la dirección según la división territorial de su país.
+5. Registra su diagnóstico (el tipo, la fecha y cómo se confirmó), su grupo sanguíneo y sus alergias; si quiere, añade otras enfermedades y cirugías.
+6. El sistema guarda el perfil y abre el inicio de su tipo.
+
+**Flujos alternativos**
+
+- **2a.** Elige «Cuidador»: el sistema le avisa de que esa opción llegará en una versión posterior, y no puede continuar como cuidador.
+- **3a.** No acepta la política o los términos: el alta no termina.
+- **4a.** La fecha de nacimiento indica que es menor de edad en su país: no puede continuar, y el sistema le explica, sin tono de error, que las cuentas son para adultos.
+- **5a.** No tiene diagnóstico: elige si sospecha una porfiria aguda o cutánea, y ve información general de esa familia, sin que la app afirme un diagnóstico ni un tratamiento.
+
+#### CU-02 · Corregir el tipo de porfiria
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta y un tipo o una familia indicados. |
+| **Postcondición** | La app se adapta al nuevo tipo; lo registrado antes se conserva rotulado o se borra, según lo que eligió. |
+| **Requisitos** | RF-02, RF-03, RF-04 |
+
+**Flujo principal**
+
+1. El paciente cambia su tipo de porfiria en «Mi perfil».
+2. El sistema le pregunta si conserva o borra lo que ya registró.
+3. Elige conservarlo: lo anterior queda rotulado con el tipo con que se registró.
+4. El sistema adapta el inicio, el registro y el contenido al nuevo tipo.
+
+**Flujos alternativos**
+
+- **3a.** Elige borrarlo: el sistema le dice qué se borra y que no se puede deshacer. Al confirmar, se borran el registro y sus fotos, y se conservan el perfil, los datos médicos, los contactos y los tratamientos.
+
+#### CU-03 · Añadir otra enfermedad
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | La enfermedad aparece en su perfil, en su registro, en «Cuidados» y en su tarjeta de urgencias. |
+| **Requisitos** | RF-07, RF-17, RF-25, RF-29 |
+
+**Flujo principal**
+
+1. El paciente añade otra enfermedad desde «Mi perfil» o desde el registro, con su nombre y un color.
+2. El sistema la muestra en el historial médico de la tarjeta de urgencias.
+3. En el registro, la enfermedad tiene su propio bloque, debajo de la pregunta de la porfiria, donde el paciente añade sus síntomas.
+4. En «Cuidados», puede unir un tratamiento a esa enfermedad.
+
+**Flujos alternativos**
+
+- **4a.** Ya no tiene la enfermedad: la archiva, y lo que anotó se conserva.
+
+#### CU-04 · Registrar el día
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente ha indicado su tipo o su familia. |
+| **Postcondición** | El día queda guardado en el teléfono, aparece en el calendario y suma al total de días registrados. |
+| **Requisitos** | RF-12, RF-14, RF-15, RF-16, RF-17, RF-19 |
+
+**Flujo principal**
+
+1. El paciente abre el registro del día.
+2. El sistema muestra los campos de su tipo, sus campos propios y, si los tiene, los bloques de sus otras enfermedades.
+3. El sistema pregunta si tuvo síntomas hoy. El paciente responde y anota los que tuvo y su ánimo.
+4. El sistema guarda el día, lo pinta en el calendario según el dolor y lo suma al total de días registrados.
+
+**Flujos alternativos**
+
+- **1a.** Desde el inicio, marca «Sin síntomas»: el día queda guardado sin abrir el registro, y puede deshacerlo.
+- **2a.** Quiere anotar algo que no está: lo elige entre las sugerencias de su tipo o crea un campo propio.
+- **3a.** Fue a urgencias o se quedó en el hospital: lo marca. La marca no cambia el color del día, y solo la estancia en el hospital pasa a la tarjeta como última hospitalización.
+- **3b.** Quiere registrar un día pasado o corregir uno: lo elige en el calendario y registra sobre él.
+- **4a.** No hay conexión: el día se guarda igual y se sincroniza cuando vuelve la red.
+- **4b.** Anotó un dolor de 6 a 10 o una visita a urgencias: la tarjeta de urgencias sube al primer lugar del inicio.
+
+#### CU-05 · Registrar una lesión de piel
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene un tipo cutáneo o eligió la familia cutánea. |
+| **Postcondición** | La lesión queda guardada con su inicio, su zona, sus seguimientos y sus fotos y, al cerrarla, con su fin. |
+| **Requisitos** | RF-14, RF-22, RF-23, RF-47 |
+
+**Flujo principal**
+
+1. Desde el registro, el paciente abre una lesión o reacción nueva.
+2. Indica cuándo empezó, al menos una zona y cómo empezó.
+3. La describe con las palabras de su tipo, sin puntuar la gravedad, y le toma una foto desde la app.
+4. El sistema guarda la foto dentro de la app, fuera de la galería del teléfono, y deja la lesión abierta.
+5. Los días siguientes, el paciente añade su seguimiento hasta cerrarla.
+
+**Flujos alternativos**
+
+- **3a.** El paciente tiene EPP o XLP: las palabras no incluyen «Ampollas nuevas». En la familia cutánea sin diagnóstico no se mencionan ampollas.
+- **4a.** El paciente dio su consentimiento para guardar las fotos en la nube: se guarda también una copia allí. Sin ese consentimiento, la foto no sale del teléfono, y el sistema avisa de que se pierde al cambiar de teléfono.
+- **5a.** Se equivocó: corrige o borra la lesión, con sus seguimientos y sus fotos.
+
+#### CU-06 · Ver mis patrones
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene días registrados. |
+| **Postcondición** | El paciente ve cómo cambió lo que registró; no se guarda nada nuevo salvo lo que él añada. |
+| **Requisitos** | RF-21, RF-49 |
+
+**Flujo principal**
+
+1. El paciente abre «Mis patrones».
+2. Elige un síntoma y un periodo: una semana, un mes, tres meses o un año.
+3. El sistema calcula en el teléfono en cuántos de sus días registrados tuvo el síntoma, y lo muestra en un gráfico junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos.
+4. El paciente revisa los tramos de días seguidos con el síntoma y las coincidencias con otros datos que registró, descritas sin decir que algo cause, empeore o mejore nada.
+
+**Flujos alternativos**
+
+- **3a.** Prefiere una lista: cambia el gráfico por la lista y ve lo mismo.
+- **4a.** Una coincidencia se da en menos de tres días: el sistema no la muestra.
+- **4b.** Quiere seguir algo más: lo añade desde «Ver más patrones» y decide si se le pregunta en su registro diario; si no lo elige, no se le pregunta.
+
+#### CU-07 · Crear un aviso sobre mis registros
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | El aviso queda guardado y vigila los registros del paciente. |
+| **Requisitos** | RF-20, RF-21 |
+
+**Flujo principal**
+
+1. El paciente crea un aviso con un síntoma, un valor y un número de días; por ejemplo, cuatro días con dolor 5 o más.
+2. El sistema guarda el aviso.
+3. Cuando sus registros cumplen la condición, el sistema le avisa con lo que pasó en sus datos, sin interpretarlo ni recomendar nada.
+
+**Flujos alternativos**
+
+- Ninguno.
+
+#### CU-08 · Consultar la luz del día
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El tipo del paciente es sensible a la luz. |
+| **Postcondición** | El paciente conoce la luz de hoy según su tipo, con su fuente y su hora. |
+| **Requisitos** | RF-13, RF-24 |
+
+**Flujo principal**
+
+1. El paciente abre la luz del día.
+2. El sistema muestra la lectura de hoy según su tipo, con su fuente y la hora en que se obtuvo.
+3. El paciente la lee. Ningún dato se presenta como un veredicto de seguridad.
+
+**Flujos alternativos**
+
+- **2a.** El paciente tiene EPP o XLP: no se muestran el índice UV ni una hora sin riesgo, y la pantalla explica que ningún pronóstico mide la luz que les quema.
+- **2b.** No hay conexión: el sistema muestra el último dato con su hora y avisa de que puede haber cambiado.
+
+#### CU-09 · Registrar un tratamiento y anotar las tomas
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | El tratamiento queda guardado con sus tomas, y sus recordatorios quedan programados en el teléfono. |
+| **Requisitos** | RF-25, RF-35 |
+
+**Flujo principal**
+
+1. En «Cuidados», el paciente añade un tratamiento con su clase, su dosis, su vía, su pauta, la fecha en que empezó y para qué es: su porfiria u otra de sus enfermedades.
+2. El sistema programa los recordatorios en el teléfono. Llegan también sin conexión y no nombran la enfermedad.
+3. El día que toca, el sistema pregunta si lo tomó, con respuestas que dependen de la clase de tratamiento.
+4. El paciente responde, y la respuesta queda en el historial del tratamiento, sin totales ni porcentajes.
+
+**Flujos alternativos**
+
+- **3a.** El tratamiento es según necesidad: el sistema no pregunta, y el paciente anota cada dosis con su hora.
+- **4a.** Cambia el estado del tratamiento a activo, en conversación con su médico o detenido. Si lo detiene, se guarda la fecha en que lo dejó y ya no se le pregunta.
+- **4b.** Pasan 30 días sin ninguna toma anotada: el sistema le pregunta una vez si lo sigue tomando, sin reproche. El paciente puede apagar esa pregunta.
+
+#### CU-10 · Mostrar la tarjeta de urgencias
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente, personal sanitario |
+| **Precondición** | El paciente completó sus datos médicos y activó la tarjeta en la pantalla bloqueada. |
+| **Postcondición** | Quien atiende sabe qué tiene la persona, a qué es alérgica y a quién llamar. |
+| **Requisitos** | RF-26, RF-29 |
+
+**Flujo principal**
+
+1. Quien atiende mira la pantalla bloqueada del teléfono.
+2. El sistema muestra lo esencial: nombre, fecha de nacimiento, tipo de porfiria, grupo sanguíneo y alergias.
+3. Al tocar la tarjeta, el teléfono pide desbloquearse con su propio método.
+4. Una vez desbloqueado, se abre la tarjeta completa: los datos del paciente, su historial médico, lo último que registró, la última toma de cada tratamiento y sus contactos.
+
+**Flujos alternativos**
+
+- **2a.** No hay conexión: la tarjeta se muestra igual.
+- **2b.** El teléfono no permite mostrarla con la pantalla bloqueada: se abre desde la app o desde su acceso rápido.
+- **3a.** Quien atiende no puede desbloquear el teléfono: sigue viendo solo lo esencial.
+- **4a.** El paciente tiene una porfiria aguda con diagnóstico confirmado: la tarjeta incluye la guía de preparación de la hemina.
+
+#### CU-11 · Pedir ayuda de emergencia
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene la cuenta configurada en un país. |
+| **Postcondición** | La llamada y el aviso a los contactos salen solo si el paciente los confirmó. |
+| **Requisitos** | RF-27 |
+
+**Flujo principal**
+
+1. El paciente pulsa el botón de emergencia.
+2. El sistema le explica qué va a hacer: llamar al número de emergencias médicas de su país y avisar a sus contactos.
+3. El paciente confirma.
+4. El sistema hace la llamada y avisa a los contactos.
+
+**Flujos alternativos**
+
+- **3a.** El paciente cancela: no sale ninguna llamada ni ningún mensaje.
+
+#### CU-12 · Compartir la tarjeta o llevarse el registro
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene su tarjeta de urgencias o datos registrados. |
+| **Postcondición** | El paciente tiene la tarjeta en PDF, la ha enviado por correo o se ha llevado todo su registro; nada sale sin que él lo envíe. |
+| **Requisitos** | RF-18, RF-28, RF-46 |
+
+**Flujo principal**
+
+1. El paciente elige compartir su tarjeta de urgencias.
+2. El sistema genera en el teléfono una vista previa con las mismas filas de la tarjeta.
+3. El paciente la descarga en PDF o la envía por correo desde su teléfono.
+
+**Flujos alternativos**
+
+- **1a.** Quiere todo su registro: lo exporta desde el teléfono, con sus registros, sus campos propios, sus fotos, sus otras enfermedades y sus tratamientos con sus tomas.
+- **2a.** El paciente tiene una porfiria aguda con diagnóstico confirmado: el PDF y el correo incluyen la guía de preparación de la hemina.
+- **3a.** No tiene un diagnóstico confirmado: el asunto del correo no nombra un tipo de porfiria.
+
+#### CU-13 · Comprobar si un medicamento es seguro
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene un tipo agudo de porfiria. |
+| **Postcondición** | El paciente conoce la clasificación del medicamento según la fuente de su país; nada de lo que buscó sale del teléfono. |
+| **Requisitos** | RF-30 |
+
+**Flujo principal**
+
+1. El paciente abre la consulta de fármacos.
+2. La primera vez, marca las tres frases de aviso antes de buscar.
+3. Busca un medicamento.
+4. El sistema muestra su clasificación tal como la publica la fuente autorizada de su país, con el nombre y la versión de esa fuente, sin dar una respuesta propia.
+
+**Flujos alternativos**
+
+- **2a.** Las frases o la fuente cambiaron: el sistema le pide marcarlas de nuevo.
+- **3a.** No hay conexión: la búsqueda funciona igual.
+
+#### CU-14 · Apuntarse a un evento
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | Hay eventos publicados abiertos a todos o al grupo de su tipo. |
+| **Postcondición** | La inscripción queda registrada con su fecha, y el paciente tiene la invitación en su correo. |
+| **Requisitos** | RF-13, RF-31, RF-32 |
+
+**Flujo principal**
+
+1. El paciente ve los eventos abiertos a todos y los del grupo de su tipo, con su fecha y su hora.
+2. Elige uno y pide apuntarse.
+3. El sistema le muestra qué datos suyos se van a enviar.
+4. El paciente confirma, y el sistema envía la inscripción.
+5. El paciente recibe un correo con la invitación para su calendario; el asunto no nombra su tipo de porfiria.
+
+**Flujos alternativos**
+
+- **1a.** No hay conexión: el sistema muestra la última lista con la hora en que se obtuvo.
+- **3a.** El paciente no confirma: no se envía nada.
+
+#### CU-15 · Consultar la información de mi tipo
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente ha indicado su tipo o su familia. |
+| **Postcondición** | El paciente conoce la información aprobada para su tipo, con su fuente y su fecha. |
+| **Requisitos** | RF-03, RF-11, RF-33, RF-40, RF-44 |
+
+**Flujo principal**
+
+1. El paciente abre la información de su tipo.
+2. El sistema muestra solo los textos que declaran su tipo, cada uno con su fuente y la fecha de su última revisión.
+3. El paciente ve los vídeos de su tipo dentro de la app.
+4. Para ampliar, abre porphyria.lat dentro de la app, sin que viaje ningún dato suyo.
+
+**Flujos alternativos**
+
+- **2a.** El paciente no tiene diagnóstico: ve la información general de su familia, rotulada como tal.
+- **3a.** No hay conexión: el sistema advierte de que el vídeo la necesita.
+- **4a.** Busca la biblioteca de artículos o un especialista: abre esa página de porphyria.lat.
+
+#### CU-16 · Configurar los avisos
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | El paciente recibe solo los avisos que dejó encendidos. |
+| **Requisitos** | RF-35, RF-36, RF-42 |
+
+**Flujo principal**
+
+1. El paciente abre sus avisos.
+2. Enciende o apaga cada tipo por separado: los recordatorios de tratamiento, la pregunta de si sigue con un tratamiento, el recordatorio de registrar el día y los de los eventos.
+3. Revisa la lista de lo que está programado para los próximos días.
+
+**Flujos alternativos**
+
+- **2a.** Apaga todos los avisos: sigue recibiendo los de corrección de información clínica.
+- **3a.** Un día tiene más avisos que el máximo fijado: recibe solo hasta ese máximo, salvo las correcciones de seguridad.
+
+#### CU-17 · Entrar desde un teléfono nuevo
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta y cambió o perdió su teléfono. |
+| **Postcondición** | El paciente usa la app en el teléfono nuevo, y el anterior deja de mostrar sus datos. |
+| **Requisitos** | RF-01, RF-09, RF-47 |
+
+**Flujo principal**
+
+1. En el teléfono nuevo, el paciente entra con la misma cuenta de Google o de Apple, o con el enlace que recibe en su correo.
+2. El sistema recupera sus datos.
+3. Desde «Mi perfil», el paciente cierra la sesión del teléfono anterior.
+4. El teléfono anterior deja de mostrar sus datos la próxima vez que se abre.
+
+**Flujos alternativos**
+
+- **2a.** El paciente registraba su ciclo: ese historial no viaja; queda en el teléfono anterior y en su exportación.
+- **2b.** El paciente no dio el consentimiento para guardar las fotos en la nube: las fotos no viajan al teléfono nuevo.
+
+#### CU-18 · Borrar la cuenta
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | En un máximo de 30 días no queda ningún dato suyo, ni en las copias de seguridad. |
+| **Requisitos** | RF-08, RF-28 |
+
+**Flujo principal**
+
+1. En «Mi perfil», el paciente elige borrar su cuenta.
+2. El sistema le avisa de que no se puede deshacer y le ofrece llevarse antes su registro.
+3. El paciente confirma.
+4. El sistema borra todos sus datos y le envía un correo cuando termina.
+
+**Flujos alternativos**
+
+- **2a.** Quiere conservar su registro: lo exporta antes de confirmar.
+- **3a.** No confirma: no cambia nada.
+- **4a.** El paciente entró con Apple: el borrado revoca también su acceso con Apple.
+
+#### CU-19 · Publicar contenido clínico
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Equipo de UPA Latinoamérica, comité de especialistas |
+| **Precondición** | El editor tiene acceso a la consola de contenido. |
+| **Postcondición** | El texto aprobado llega a los pacientes de los tipos que declara, sin una versión nueva de la app; cada cambio de estado queda registrado con quién lo hizo. |
+| **Requisitos** | RF-38, RF-39, RF-40, RF-43 |
+
+**Flujo principal**
+
+1. Un editor escribe el texto en la consola y declara a qué tipos de porfiria se aplica.
+2. Lo envía a revisión.
+3. Un miembro del comité de especialistas lo aprueba.
+4. El sistema lo publica, y llega a los teléfonos de los pacientes de esos tipos.
+
+**Flujos alternativos**
+
+- **1a.** El texto no declara ningún tipo: no se puede publicar.
+- **3a.** El comité no lo aprueba: el texto no llega a ningún paciente.
+- **4a.** Pasa la fecha en que toca revisarlo: el contenido aparece marcado como pendiente para los editores.
+
+#### CU-20 · Corregir contenido publicado
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Equipo de UPA Latinoamérica, comité de especialistas |
+| **Precondición** | Hay un texto clínico publicado con un error. |
+| **Postcondición** | La corrección sustituye al texto anterior en los teléfonos, y nada en el servidor registra qué leyó cada paciente. |
+| **Requisitos** | RF-41, RF-42 |
+
+**Flujo principal**
+
+1. Un editor corrige el texto publicado.
+2. El comité de especialistas aprueba la corrección.
+3. La corrección llega a los teléfonos conectados dentro del plazo fijado y sustituye a la copia guardada.
+4. Los pacientes a quienes afecta reciben un aviso, aunque tengan los avisos apagados, y ven qué cambió.
+
+**Flujos alternativos**
+
+- **3a.** Un teléfono está sin conexión: recibe la corrección en cuanto vuelve la red.
+- **4a.** El texto no se aplica al tipo del paciente y él no lo tiene guardado: su teléfono no muestra el aviso.
+
+#### CU-21 · Opinar sobre la app
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente usa la app. |
+| **Postcondición** | El equipo de UPA Latinoamérica recibe la opinión. |
+| **Requisitos** | RF-34 |
+
+**Flujo principal**
+
+1. Desde «Comunidad», el paciente abre la opción de opinar.
+2. Escribe qué le falta o qué no entiende.
+3. Elige si acompaña su opinión con su tipo de porfiria.
+4. La envía, y el sistema confirma el envío.
+
+**Flujos alternativos**
+
+- **3a.** No incluye su tipo: la opinión llega sin él.
+
+#### CU-22 · Elegir claro u oscuro
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente usa la app. |
+| **Postcondición** | La app se ve en el modo que eligió el paciente o en el del teléfono. |
+| **Requisitos** | RF-37 |
+
+**Flujo principal**
+
+1. La app sigue el modo claro u oscuro del teléfono.
+2. El paciente elige claro u oscuro en la app.
+3. El sistema aplica esa elección y la conserva, aunque cambie el ajuste del teléfono.
+
+**Flujos alternativos**
+
+- **2a.** Vuelve a elegir el modo del teléfono: la app sigue de nuevo su ajuste.
+
+#### CU-23 · Actualizar la app por seguridad
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | Hay una versión nueva que corrige un fallo de seguridad clínica. |
+| **Postcondición** | El paciente usa la versión corregida. |
+| **Requisitos** | RF-45 |
+
+**Flujo principal**
+
+1. Al abrir la app, el sistema detecta que su versión debe actualizarse.
+2. Le explica qué se corrigió.
+3. El paciente actualiza la app y sigue usándola.
+
+**Flujos alternativos**
+
+- **3a.** No actualiza: la app no le deja continuar.
+
+#### CU-24 · Abrir el registro desde el widget
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente añadió el widget a la pantalla de su teléfono (primero en Android, después en iOS). |
+| **Postcondición** | Se abre el registro del día; el widget no muestra síntomas, valores ni el nombre de la porfiria. |
+| **Requisitos** | RF-50 |
+
+**Flujo principal**
+
+1. El paciente mira el widget, que dice si hoy ya registró, sin juzgarlo.
+2. Lo toca.
+3. El sistema abre el registro del día.
+
+**Flujos alternativos**
+
+- Ninguno.
+
+#### CU-25 · Editar mis datos
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Paciente |
+| **Precondición** | El paciente tiene cuenta. |
+| **Postcondición** | Los datos corregidos se ven de inmediato en la tarjeta de urgencias. |
+| **Requisitos** | RF-06, RF-10 |
+
+**Flujo principal**
+
+1. En «Mi perfil», el paciente cambia un dato personal o médico; por ejemplo, añade una alergia.
+2. Lo guarda.
+3. El sistema muestra el cambio en la tarjeta de urgencias.
+
+**Flujos alternativos**
+
+- **2a.** Deja vacío un campo obligatorio: el sistema no guarda el cambio.
+- **2b.** Cambia la fecha de nacimiento por la de una persona menor de edad: el sistema no la acepta.

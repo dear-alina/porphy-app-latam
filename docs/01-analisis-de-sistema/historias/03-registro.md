@@ -1,6 +1,6 @@
 # Registro diario
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU07 · Mis síntomas, no los de una lista
 
@@ -14,7 +14,8 @@ que se queden (fichas 73 y 107). En CEP y HEP también hay dolor interno y cansa
 prueba pidieron anotar rápido, sin pasos de más (ficha oct-4).
 
 **Qué cubre la primera versión.** El registro trae los síntomas de cada tipo, sugiere los más
-frecuentes y deja añadir los propios, que vuelven cada día. Relacionar el sueño, el ejercicio o la
+frecuentes y deja añadir los propios, que vuelven cada día. En el ánimo también se puede añadir un sentimiento
+propio. Relacionar el sueño, el ejercicio o la
 hidratación queda para después (ficha 105).
 
 ## HU08 · Todo en un solo sitio
@@ -29,7 +30,8 @@ registro (ficha 87). Una de ellas advirtió que la app no debería acabar siendo
 más (ficha 106).
 
 **Qué cubre la primera versión.** El registro diario reúne los síntomas, las tomas de los
-tratamientos y la menstruación como un hecho del día. El seguimiento completo del ciclo queda para
+tratamientos, la menstruación como un hecho del día y si hubo una visita a urgencias o una
+hospitalización. También se abre desde la pantalla de inicio del teléfono. El seguimiento completo del ciclo queda para
 después (ficha 108).
 
 ## HU09 · Días pasados
@@ -68,8 +70,8 @@ ardor, con protección y sin ella, para conocer mi umbral.
 
 **Lo que contaron.** El tiempo hasta el ardor es la medida que más importa en la protoporfiria
 (ficha 20). Algunas personas reaccionan en segundos y necesitan registrar menos de cinco minutos
-(ficha 11). Una cuidadora quiere saber el umbral con protección y sin ella, sin tener que mirar el
-reloj (fichas 12 y 21). También usan frío, oscuridad o analgesia para aliviarse, y eso hoy no tiene
+(ficha 11). Una cuidadora quiere saber el umbral con protección y sin ella, sin tener que estar
+pendiente de la hora (fichas 12 y 21). También usan frío, oscuridad o analgesia para aliviarse, y eso hoy no tiene
 dónde anotarse (ficha 24).
 
 **Qué cubre la primera versión.** El registro de la luz del día anota el tiempo en la luz, si fue

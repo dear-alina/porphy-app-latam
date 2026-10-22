@@ -67,7 +67,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente iniciar sesión con su cuenta de Google, con la de Apple o con un enlace enviado a su correo, sin código ni contraseña, y volver a entrar con su huella o su rostro en un teléfono ya registrado. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | La primera vez el paciente entra con «Continuar con Google», con «Continuar con Apple» o con el enlace que recibe en su correo, sin escribir nunca un código ni una contraseña; después, en un teléfono ya registrado, entra con su huella o su rostro. A Google y a Apple solo se les pide nombre y correo, y una línea bajo sus botones avisa de que sabrán que la persona usa PorphyApp. |
+| **Criterio de aceptación** | La primera vez el paciente entra con «Continuar con Google», con «Continuar con Apple» o con un enlace en su correo, nunca con código ni contraseña; después, en un teléfono ya registrado, con su huella o su rostro. A Google y a Apple solo se les pide nombre y correo, y una línea bajo sus botones avisa de que sabrán que usa PorphyApp. |
 
 #### RF-02 · Indicar el tipo de porfiria
 
@@ -129,7 +129,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe pedir al paciente sus datos médicos básicos (diagnóstico, grupo sanguíneo, alergias, otras enfermedades y cirugías) para mostrarlos en su tarjeta de urgencias; la última hospitalización la toma del registro de síntomas y es de solo lectura. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente no continúa sin el tipo, la fecha y cómo se confirmó el diagnóstico (prueba bioquímica, genética o ambas), el grupo sanguíneo y las alergias; talla, peso y especialista son opcionales. Cada otra enfermedad lleva su nombre, sin sugerencias, y un color entre seis, y se renombra o archiva sin perder lo anotado. Una cirugía admite mes y año opcionales, nunca mes sin año. El formulario avisa «Se muestra en tu tarjeta de urgencias». |
+| **Criterio de aceptación** | Son obligatorios el tipo, la fecha y la prueba del diagnóstico (bioquímica, genética o ambas), el grupo sanguíneo y las alergias. Cada otra enfermedad lleva nombre y uno de seis colores, y se renombra o archiva sin perder lo anotado. Una cirugía lleva mes y año opcionales, nunca mes sin año. Un aviso dice «Se muestra en tu tarjeta de urgencias». |
 
 > **Ejemplo: Perú.** La fecha del diagnóstico se escribe en día/mes/año o mes/año, y la de una cirugía en mes/año o solo con el año.
 
@@ -151,7 +151,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente que pierde o cambia de teléfono entrar desde uno nuevo, recuperar sus datos y quitar el acceso al teléfono anterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente entra con Google, con Apple o con el enlace de su correo en un teléfono nuevo y ve sus datos; desde «Mi perfil» cierra la sesión del teléfono anterior, que deja de mostrar sus datos la próxima vez que se abra. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
+| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y ve sus datos; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos al abrirse. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
 
 #### RF-10 · Editar mis datos
 
@@ -181,7 +181,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe abrir el inicio con una tarjeta «Hoy» que da un dato útil para el día según la familia del paciente, junto con el registro del día y el total de días registrados, sin contar nunca días sin síntomas. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | «Hoy» muestra solo el dato: la luz en los tipos cutáneos y lo próximo de «Cuidados» en los agudos, sin nombrar un tratamiento a quien no tiene diagnóstico; «Sin síntomas» guarda el día en un toque, con «Deshacer»; la única cuenta es el total de días registrados, que incluye los días con solo otra enfermedad anotada y solo baja si se borran registros (RF-04); la tarjeta de urgencias sube con una marca de urgencias u hospital o un dolor de 6 a 10. |
+| **Criterio de aceptación** | «Hoy» da solo el dato: la luz en los cutáneos y lo próximo de «Cuidados» en los agudos, sin nombrar tratamientos sin diagnóstico. «Sin síntomas» guarda el día, con «Deshacer». El total de días registrados incluye los de solo otra enfermedad y baja solo al borrar registros (RF-04). La tarjeta de urgencias sube con urgencias, hospital o dolor 6–10. |
 
 #### RF-13 · Datos que vienen de internet
 
@@ -201,7 +201,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente de un tipo cutáneo registrar una lesión o reacción de la piel que dura varios días y seguirla día a día, y a cualquier paciente marcar que un día fue a urgencias o se quedó en el hospital. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Una reacción de varios días es un episodio con inicio y fin; cada lesión lleva al menos una zona y una sola causa de inicio, y se corrige o se borra con sus seguimientos y fotos. En cualquier tipo, «Visita a urgencias» y «Me quedé en el hospital» son marcas separadas que señalan el día sin cambiar el color del dolor, y solo la segunda alimenta la «última hospitalización» (RF-29). |
+| **Criterio de aceptación** | Una reacción de varios días es un episodio con inicio y fin; cada lesión lleva al menos una zona y una causa de inicio, y se corrige o borra con sus seguimientos y fotos. «Visita a urgencias» y «Me quedé en el hospital» son marcas separadas que no cambian el color del día, y solo la segunda llega a la «última hospitalización» (RF-29). |
 
 #### RF-15 · Registrar días pasados y corregir
 
@@ -221,7 +221,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe mostrar al paciente los campos de registro que corresponden a su tipo de porfiria y sugerirle, al añadir un síntoma, los frecuentes en su tipo. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Con EPP se registra la exposición, el tiempo hasta el ardor en minutos, la intensidad y si la luz pasó por un vidrio, sin ampollas; con AIP, dolor de 0 a 10, color de la orina y cansancio. Se sugiere picor en EPP y XLP; color de la orina, picor o ardor y cansancio en CEP, PCT, HEP y la familia cutánea; dolor de espalda, brazos o piernas y de cabeza en VP y HCP. AIP, ADP y la familia aguda no tienen sugerencias. |
+| **Criterio de aceptación** | EPP registra la exposición, los minutos hasta el ardor, la intensidad y si la luz pasó por un vidrio; AIP, dolor de 0 a 10, color de la orina y cansancio. Sugerencias: picor en EPP y XLP; color de la orina, picor o ardor y cansancio en CEP, PCT y HEP; cansancio en la familia cutánea, y dolor de espalda, brazos o piernas y de cabeza en VP y HCP. |
 
 #### RF-17 · Añadir campos propios
 
@@ -231,7 +231,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente añadir sus propios campos de registro, además de los de su tipo, y mantenerlos disponibles los días siguientes. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente crea un campo propio de 0 a 10 o sí/no y al día siguiente sigue ahí con lo anotado; puede renombrarlo sin perder datos, archivarlo o borrarlo con su historial; un campo unido a otra enfermedad (RF-07) aparece en el bloque de esa enfermedad, debajo de la pregunta de la porfiria; en el ánimo, «Añadir un sentimiento» crea un sentimiento propio. |
+| **Criterio de aceptación** | El paciente crea un campo propio de 0 a 10 o sí/no, que sigue ahí al día siguiente; lo renombra sin perder datos, lo archiva o lo borra con su historial. Un campo de otra enfermedad (RF-07) sale en el bloque de esa enfermedad, bajo la pregunta de la porfiria; en el ánimo, «Añadir un sentimiento» crea uno propio. |
 
 #### RF-18 · Consultar y compartir los campos propios
 
@@ -291,7 +291,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe ofrecer, para describir la piel, palabras que el paciente pueda observar y que correspondan a su tipo, sin pedirle que puntúe la gravedad. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Un paciente de un tipo con piel frágil (PCT, CEP o HEP) elige entre «Ampollas nuevas», «Piel frágil», «Desgarro», «Llagas» y «Enrojecimiento»; uno con EPP o XLP nunca ve «Ampollas nuevas», y el perfil cutáneo sin diagnóstico no menciona ampollas. Ninguna pantalla pide puntuar la gravedad. Comparar una lesión con la vez anterior (mejor, igual o peor) está pendiente de decisión. |
+| **Criterio de aceptación** | Con piel frágil (PCT, CEP o HEP) se elige entre «Ampollas nuevas», «Piel frágil», «Desgarro», «Llagas» y «Enrojecimiento»; EPP y XLP nunca ven «Ampollas nuevas», y el perfil cutáneo sin diagnóstico no menciona ampollas. Nada pide puntuar la gravedad. Comparar una lesión con la vez anterior (mejor, igual o peor) está pendiente de decisión. |
 
 #### RF-24 · La luz según el tipo
 
@@ -311,7 +311,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente registrar los tratamientos que dice seguir, cada uno con su clase, dosis, vía, pauta, estado (activo, «En conversación con mi médico» o detenido) y «Para» (su porfiria o una de sus otras enfermedades, RF-07), anotar sus tomas y recibir recordatorios de la próxima dosis o control, que programa el teléfono y llegan sin conexión. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Las respuestas dependen de la clase («Sí, lo tomé»/«No lo tomé», «Sí, hecho»/«Esta vez no», «Sí»/«Hoy no») y pesan lo mismo; según necesidad, «Tomé una dosis» y luego «Tomé otra dosis», con la hora. «Empecé el» va siempre y «Dejé el», solo si está detenido; tras 30 días sin tomas pregunta «¿Lo sigues tomando?», sin reproche. «Cuidados» pone la porfiria primero, ningún recordatorio nombra la enfermedad y no hay totales ni porcentajes. |
+| **Criterio de aceptación** | La respuesta depende de la clase («Sí, lo tomé»/«No lo tomé», «Sí, hecho»/«Esta vez no», «Sí»/«Hoy no»); según necesidad, «Tomé una dosis» y luego «Tomé otra dosis», con la hora. «Empecé el» va siempre y «Dejé el», solo si está detenido; tras 30 días sin tomas, «¿Lo sigues tomando?», sin reproche. Ningún recordatorio nombra la enfermedad. |
 
 #### RF-26 · La tarjeta sin desbloquear
 
@@ -353,7 +353,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe mostrar en la tarjeta de urgencias los datos del paciente que ayudan a quien lo atiende: nombre, fecha de nacimiento, tipo de porfiria, diagnóstico, grupo sanguíneo, alergias, especialista y contactos; en «Historial médico», sus otras enfermedades (RF-07), sus cirugías y su última hospitalización; en «Del registro del paciente», lo último registrado y la última toma de cada tratamiento. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Las filas son iguales en los nueve tipos y las dos familias, y una vacía dice «Aún no añadido». Solo se muestra la última hospitalización, la marcada con «Me quedé en el hospital». Lo último registrado nunca incluye ánimo, notas ni ciclo, y de cada tratamiento sale la última toma, nunca «No lo tomé». La guía de la hemina, en la tarjeta y en la exportación, sale solo en las agudas con diagnóstico confirmado. |
+| **Criterio de aceptación** | Las filas son iguales en los nueve tipos y las dos familias; una vacía dice «Aún no añadido». La última hospitalización es la marcada con «Me quedé en el hospital». Lo último registrado nunca incluye ánimo, notas ni ciclo, y de cada tratamiento sale la última toma, nunca «No lo tomé». La guía de la hemina sale solo en las agudas con diagnóstico. |
 
 #### RF-30 · Consultar si un fármaco es seguro
 
@@ -555,7 +555,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente elige un síntoma y un periodo («Semana», «Mes», «3 meses» o «Año») y lo ve con «Gráfico · Lista», también sin conexión; la frecuencia sale como «N de M días registrados» y «Días seguidos» marca los tramos con el síntoma; las coincidencias piden tres días o más y nunca dicen que algo cause, empeore o mejore nada (RF-21); no hay rojo. «Ver más patrones» abre «Seguir más», con «Preguntarme en mi registro diario» apagado por defecto. |
+| **Criterio de aceptación** | Se elige un síntoma y un periodo («Semana», «Mes», «3 meses» o «Año») y se ve con «Gráfico · Lista»: «N de M días registrados», los «Días seguidos» y coincidencias de tres días o más, sin decir que algo cause, empeore o mejore nada (RF-21) y sin rojo. «Ver más patrones» abre «Seguir más», con «Preguntarme en mi registro diario» apagado. |
 
 #### RF-50 · Widget del registro diario
 

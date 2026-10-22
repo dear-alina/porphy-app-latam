@@ -1,6 +1,6 @@
 # Información y luz
 
-> Borrador · 21-10-2026 · Volver a [las historias](../02-historias-del-usuario.md)
+Volver a [las historias](../02-historias-del-usuario.md)
 
 ## HU03 · Información correcta de mi tipo
 
@@ -53,5 +53,5 @@ avisos, sobre todo al principio (fichas 54, 75 y 76). A las porfirias agudas sin
 piel el índice no les dice nada (ficha 115).
 
 **Qué cubre la primera versión.** La luz del día se muestra según el tipo, nunca como un «es seguro
-salir». Los avisos por defecto dependen del tipo. El amanecer, el atardecer y la ayuda para
+salir». La app muestra la luz y solo avisa si la persona lo pide. El amanecer, el atardecer y la ayuda para
 reorganizar el día quedan para después.
