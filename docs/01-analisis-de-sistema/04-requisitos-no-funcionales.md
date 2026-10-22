@@ -52,8 +52,8 @@
 | Campo | Contenido |
 |---|---|
 | **ID** | RNF-03 |
-| **Descripción** | El sistema debe permitir entrar solo con una cuenta de Google o de Apple, no exigir nunca la huella o el rostro como única forma de entrar y cerrar la sesión de forma segura cuando corresponda. |
-| **Criterio de aceptación** | Una persona entra con su cuenta de Google o de Apple, y no hay otra vía de acceso; quien no puede o no quiere usar biometría entra igual; la sesión no se puede reutilizar desde otro dispositivo. |
+| **Descripción** | El sistema debe permitir entrar con una cuenta de Google, con una de Apple o con un enlace enviado al correo, sin pedir nunca un código ni una contraseña, no exigir la huella o el rostro como única forma de entrar y cerrar la sesión de forma segura cuando corresponda. |
+| **Criterio de aceptación** | Una persona entra con Google, con Apple o con el enlace que recibe en su correo, y nunca se le pide un código ni una contraseña; quien no puede o no quiere usar biometría entra igual; la sesión no se puede reutilizar desde otro teléfono. |
 
 #### RNF-04 · Registro de quién hizo qué
 
