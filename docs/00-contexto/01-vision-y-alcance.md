@@ -1,7 +1,5 @@
 # Visión y alcance
 
-> Borrador · 20-10-2026
-
 ## El problema
 
 La porfiria agrupa nueve enfermedades raras. Algunas afectan la piel: la luz del sol les causa
@@ -21,7 +19,8 @@ médico qué tiene y qué no se le puede dar.
 
 ## Qué hace la app
 
-Para empezar, la persona puede registrarse e iniciar sesión con su cuenta de Google o de Apple. Luego debe rellenar un formulario que guardará su información personal e información medica general. Ahí
+Para empezar, la persona puede registrarse e iniciar sesión con su cuenta de Google o de Apple, o con un enlace que le llega
+al correo, sin códigos ni contraseñas. Luego debe rellenar un formulario que guardará su información personal e información médica general. Ahí
 mismo elige su tipo de porfiria. Y, si todavía no tiene diagnóstico, puede elegir una ruta general por si sospecha del tipo, aguda o
 cutánea.
 
@@ -36,29 +35,30 @@ atienda tenga el cuadro completo. La porfiria siempre va primero.
 
 El usuario puede realizar el registro diario, la persona anota cómo se siente con los síntomas propios de su tipo de
 porfiria, y puede añadir los suyos si no están en la lista. En los tipos cutáneos también puede
-registrar sus lesiones con fotos y seguir cómo evolucionan. Si un día terminó en urgencias o en el
-hospital, queda anotado como parte de ese día.
+registrar sus lesiones con fotos y seguir cómo evolucionan. Si un día tuvo una visita a urgencias o una
+hospitalización, queda anotado como parte de ese día.
 
 Con el tiempo, la app le mostrará sus patrones: cómo ha cambiado cada síntoma en semanas o meses,
-junto con sus tratamientos y sus visitas a urgencias. La app describe lo que pasó, pero no lo
+junto con sus tratamientos, sus visitas a urgencias y sus hospitalizaciones. La app describe lo que pasó, pero no lo
 interpreta. Esa información se calcula en su teléfono y ella decide si la comparte con su médico.
 
 En cuidados registra sus tratamientos: qué toma, para qué, con qué frecuencia y desde cuándo. La
 app le recuerda sus dosis, le pregunta si ya las tomó y guarda cuándo empezó o dejó cada
 tratamiento.
 
-Lo demás depende de su tipo. A quien tiene una porfiria cutánea, la app le avisa cómo está la luz
-del sol en su zona. A quien tiene una aguda, le deja consultar si un medicamento es seguro antes de
+Lo demás depende de su tipo. A quien tiene una porfiria cutánea, la app le muestra cómo está la luz
+del sol en su zona, y solo le avisa si ella lo pide. A quien tiene una aguda, le deja consultar si un medicamento es seguro antes de
 tomarlo.
 
 Si llega a una emergencia y no puede explicar qué tiene, la tarjeta de urgencias lo hace por ella:
 muestra su tipo de porfiria, sus alergias, su grupo sanguíneo y a quién llamar, y resume su
 historial médico: otras enfermedades, cirugías previas, su última hospitalización y la medicación
-más reciente. Lo esencial se ve incluso con el teléfono bloqueado. Si hace falta, un botón llama al número de emergencias de su país, siempre después de
-que confirme.
+más reciente. Con el teléfono bloqueado solo se ve lo esencial, que ella elige al activarla. Si hace falta, un
+botón llama al número de emergencias de su país y avisa a sus contactos, siempre después de que
+confirme y con la opción de cancelar.
 
-También encuentra los eventos y las novedades de UPA Latinoamérica. Y en su perfil puede corregir
-sus datos.
+También encuentra los eventos de la comunidad de UPA Latinoamérica. Y en su perfil puede corregir
+sus datos, descargar todo su registro o borrar su cuenta.
 
 ## Lo que la app nunca hace
 
@@ -83,22 +83,26 @@ que la app muestra.
 
 La primera versión trae lo esencial para el día a día:
 
-- registrarse e ingresar con una cuenta de Google o de Apple;
+- registrarse e ingresar con una cuenta de Google o de Apple, o con un enlace por correo;
 - elegir el tipo de porfiria, o la familia si aún no hay diagnóstico;
 - añadir otras enfermedades, con sus síntomas y sus tratamientos;
 - el registro diario, con calendario y fotos de la piel para los tipos cutáneos;
+- el widget del registro diario, primero en Android;
 - la tarjeta de urgencias y el botón de emergencia;
 - los tratamientos y sus recordatorios;
 - la información del propio tipo;
+- la luz del día para los tipos cutáneos;
+- la consulta de seguridad de medicamentos para las porfirias agudas;
+- los eventos de la comunidad;
 - la vista de los propios patrones;
-- compartir la tarjeta de urgencias con el médico.
+- compartir la tarjeta de urgencias con el médico;
+- descargar todo el registro y borrar la cuenta.
 
-Quedan para más adelante: el perfil gestionado por un cuidador, la conexión con hospitales, un
-directorio de especialistas, la participación en investigación, los mensajes entre pacientes y las
-cifras de la comunidad.
+Quedan para más adelante: el perfil gestionado por un cuidador, la conexión con hospitales, la
+participación en investigación y los mensajes entre pacientes.
 
 La app se pensó para toda la región. Lo que cambia de un país a otro (el número de emergencias, la
-ley de datos, las unidades o las fuentes clínicas) se configura sin tocar el código. En qué países
+ley de datos o las fuentes clínicas) se configura sin tocar el código. En qué países
 se lanza y en qué orden es una de las preguntas abiertas.
 
 ## Cómo está pensada

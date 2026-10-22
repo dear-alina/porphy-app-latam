@@ -1,7 +1,5 @@
 # Glosario
 
-> Borrador · 20-10-2026
-
 ## La enfermedad
 
 | Término | Qué significa |
@@ -25,6 +23,7 @@
 
 | Término | Qué significa |
 |---|---|
+| **Acceso** | La forma de entrar en la app: con una cuenta de Google o de Apple, o con un enlace que llega al correo. Nunca pide código ni contraseña. |
 | **Tipo** | El tipo de porfiria de la persona, uno de los nueve. Cada persona tiene uno solo. |
 | **Tarjeta de urgencias** | La pantalla que identifica a la persona y su enfermedad ante quien la atiende. |
 | **Registro diario** | Lo que la persona anota de su día, con las preguntas de su tipo. |
@@ -32,7 +31,7 @@
 | **Consola de contenido** | La herramienta con la que el equipo de UPA Latinoamérica escribe y publica la información clínica. |
 | **Paquete de contenido** | La información clínica que la app descarga aparte de la tienda. Trae los once perfiles juntos (los nueve tipos y las dos familias), para que la descarga no revele el tipo de nadie. |
 | **Sin conexión** | La app funciona sin señal y sincroniza cuando vuelve. |
-| **Configuración por país** | Los datos que cambian de un país a otro: número de emergencias, ley de datos, unidades, formato de fecha y fuentes clínicas. |
+| **Configuración por país** | Los datos que cambian de un país a otro: número de emergencias, ley de datos, formato de fecha y fuentes clínicas. |
 
 ## Personas y normas
 
