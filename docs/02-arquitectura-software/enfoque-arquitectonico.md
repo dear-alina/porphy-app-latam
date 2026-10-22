@@ -1,6 +1,6 @@
 # Enfoque arquitectónico
 
-Se usa MVVM con inyección de dependencias para separar lo que se ve de las reglas y del almacenamiento (ADR-002). El detalle de la decisión, con sus alternativas y lo que se gana y se pierde, está en el [análisis de arquitectura](analisis-de-arquitectura.md).
+Se usa MVVM con inyección de dependencias para separar lo que se ve de las reglas y del almacenamiento (ADR-002). El detalle de la decisión, con sus alternativas y lo que se gana y se pierde, está en el [análisis de arquitectura](../../analisis-de-arquitectura.md).
 
 | Elemento | Descripción aplicada a PorphyApp |
 |---|---|
