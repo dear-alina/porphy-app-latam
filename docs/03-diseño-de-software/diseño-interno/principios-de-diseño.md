@@ -32,7 +32,7 @@ La inversión de dependencias se cumple a medias, y es a propósito: el ViewMode
 | Se quiere probar el registro en los nueve tipos | Hace falta un teléfono con Firebase y una cuenta | Se monta el ViewModel con el doble en memoria y un perfil sintético de cada tipo |
 | Cambia cómo se pinta un día en el calendario | Hay que buscar el cálculo en la semana del registro y en el calendario del mes | Está solo en `day-level.ts` y lo usan los dos |
 | Se pierde la señal al guardar | La pantalla espera al servidor y la persona no sabe si quedó guardado | El repositorio escribe en la caché y el ViewModel muestra «Guardado» al momento |
-| Un país usa otra fuente de datos de luz o de fármacos | Se reescribe el módulo que la consume | Se añade un adaptador para esa fuente (ADR-005) |
+| Cambia el proveedor de datos de luz o el formato de la Porphyria Drug List | Se reescribe el módulo que la consume | Se añade un adaptador para esa fuente (ADR-005) |
 
 ## Relación con MVVM y los patrones
 
