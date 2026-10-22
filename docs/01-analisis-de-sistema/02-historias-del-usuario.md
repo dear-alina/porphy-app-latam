@@ -2,7 +2,7 @@
 
 | ID | Historia de usuario | Área | Estado |
 |---|---|---|---|
-| HU01 | Como paciente, quiero entrar con mi cuenta de Google o de Apple y elegir mi tipo de porfiria, o mi familia si estoy en estudio, para ver solo lo que me corresponde. | Cuenta y perfil (Sign in, My profile) | Primera versión |
+| HU01 | Como paciente, quiero entrar con mi cuenta de Google o de Apple, o con un enlace a mi correo, y elegir mi tipo de porfiria, o mi familia si estoy en estudio, para ver solo lo que me corresponde. | Cuenta y perfil (Sign in, My profile) | Primera versión |
 | HU02 | Como paciente que convive con otras enfermedades, quiero registrarlas junto a mi porfiria, para tener todo en un solo sitio. | Cuenta y perfil (Sign in, My profile) | Primera versión |
 | HU03 | Como paciente, quiero información correcta y específica de mi tipo, para no recibir consejos que no me sirven o que me pueden dañar. | Información de mi tipo (My Type) | Primera versión |
 | HU04 | Como paciente con un tipo poco conocido, quiero explicaciones y vídeos que pueda enseñar a otros, porque ni algunos médicos conocen mi porfiria. | Información de mi tipo (My Type) | Primera versión |
@@ -23,7 +23,7 @@
 | HU19 | Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi enfermedad quede a la vista de todos. | Tarjeta de urgencias (ER Card) | Primera versión |
 | HU20 | Como paciente, quiero que la tarjeta diga mi historial reciente y, en las porfirias agudas, cómo preparar la hemina, para que no se pierda tiempo. | Tarjeta de urgencias (ER Card) | Primera versión |
 | HU21 | Como paciente, quiero que el botón de emergencia me diga qué va a hacer antes de hacerlo, para no avisar a nadie por error. | Tarjeta de urgencias (ER Card) | Primera versión |
-| HU22 | Como paciente a quien no siempre creen, quiero poder mostrar la prueba de mi diagnóstico, para que me tomen en serio. | Tarjeta de urgencias (ER Card) | Más adelante |
+| HU22 | Como paciente a quien no siempre creen, quiero poder mostrar la prueba de mi diagnóstico, para que me tomen en serio. | Tarjeta de urgencias (ER Card) | Primera versión, en parte |
 | HU23 | Como paciente con porfiria aguda, quiero consultar si un medicamento es seguro sin salir de la app, porque con la niebla mental no quiero ir de un sitio a otro. | Seguridad de medicamentos (Drug Safety) | Primera versión |
 | HU24 | Como paciente, quiero enviar mi registro a mi médico de forma sencilla, para no tener que contárselo todo de memoria. | Compartir con el médico | Primera versión, en parte |
 | HU25 | Como paciente, quiero un calendario de los encuentros de la comunidad y noticias de UPA para mi tipo, sin un foro más dentro de la app. | Comunidad (Community) | Primera versión, en parte |
