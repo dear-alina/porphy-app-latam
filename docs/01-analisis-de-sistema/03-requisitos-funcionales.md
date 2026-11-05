@@ -26,7 +26,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | RF-18 | Consultar y compartir los campos propios | Alta | Paciente |
 | RF-19 | Calendario con color e intensidad | Media | Paciente |
 | RF-20 | Crear un aviso sobre sus propios registros | Media | Paciente |
-| RF-21 | Los avisos informan, no interpretan | Alta | Sistema |
+| RF-21 | Los avisos informan, no interpretan | Alta | Paciente |
 | RF-22 | Fotografiar la piel | Alta | Paciente |
 | RF-23 | Cómo se describe la piel | Alta | Paciente |
 | RF-24 | La luz según el tipo | Alta | Paciente |
@@ -270,7 +270,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **ID** | RF-21 |
 | **Descripción** | El sistema debe decir en cada aviso qué hicieron los datos del paciente, sin interpretarlos ni recomendar nada, y solo debe avisar por algo que el propio paciente pidió o que está en su calendario. |
 | **Prioridad** | Alta |
-| **Actor asociado** | Sistema |
+| **Actor asociado** | Paciente |
 | **Criterio de aceptación** | El aviso dice «Llevas cuatro días con dolor 5 o más» y no dice qué significa, qué está pasando ni qué hacer. Ningún aviso nace de combinar varios datos para concluir algo que el paciente no pidió vigilar. |
 
 #### RF-22 · Fotografiar la piel
