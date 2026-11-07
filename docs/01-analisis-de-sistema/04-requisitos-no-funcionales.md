@@ -45,7 +45,7 @@
 |---|---|
 | **ID** | RNF-02 |
 | **Descripción** | El sistema debe cifrar los datos de la persona cuando viajan por la red, cuando están en el servidor y cuando están en el teléfono, con claves que no dependan solo de una contraseña. |
-| **Criterio de aceptación** | Ninguna comunicación viaja sin cifrar y ni un servidor ni un teléfono en manos de otra persona revelan el contenido; los textos escritos a mano se cifran en el teléfono con una clave que solo tienen sus teléfonos, y las alergias y el especialista quedan legibles para la tarjeta de urgencias; **Riesgo aceptado:** la copia local la protege el cifrado del sistema operativo, no una clave de la app. |
+| **Criterio de aceptación** | Ninguna comunicación viaja sin cifrar y ni un servidor ni un teléfono en manos de otra persona revelan el contenido; las alergias y el especialista quedan legibles para la tarjeta de urgencias; las fotos se cifran en el teléfono antes de subirlas (RF-47). **Riesgos aceptados en la primera versión:** la copia local la protege el cifrado del sistema operativo, no una clave de la app; y los textos escritos a mano no se cifran en el teléfono con una clave propia de la persona, sino que los protegen el cifrado en tránsito, el del servidor y las reglas de seguridad. |
 
 #### RNF-03 · Entrar en la app y mantener la sesión
 
@@ -92,8 +92,8 @@
 | Campo | Contenido |
 |---|---|
 | **ID** | RNF-08 |
-| **Descripción** | El sistema debe guardar los datos de las personas y el contenido clínico en almacenes separados, de modo que quien edita el contenido no pueda llegar a los datos de nadie. |
-| **Criterio de aceptación** | Un editor de contenido no tiene ninguna vía de acceso a los datos de una persona, y publicar contenido no toca el registro de nadie; nadie del equipo de UPA Latinoamérica lee datos de una persona en producción: solo los sistemas, y un acceso de emergencia aprobado y registrado. |
+| **Descripción** | El sistema debe guardar los datos de las personas y el contenido clínico en almacenes separados, de modo que quien prepara el contenido no pueda llegar a los datos de nadie. |
+| **Criterio de aceptación** | La herramienta de publicación del paquete solo tiene acceso al proyecto del contenido y ninguna vía hacia los datos de una persona, y publicar contenido no toca el registro de nadie; nadie del equipo de UPA Latinoamérica lee datos de una persona en producción: solo los sistemas, y un acceso de emergencia aprobado y registrado. |
 
 #### RNF-09 · Un registro que dura años
 
@@ -128,7 +128,7 @@
 |---|---|
 | **ID** | RNF-12 |
 | **Descripción** | El sistema debe ofrecer interfaces de servicio versionadas que no dupliquen un envío repetido, vigilarse sin mirar datos de las personas, cumplir un objetivo escrito de disponibilidad y de recuperación, y tener un coste acorde a una población de enfermedad rara. |
-| **Criterio de aceptación** | Disponibilidad del **99,5 % mensual**; ante un desastre, el servicio se restablece en **24 horas** con una pérdida máxima de **1 hora** de datos; la restauración de las copias de seguridad se ensaya dos veces al año; enviar dos veces lo mismo no duplica nada; los paneles de vigilancia no muestran datos de ninguna persona. |
+| **Criterio de aceptación** | **Propuesta por validar:** disponibilidad del **99,5 % mensual**; ante un desastre, el servicio se restablece en **24 horas** con una pérdida máxima de **1 hora** de datos; la restauración de las copias de seguridad se ensaya dos veces al año; enviar dos veces lo mismo no duplica nada; los paneles de vigilancia no muestran datos de ninguna persona. |
 
 #### RNF-13 · La app funciona sin conexión
 
@@ -136,7 +136,20 @@
 |---|---|
 | **ID** | RNF-13 |
 | **Descripción** | El sistema debe guardar en el teléfono todo lo que la persona necesita (sus registros, su tarjeta de urgencias, sus tratamientos y el contenido de su tipo) y funcionar sin conexión, diciendo con calma qué está al día y qué no. |
-| **Criterio de aceptación** | Existe una lista escrita de lo que funciona sin conexión y se cumple; en modo avión la persona registra el día, abre su tarjeta y lee el contenido de su tipo; los recordatorios suenan igual; una caída del servidor no se nota en esos caminos; los avisos de «sin conexión» informan sin alarmar. |
+| **Criterio de aceptación** | La lista de abajo se cumple; en modo avión la persona registra el día, abre su tarjeta y lee el contenido de su tipo; los recordatorios suenan igual; una caída del servidor no se nota en esos caminos; los avisos de «sin conexión» informan sin alarmar. |
+
+Funciona sin conexión: registrar y corregir el día y las lesiones de piel, abrir la tarjeta de urgencias
+y su botón de emergencia, anotar los tratamientos y sus tomas, recibir los recordatorios, leer el
+contenido del propio tipo, consultar la Porphyria Drug List, ver los propios patrones, exportar el
+registro y descargar la tarjeta en PDF.
+
+Necesita conexión: entrar por primera vez y en un teléfono nuevo, borrar la cuenta, la luz de hoy (sin
+red se ve la última con su hora, RF-13), los eventos y la inscripción, los vídeos, subir las fotos a la
+nube y recibir una corrección del contenido.
+
+Al entrar, la app descarga al teléfono la tarjeta, los tratamientos y el último año del registro. Si
+el teléfono es nuevo o la app se instaló sin red, solo está disponible el contenido que trae la app
+instalada, hasta que vuelva la conexión.
 
 #### RNF-14 · No se pierde nada
 
@@ -144,7 +157,7 @@
 |---|---|
 | **ID** | RNF-14 |
 | **Descripción** | El sistema no debe perder nada de lo que la persona escribió, aunque se interrumpa, se quede sin batería, cambie de teléfono o de huso horario. |
-| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito; repetir la sincronización no duplica; al entrar en un teléfono nuevo, el anterior deja de mostrar datos y, si choca con un cambio posterior del nuevo, gana el nuevo y se avisa a la persona; un viaje entre husos horarios no cambia la fecha de un registro. |
+| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito, porque el borrador se guarda en el teléfono mientras se escribe; la app distingue cuatro estados («Sin guardar», «Guardado en el teléfono», «Subido» y «No aceptado por el servidor») y nunca muestra como guardado algo que el servidor rechazó; repetir la sincronización no duplica; al entrar en un teléfono nuevo, el anterior deja de mostrar datos y, si choca con un cambio posterior del nuevo, gana el nuevo y se avisa a la persona; un viaje entre husos horarios no cambia la fecha de un registro. |
 
 #### RNF-15 · El espacio que ocupa
 
@@ -160,7 +173,7 @@
 |---|---|
 | **ID** | RNF-16 |
 | **Descripción** | El sistema debe responder en los tiempos fijados en los caminos que importan, sin gastar batería ni datos de forma desproporcionada. |
-| **Criterio de aceptación** | La tarjeta de urgencias aparece en la pantalla bloqueada en **1,5 segundos**; abrir el registro del día y guardarlo tarda **menos de 1 segundo**; ver el historial o el calendario de un año, **menos de 2 segundos**; una corrección de contenido llega a un teléfono conectado en **menos de 1 hora**. Todo se mide en el teléfono de gama baja de referencia, no en el mejor. |
+| **Criterio de aceptación** | **Propuesta por validar:** la tarjeta de urgencias se abre desde su acceso rápido en **1,5 segundos**; abrir el registro del día y guardarlo tarda **menos de 1 segundo**; ver el historial o el calendario de un año, **menos de 2 segundos**; una corrección de contenido llega a un teléfono conectado en **menos de 1 hora**. Todo se mide en el teléfono de gama baja de referencia, no en el mejor. |
 
 #### RNF-17 · El contenido es dato, no páginas
 
@@ -194,14 +207,14 @@
 | **Descripción** | El sistema no debe, en ninguna pantalla ni aviso, contar los días sin síntomas, calificar el estado de la persona («estable», «inestable») ni reprocharle lo que no hizo («te saltaste un día», «perdiste tu racha»). |
 | **Criterio de aceptación** | En ninguna pantalla ni aviso de los nueve tipos y las dos familias aparece una cuenta de días sin síntomas, una calificación del día ni una frase que señale una omisión; la única cuenta es el total de días registrados, que solo baja si la persona borra registros; dejar de registrar no genera aviso ni penalización. |
 
-## Cifras comprometidas
+## Cifras propuestas
 
-Son metas del proyecto. Se confirman cuando se elija la infraestructura de la región y se midan en
-el teléfono de gama baja de referencia.
+Son metas del proyecto, propuestas por validar. Se confirman cuando se elija la infraestructura de la
+región y se midan en el teléfono de gama baja de referencia; hasta entonces no bloquean una versión.
 
 | Qué | Cifra |
 |---|---|
-| Tarjeta de urgencias en la pantalla bloqueada | 1,5 segundos |
+| Abrir la tarjeta de urgencias desde su acceso rápido | 1,5 segundos |
 | Abrir el registro del día y guardarlo | menos de 1 segundo |
 | Historial o calendario de un año | menos de 2 segundos |
 | Una corrección de contenido llega a un teléfono conectado | menos de 1 hora |

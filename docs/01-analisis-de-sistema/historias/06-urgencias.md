@@ -26,8 +26,9 @@ enfermedad quede a la vista de todos.
 los datos de sus especialistas (ficha 17). Otra no quiere una pulsera médica porque la expone ante
 todos (ficha 144).
 
-**Qué cubre la primera versión.** Con el teléfono bloqueado solo se ve lo esencial, que la persona
-elige al activarla, también sin conexión; el resto, solo al desbloquearlo.
+**Qué cubre la primera versión.** La tarjeta no se muestra con el teléfono bloqueado: se abre desde
+la app o desde su acceso rápido, también sin conexión. Mostrar lo esencial con el teléfono bloqueado
+queda para una versión posterior, porque depende de lo que permita cada sistema del teléfono.
 
 ## HU20 · Lo último que me pasó
 

@@ -1,6 +1,6 @@
 # Casos de uso
 
-PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equipo de UPA Latinoamérica con el comité de especialistas.
+PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equipo técnico con el comité de especialistas.
 
 ## Catálogo
 
@@ -15,7 +15,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | CU-07 | Crear un aviso sobre mis registros | Paciente | RF-20, RF-21 |
 | CU-08 | Consultar la luz del día | Paciente | RF-13, RF-24 |
 | CU-09 | Registrar un tratamiento y anotar las tomas | Paciente | RF-25, RF-35 |
-| CU-10 | Mostrar la tarjeta de urgencias | Paciente, personal sanitario | RF-26, RF-29 |
+| CU-10 | Mostrar la tarjeta de urgencias | Paciente, personal sanitario | RF-29 |
 | CU-11 | Pedir ayuda de emergencia | Paciente | RF-27 |
 | CU-12 | Compartir la tarjeta o llevarse el registro | Paciente | RF-18, RF-28, RF-46 |
 | CU-13 | Comprobar si un medicamento es seguro | Paciente | RF-30 |
@@ -24,8 +24,8 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | CU-16 | Configurar los avisos | Paciente | RF-35, RF-36, RF-42 |
 | CU-17 | Entrar desde un teléfono nuevo | Paciente | RF-01, RF-09, RF-47 |
 | CU-18 | Borrar la cuenta | Paciente | RF-08, RF-28 |
-| CU-19 | Publicar contenido clínico | Equipo de UPA Latinoamérica, comité de especialistas | RF-38, RF-39, RF-40, RF-43 |
-| CU-20 | Corregir contenido publicado | Equipo de UPA Latinoamérica, comité de especialistas | RF-41, RF-42 |
+| CU-19 | Publicar contenido clínico | Equipo técnico, comité de especialistas | RF-39, RF-40 |
+| CU-20 | Corregir contenido publicado | Equipo técnico, comité de especialistas | RF-41, RF-42 |
 | CU-21 | Opinar sobre la app | Paciente | RF-34 |
 | CU-22 | Elegir claro u oscuro | Paciente | RF-37 |
 | CU-23 | Actualizar la app por seguridad | Paciente | RF-45 |
@@ -122,6 +122,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 - **3a.** Fue a urgencias o se quedó en el hospital: lo marca. La marca no cambia el color del día, y solo la estancia en el hospital pasa a la tarjeta como última hospitalización.
 - **3b.** Quiere registrar un día pasado o corregir uno: lo elige en el calendario y registra sobre él.
 - **4a.** No hay conexión: el día se guarda igual y se sincroniza cuando vuelve la red.
+- **4c.** El servidor no acepta el día al sincronizar: la app dice «No aceptado por el servidor» y conserva lo anotado para volver a intentarlo.
 - **4b.** Anotó un dolor de 6 a 10 o una visita a urgencias: la tarjeta de urgencias sube al primer lugar del inicio.
 
 #### CU-05 · Registrar una lesión de piel
@@ -235,23 +236,22 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | Campo | Contenido |
 |---|---|
 | **Actor** | Paciente, personal sanitario |
-| **Precondición** | El paciente completó sus datos médicos y activó la tarjeta en la pantalla bloqueada. |
+| **Precondición** | El paciente completó sus datos médicos. |
 | **Postcondición** | Quien atiende sabe qué tiene la persona, a qué es alérgica y a quién llamar. |
-| **Requisitos** | RF-26, RF-29 |
+| **Requisitos** | RF-29 |
 
 **Flujo principal**
 
-1. Quien atiende mira la pantalla bloqueada del teléfono.
-2. El sistema muestra lo esencial: nombre, fecha de nacimiento, tipo de porfiria, grupo sanguíneo y alergias.
-3. Al tocar la tarjeta, el teléfono pide desbloquearse con su propio método.
-4. Una vez desbloqueado, se abre la tarjeta completa: los datos del paciente, su historial médico, lo último que registró, la última toma de cada tratamiento y sus contactos.
+1. El paciente, o alguien con su teléfono desbloqueado, abre la tarjeta desde la app o desde su acceso rápido.
+2. El sistema muestra la tarjeta completa: los datos del paciente, su historial médico, lo último que registró, la última toma de cada tratamiento y sus contactos.
+3. Quien atiende la lee.
 
 **Flujos alternativos**
 
-- **2a.** No hay conexión: la tarjeta se muestra igual.
-- **2b.** El teléfono no permite mostrarla con la pantalla bloqueada: se abre desde la app o desde su acceso rápido.
-- **3a.** Quien atiende no puede desbloquear el teléfono: sigue viendo solo lo esencial.
-- **4a.** El paciente tiene una porfiria aguda con diagnóstico confirmado: la tarjeta incluye la guía de preparación de la hemina.
+- **1a.** No hay conexión: la tarjeta se muestra igual, con lo que guarda el teléfono.
+- **1b.** El teléfono está bloqueado y nadie puede desbloquearlo: en esta versión la tarjeta no se puede ver. Mostrar lo esencial con el teléfono bloqueado queda para una versión posterior (RF-26).
+- **2a.** Falta un dato: su fila dice «Aún no añadido».
+- **2b.** El paciente tiene una porfiria aguda con diagnóstico confirmado: la tarjeta incluye la guía de preparación de la hemina.
 
 #### CU-11 · Pedir ayuda de emergencia
 
@@ -393,7 +393,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 1. En el teléfono nuevo, el paciente entra con la misma cuenta de Google o de Apple, o con el enlace que recibe en su correo.
 2. El sistema recupera sus datos.
 3. Desde «Mi perfil», el paciente cierra la sesión del teléfono anterior.
-4. El teléfono anterior deja de mostrar sus datos la próxima vez que se abre.
+4. El teléfono anterior deja de mostrar sus datos la próxima vez que se abre con conexión.
 
 **Flujos alternativos**
 
@@ -426,37 +426,36 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 | Campo | Contenido |
 |---|---|
-| **Actor** | Equipo de UPA Latinoamérica, comité de especialistas |
-| **Precondición** | El editor tiene acceso a la consola de contenido. |
-| **Postcondición** | El texto aprobado llega a los pacientes de los tipos que declara, sin una versión nueva de la app; cada cambio de estado queda registrado con quién lo hizo. |
-| **Requisitos** | RF-38, RF-39, RF-40, RF-43 |
+| **Actor** | Equipo técnico, comité de especialistas |
+| **Precondición** | El equipo de UPA Latinoamérica escribió el texto y el comité de especialistas lo aprobó fuera de la app. |
+| **Postcondición** | El texto aprobado llega a los pacientes de los tipos que declara, sin una versión nueva de la app; el paquete deja constancia de quién aprobó cada texto. |
+| **Requisitos** | RF-39, RF-40 |
 
 **Flujo principal**
 
-1. Un editor escribe el texto en la consola y declara a qué tipos de porfiria se aplica.
-2. Lo envía a revisión.
-3. Un miembro del comité de especialistas lo aprueba.
-4. El sistema lo publica, y llega a los teléfonos de los pacientes de esos tipos.
+1. El equipo técnico añade el texto aprobado, con los tipos a los que se aplica y la aprobación registrada, a la herramienta de publicación.
+2. La herramienta arma el paquete con todo lo aprobado y vigente y lo firma.
+3. La herramienta sube el paquete a Cloud Storage.
+4. Los teléfonos descargan el paquete, comprueban la firma y muestran el texto a los pacientes de esos tipos.
 
 **Flujos alternativos**
 
-- **1a.** El texto no declara ningún tipo: no se puede publicar.
-- **3a.** El comité no lo aprueba: el texto no llega a ningún paciente.
-- **4a.** Pasa la fecha en que toca revisarlo: el contenido aparece marcado como pendiente para los editores.
+- **1a.** El texto no declara ningún tipo o no tiene aprobación registrada: la herramienta no lo publica.
+- **4a.** El paquete no pasa las comprobaciones en el teléfono: la app sigue con el anterior.
 
 #### CU-20 · Corregir contenido publicado
 
 | Campo | Contenido |
 |---|---|
-| **Actor** | Equipo de UPA Latinoamérica, comité de especialistas |
+| **Actor** | Equipo técnico, comité de especialistas |
 | **Precondición** | Hay un texto clínico publicado con un error. |
 | **Postcondición** | La corrección sustituye al texto anterior en los teléfonos, y nada en el servidor registra qué leyó cada paciente. |
 | **Requisitos** | RF-41, RF-42 |
 
 **Flujo principal**
 
-1. Un editor corrige el texto publicado.
-2. El comité de especialistas aprueba la corrección.
+1. El equipo de UPA Latinoamérica corrige el texto y el comité de especialistas aprueba la corrección.
+2. El equipo técnico publica un paquete nuevo, con una versión mayor, y pide el aviso de corrección.
 3. La corrección llega a los teléfonos conectados dentro del plazo fijado y sustituye a la copia guardada.
 4. Los pacientes a quienes afecta reciben un aviso, aunque tengan los avisos apagados, y ven qué cambió.
 
@@ -464,6 +463,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 - **3a.** Un teléfono está sin conexión: recibe la corrección en cuanto vuelve la red.
 - **4a.** El texto no se aplica al tipo del paciente y él no lo tiene guardado: su teléfono no muestra el aviso.
+- **4b.** El paciente no dio permiso de notificaciones al teléfono: ve el aviso dentro de la app la próxima vez que la abre.
 
 #### CU-21 · Opinar sobre la app
 

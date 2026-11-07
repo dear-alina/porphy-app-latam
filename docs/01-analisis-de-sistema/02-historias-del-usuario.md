@@ -20,7 +20,7 @@
 | HU16 | Como paciente que toma muchos medicamentos, quiero saber si ya tomé mi dosis y cuándo toca la siguiente, para no equivocarme. | Tratamientos (Care) | Primera versión |
 | HU17 | Como paciente, quiero registrar mis tratamientos y mi forma de protegerme a mi manera, porque lo que le sirve a otro no siempre me sirve a mí. | Tratamientos (Care) | Primera versión |
 | HU18 | Como paciente, quiero una tarjeta de urgencias que hable por mí cuando no pueda explicarme, para que me atiendan bien. | Tarjeta de urgencias (ER Card) | Primera versión |
-| HU19 | Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi enfermedad quede a la vista de todos. | Tarjeta de urgencias (ER Card) | Primera versión |
+| HU19 | Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi enfermedad quede a la vista de todos. | Tarjeta de urgencias (ER Card) | Más adelante |
 | HU20 | Como paciente, quiero que la tarjeta diga mi historial reciente y, en las porfirias agudas, cómo preparar la hemina, para que no se pierda tiempo. | Tarjeta de urgencias (ER Card) | Primera versión |
 | HU21 | Como paciente, quiero que el botón de emergencia me diga qué va a hacer antes de hacerlo, para no avisar a nadie por error. | Tarjeta de urgencias (ER Card) | Primera versión |
 | HU22 | Como paciente a quien no siempre creen, quiero poder mostrar la prueba de mi diagnóstico, para que me tomen en serio. | Tarjeta de urgencias (ER Card) | Primera versión, en parte |

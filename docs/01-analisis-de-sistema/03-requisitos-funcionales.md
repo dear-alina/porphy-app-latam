@@ -1,6 +1,6 @@
 # Requisitos funcionales
 
-PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Alta, dieciséis de prioridad Media y uno de prioridad Baja.
+PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de prioridad Alta, quince de prioridad Media y uno de prioridad Baja. RF-38 y RF-43 se retiraron con la consola de contenido; sus números no se reutilizan.
 
 ## Cuadro de requisitos funcionales
 
@@ -31,7 +31,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | RF-23 | Cómo se describe la piel | Alta | Paciente |
 | RF-24 | La luz según el tipo | Alta | Paciente |
 | RF-25 | Recordatorios de tratamiento | Media | Paciente |
-| RF-26 | La tarjeta sin desbloquear | Alta | Paciente |
+| RF-26 | La tarjeta sin desbloquear (versión posterior) | Alta | Paciente |
 | RF-27 | El botón de emergencia | Alta | Paciente |
 | RF-28 | Llevarse todo el registro | Alta | Paciente |
 | RF-29 | Qué muestra la tarjeta de urgencias | Alta | Paciente |
@@ -43,12 +43,10 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | RF-35 | Elegir qué avisos recibe | Media | Paciente |
 | RF-36 | Ver lo que está programado | Media | Paciente |
 | RF-37 | Claro y oscuro | Media | Paciente |
-| RF-38 | Escribir y publicar sin programadores | Alta | Equipo de UPA Latinoamérica |
-| RF-39 | Nada se publica sin aprobación clínica | Alta | Comité de especialistas |
-| RF-40 | Cada texto dice a qué tipos se aplica | Alta | Equipo de UPA Latinoamérica |
-| RF-41 | Corregir el contenido clínico | Alta | Equipo de UPA Latinoamérica |
+| RF-39 | Nada se publica sin aprobación clínica | Alta | Comité de especialistas, equipo técnico |
+| RF-40 | Cada texto dice a qué tipos se aplica | Alta | Equipo técnico |
+| RF-41 | Corregir el contenido clínico | Alta | Equipo técnico |
 | RF-42 | Avisar al paciente de una corrección | Alta | Paciente |
-| RF-43 | Avisar de lo que toca revisar | Media | Equipo de UPA Latinoamérica |
 | RF-44 | Vídeos explicativos | Media | Paciente |
 | RF-45 | Actualización obligatoria por seguridad | Media | Paciente |
 | RF-46 | Compartir la tarjeta de urgencias | Media | Paciente |
@@ -151,7 +149,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe permitir al paciente que pierde o cambia de teléfono entrar desde uno nuevo, recuperar sus datos y quitar el acceso al teléfono anterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y ve sus datos; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos al abrirse. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
+| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y ve sus datos; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos la próxima vez que se abre con conexión; sin conexión, el teléfono anterior no puede saber que su sesión se cerró. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
 
 #### RF-10 · Editar mis datos
 
@@ -318,7 +316,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-26 |
-| **Descripción** | El sistema debe permitir al paciente activar una tarjeta con lo esencial de su tarjeta de urgencias que se vea con el teléfono bloqueado y sin conexión, donde el sistema del teléfono lo permita. |
+| **Descripción** | El sistema debe permitir al paciente activar una tarjeta con lo esencial de su tarjeta de urgencias que se vea con el teléfono bloqueado y sin conexión, donde el sistema del teléfono lo permita. Queda para una versión posterior: en la primera versión, la tarjeta se abre desde la app y su acceso rápido (RF-29). |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Con el teléfono bloqueado y sin conexión, la tarjeta muestra solo nombre, fecha de nacimiento, tipo de porfiria, grupo sanguíneo y alergias; la tarjeta completa se abre tras desbloquear con el método del teléfono, sin un código propio de la app; donde no se pueda mostrar con el teléfono bloqueado, se abre desde la app y su acceso rápido. |
@@ -435,25 +433,15 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Al cambiar el ajuste del teléfono, la app cambia con él; si el paciente elige claro u oscuro en la app, esa elección manda y se conserva. |
 
-#### RF-38 · Escribir y publicar sin programadores
-
-| Campo | Contenido |
-|---|---|
-| **ID** | RF-38 |
-| **Descripción** | El sistema debe permitir al equipo de UPA Latinoamérica crear, modificar y publicar el contenido de la app sin ayuda de programadores y sin publicar una versión nueva de la aplicación. |
-| **Prioridad** | Alta |
-| **Actor asociado** | Equipo de UPA Latinoamérica |
-| **Criterio de aceptación** | Un editor sin conocimientos técnicos escribe un texto en la consola de contenido, lo envía a revisión y, una vez aprobado, lo ve publicado en la app. |
-
 #### RF-39 · Nada se publica sin aprobación clínica
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-39 |
-| **Descripción** | El sistema debe impedir que un contenido clínico llegue al paciente sin la aprobación registrada de un miembro autorizado del Comité de especialistas, y llevar cada texto por sus estados: borrador, en revisión, aprobado, publicado y retirado. |
+| **Descripción** | El sistema debe impedir que un contenido clínico llegue al paciente sin la aprobación registrada de un miembro autorizado del Comité de especialistas. El comité aprueba fuera de la app, y el equipo técnico solo incluye en el paquete los textos aprobados. |
 | **Prioridad** | Alta |
-| **Actor asociado** | Comité de especialistas |
-| **Criterio de aceptación** | Un editor no puede publicar un texto que no ha sido aprobado, y cada cambio de estado queda registrado con quién lo hizo. |
+| **Actor asociado** | Comité de especialistas, equipo técnico |
+| **Criterio de aceptación** | La herramienta de publicación rechaza un texto sin la aprobación registrada (quién la dio y cuándo), y cada paquete publicado deja constancia de qué versión de cada texto contiene y quién lo aprobó. |
 
 #### RF-40 · Cada texto dice a qué tipos se aplica
 
@@ -462,8 +450,8 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **ID** | RF-40 |
 | **Descripción** | El sistema debe exigir que cada contenido clínico declare a qué tipos de porfiria se aplica antes de publicarse, sin dar por hecho que un texto sin declarar vale para todos. |
 | **Prioridad** | Alta |
-| **Actor asociado** | Equipo de UPA Latinoamérica |
-| **Criterio de aceptación** | Un texto sin tipos declarados no se puede publicar, y un paciente solo ve los textos que declaran su tipo. |
+| **Actor asociado** | Equipo técnico |
+| **Criterio de aceptación** | La herramienta de publicación rechaza un texto sin tipos declarados, la app descarta un paquete que lo traiga, y un paciente solo ve los textos que declaran su tipo. |
 
 #### RF-41 · Corregir el contenido clínico
 
@@ -472,8 +460,8 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **ID** | RF-41 |
 | **Descripción** | El sistema debe hacer llegar una corrección del contenido clínico a los pacientes dentro de un plazo máximo, sin publicar una versión nueva de la aplicación, y sustituir con ella la copia guardada en el teléfono. |
 | **Prioridad** | Alta |
-| **Actor asociado** | Equipo de UPA Latinoamérica |
-| **Criterio de aceptación** | Publicada una corrección, un teléfono conectado la muestra dentro del plazo fijado, y uno que estaba sin conexión la recibe en cuanto vuelve, sin esperar a que caduque lo guardado. |
+| **Actor asociado** | Equipo técnico |
+| **Criterio de aceptación** | La corrección llega como un paquete nuevo, firmado y con una versión mayor. Publicada, un teléfono conectado la muestra dentro del plazo fijado, y uno que estaba sin conexión la recibe en cuanto vuelve, sin esperar a que caduque lo guardado. |
 
 #### RF-42 · Avisar al paciente de una corrección
 
@@ -483,17 +471,7 @@ PorphyApp tiene cincuenta requisitos funcionales: treinta y tres de prioridad Al
 | **Descripción** | El sistema debe avisar al paciente cuando se corrige una información clínica en la que pudo haberse basado, aunque tenga los avisos desactivados. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Con todos los avisos apagados, el paciente recibe igualmente el aviso de corrección y, al abrirlo, ve qué cambió. El servidor envía la corrección a todos los teléfonos y cada uno la muestra solo si ese contenido se aplica a su tipo o lo tiene guardado; nada en el servidor registra qué leyó cada paciente. |
-
-#### RF-43 · Avisar de lo que toca revisar
-
-| Campo | Contenido |
-|---|---|
-| **ID** | RF-43 |
-| **Descripción** | El sistema debe marcar cada contenido clínico con la fecha desde la que rige y la fecha en que toca revisarlo, y avisar al equipo de UPA Latinoamérica cuando esa fecha pasa. |
-| **Prioridad** | Media |
-| **Actor asociado** | Equipo de UPA Latinoamérica |
-| **Criterio de aceptación** | Pasada la fecha de revisión, el contenido aparece marcado como pendiente para los editores. |
+| **Criterio de aceptación** | Con todos los avisos apagados, el paciente recibe igualmente el aviso de corrección y, al abrirlo, ve qué cambió. El servidor envía la corrección a todos los teléfonos y cada uno la muestra solo si ese contenido se aplica a su tipo o lo tiene guardado; nada en el servidor registra qué leyó cada paciente. Si la persona no dio permiso de notificaciones en el teléfono, ningún aviso del sistema puede mostrarse: la app lo muestra dentro de ella la próxima vez que se abre. |
 
 #### RF-44 · Vídeos explicativos
 
@@ -577,7 +555,7 @@ Los requisitos son los mismos en toda la región, pero algunos datos salen de la
 |---|---|
 | HU01 Entrar y elegir mi tipo | RF-01, RF-02, RF-03, RF-04, RF-48 |
 | HU02 Mis otras enfermedades | RF-07, RF-17, RF-25, RF-29 |
-| HU03 Información correcta de mi tipo | RF-11, RF-38, RF-39, RF-40 |
+| HU03 Información correcta de mi tipo | RF-11, RF-39, RF-40 |
 | HU04 Algo que pueda enseñar | RF-33, RF-44 |
 | HU05 Consejos de protección | RF-11, RF-39 |
 | HU06 Cómo está la luz hoy | RF-12, RF-13, RF-24 |
@@ -593,7 +571,7 @@ Los requisitos son los mismos en toda la región, pero algunos datos salen de la
 | HU16 ¿Ya tomé mi dosis? | RF-25 |
 | HU17 Mis tratamientos, a mi manera | RF-25 |
 | HU18 Una tarjeta que hable por mí | RF-29 |
-| HU19 Visible cuando hace falta | RF-26 |
+| HU19 Visible cuando hace falta | RF-26 (versión posterior) |
 | HU20 Lo último que me pasó | RF-29, RF-46 |
 | HU21 Saber qué hará el botón | RF-27 |
 | HU22 La prueba de mi diagnóstico | RF-07, RF-29 (en parte) |

@@ -31,12 +31,12 @@
 | Elemento | Descripción |
 |---|---|
 | **Atributo de calidad** | Protección frente a daños (AC03) |
-| **Fuente** | Equipo de UPA Latinoamérica |
-| **Estímulo** | Detecta un error en un texto clínico publicado y lo corrige. |
-| **Condición** | El comité de especialistas aprueba la corrección y los teléfonos están conectados. |
+| **Fuente** | Equipo de UPA Latinoamérica y equipo técnico |
+| **Estímulo** | Se detecta un error en un texto clínico publicado y se corrige. |
+| **Condición** | El comité de especialistas aprueba la corrección, el equipo técnico publica un paquete nuevo y los teléfonos están conectados. |
 | **Respuesta esperada** | La corrección sustituye la versión anterior en todos los teléfonos y se avisa a quien le afecta; ningún texto llega sin aprobación. |
 | **Medida** | **Propuesta por validar:** la corrección llega a un teléfono conectado en menos de una hora, sin publicar una versión nueva de la app. |
-| **Verificación** | Publicar una corrección de prueba y medir cuándo llega; intentar publicar un texto sin aprobación y comprobar que se rechaza. |
+| **Verificación** | Publicar una corrección de prueba y medir cuándo llega; intentar publicar un texto sin aprobación registrada y comprobar que la herramienta de publicación lo rechaza; dar a la app un paquete con la firma alterada y comprobar que sigue con el anterior. |
 | **Estado** | Pendiente de definir el comité de especialistas de la región. |
 
 ## EQ-04. Rendimiento: la tarjeta en una emergencia
@@ -45,9 +45,9 @@
 |---|---|
 | **Atributo de calidad** | Rendimiento (AC04) |
 | **Fuente** | Personal sanitario |
-| **Estímulo** | Toca la tarjeta en la pantalla bloqueada de una persona que llega sin poder hablar. |
+| **Estímulo** | Necesita la tarjeta de una persona que llega sin poder hablar; la tarjeta se abre desde su acceso rápido, con el teléfono desbloqueado. |
 | **Condición** | El teléfono es de gama baja y no tiene cobertura. |
-| **Respuesta esperada** | Se ve lo esencial de la tarjeta sin desbloquear; al desbloquear, la tarjeta completa. |
+| **Respuesta esperada** | Se abre la tarjeta completa con lo que guarda el teléfono, sin esperar a la red. |
 | **Medida** | **Propuesta por validar:** la tarjeta aparece en 1,5 segundos o menos; abrir y guardar el registro del día tarda menos de un segundo. |
 | **Verificación** | Medir en el teléfono de gama baja de referencia, en modo avión. |
 | **Estado** | Pendiente de elegir el teléfono de referencia de la región. |
@@ -70,10 +70,10 @@
 | Elemento | Descripción |
 |---|---|
 | **Atributo de calidad** | Flexibilidad (AC06) |
-| **Fuente** | Equipo de UPA Latinoamérica |
+| **Fuente** | Equipo de UPA Latinoamérica y equipo técnico |
 | **Estímulo** | Se decide lanzar la app en un país más. |
 | **Condición** | El país tiene su propia ley de datos, su número de emergencias, su división territorial y sus fuentes clínicas. |
-| **Respuesta esperada** | Se crea su configuración y se publica su contenido, sin cambiar el código de la app. |
+| **Respuesta esperada** | Se crea su configuración y el equipo técnico la publica con su contenido en el paquete, sin cambiar el código de la app. |
 | **Medida** | Ninguna línea de código cambia para añadir el país. |
 | **Verificación** | Probar la app con dos configuraciones de país distintas. |
 | **Estado** | Pendiente de decidir los países y su orden. |
@@ -85,10 +85,10 @@
 | **Atributo de calidad** | Mantenibilidad (AC07) |
 | **Fuente** | Equipo de desarrollo |
 | **Estímulo** | Hay que cambiar los campos de registro de un tipo de porfiria o una regla de negocio. |
-| **Condición** | El código está organizado en capas y tiene pruebas automáticas en los nueve tipos. |
-| **Respuesta esperada** | El cambio de un tipo se publica como contenido; el de una regla se concentra en su capa, sin afectar a las demás. |
-| **Medida** | Pasan las pruebas de los nueve tipos y las de funcionamiento sin conexión; el linter no encuentra ninguna dependencia prohibida entre capas. |
-| **Verificación** | Ejecutar las pruebas automáticas y revisar las dependencias entre capas en cada cambio. |
+| **Condición** | El código está organizado por funcionalidades, con las reglas separadas de las pantallas, y tiene pruebas automáticas en los once perfiles. |
+| **Respuesta esperada** | El cambio de un tipo se publica como contenido; el de una regla se concentra en las reglas de su funcionalidad o en `shared/`, sin afectar a las demás. |
+| **Medida** | Pasan las pruebas de los nueve tipos y las de funcionamiento sin conexión; el linter no encuentra ninguna dependencia prohibida: ninguna pantalla importa más que su ViewModel y los componentes, ninguna funcionalidad entra en otra salvo por su `index.ts`, y solo `platform/` importa los SDK nativos. |
+| **Verificación** | Ejecutar las pruebas automáticas y el linter en cada cambio. |
 | **Estado** | Pendiente de fijar las pruebas obligatorias de cada cambio. |
 
 ## Resumen de escenarios
