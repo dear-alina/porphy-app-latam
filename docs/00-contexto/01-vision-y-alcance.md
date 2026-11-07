@@ -53,7 +53,7 @@ tomarlo.
 Si llega a una emergencia y no puede explicar qué tiene, la tarjeta de urgencias lo hace por ella:
 muestra su tipo de porfiria, sus alergias, su grupo sanguíneo y a quién llamar, y resume su
 historial médico: otras enfermedades, cirugías previas, su última hospitalización y la medicación
-más reciente. Con el teléfono bloqueado solo se ve lo esencial, que ella elige al activarla. Si hace falta, un
+más reciente. La tarjeta se abre desde la app o desde su acceso rápido en el teléfono. Si hace falta, un
 botón llama al número de emergencias de su país y avisa a sus contactos, siempre después de que
 confirme y con la opción de cancelar.
 
@@ -98,8 +98,8 @@ La primera versión trae lo esencial para el día a día:
 - compartir la tarjeta de urgencias con el médico;
 - descargar todo el registro y borrar la cuenta.
 
-Quedan para más adelante: el perfil gestionado por un cuidador, la conexión con hospitales, la
-participación en investigación y los mensajes entre pacientes.
+Quedan para más adelante: la tarjeta visible con el teléfono bloqueado, el perfil gestionado por un
+cuidador, la conexión con hospitales, la participación en investigación y los mensajes entre pacientes.
 
 La app se pensó para toda la región. Lo que cambia de un país a otro (el número de emergencias, la
 ley de datos o las fuentes clínicas) se configura sin tocar el código. En qué países
