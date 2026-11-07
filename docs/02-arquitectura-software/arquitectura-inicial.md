@@ -6,14 +6,32 @@
 
 ## Descripción
 
-La arquitectura inicial de PorphyApp ordena el teléfono en tres capas, siguiendo MVVM, y las rodea de los servicios en Google Cloud y de los sistemas externos.
+La arquitectura inicial muestra PorphyApp de lejos: quién la usa, qué corre en el teléfono, qué corre
+en Google Cloud, dónde se guardan los datos y con qué sistemas externos se comunica. Cómo se organiza
+el código por dentro está en el [enfoque arquitectónico](enfoque-arquitectonico.md).
 
-La **interfaz** es lo que se ve: la vista y el ViewModel de cada pantalla, la tarjeta que el personal sanitario lee con el teléfono bloqueado donde el sistema lo permita, el widget del registro y la consola donde el equipo de UPA Latinoamérica escribe el contenido que aprueba el comité de especialistas.
+Las **personas** son el paciente, que usa la app cada día, y quien lo atiende en una urgencia, que
+lee la tarjeta de urgencias en el teléfono de la persona. El equipo técnico arma y publica el paquete
+de contenido con los textos que escribe el equipo de UPA Latinoamérica y aprueba el comité de
+especialistas, fuera de la app.
 
-El **dominio** reúne las reglas como funciones puras: qué cuenta como día registrado, cuándo toca una toma, qué filas lleva la tarjeta de urgencias y a qué número de emergencias llama, según el tipo de porfiria y el país.
+En el **teléfono** están la app, el widget del registro y la caché de Firestore. La caché no es una
+base de datos aparte: es la copia que el SDK de Firestore guarda dentro de la app, y es la fuente de
+verdad de los datos de la persona. La app guarda primero en ella, sin esperar a la red (ADR-001). Los
+demás almacenes del teléfono (MMKV y los archivos del paquete) se detallan en el
+[nivel 2 del modelo C4](../04-modelo-c4/Nivel2-DiagramadeContenedores.md).
 
-Los **datos en el teléfono** son los repositorios y el almacén local. Los repositorios son la única puerta: el ViewModel guarda a través de ellos sin esperar a la red, y el almacén local sincroniza directo con la base de datos del paciente cuando vuelve la conexión.
+En **Google Cloud** hay dos proyectos que no se tocan (ADR-003). El de los datos de las personas
+tiene la base de datos del paciente, el almacén de fotos y los servicios que hacen lo que el teléfono
+no puede hacer solo: borrar la cuenta y cerrar el teléfono anterior, enviar avisos y correos, y
+pedir la luz del día sin dejar ver la IP del teléfono. El del contenido clínico guarda el paquete
+firmado y los vídeos.
 
-Los **servicios en Google Cloud** hacen lo que el teléfono no puede hacer solo. El servicio de datos del paciente borra la cuenta y cierra el teléfono anterior. La consola publica el paquete de contenido firmado, que la app descarga y comprueba (ADR-004). El servicio de avisos y correo envía el aviso silencioso de una corrección, y el intermediario de luz consulta al proveedor sin dejar ver la IP del teléfono (ADR-005).
+La caché de Firestore sincroniza directo con la base de datos del paciente cuando vuelve la red: las
+escrituras no pasan por un servicio propio. La app descarga el paquete y comprueba su firma antes de
+usarlo (ADR-004).
 
-Los sistemas externos se usan a través de su propia interfaz: el servicio de identidad para entrar con Google, con Apple o con un enlace por correo; el de notificaciones, solo para el aviso de una corrección; la Porphyria Drug List, cuya copia autorizada viaja en el paquete; el proveedor de datos de luz, y porphyria.lat para ampliar la información.
+Los **sistemas externos** son el servicio de identidad, para entrar con Google, con Apple o con un
+enlace por correo; el servicio de notificaciones, solo para el aviso de una corrección; el proveedor
+de datos de luz, y la Porphyria Drug List, cuya copia autorizada entra en el paquete con la
+herramienta de publicación (ADR-005).
