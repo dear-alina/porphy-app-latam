@@ -2,7 +2,7 @@
 
 > **Proyecto:** PorphyApp · **App:** Expo (React Native) con TypeScript · **Módulo de referencia:** Registro diario
 > **Enfoque arquitectónico:** MVVM por funcionalidades, sobre capas offline-first (ADR-001, ADR-002)
-> **Nivel C4:** 4 – Código · **Versión:** 2.0 · **Estado:** diseño propuesto; el boilerplate todavía no está adaptado
+> **Nivel C4:** 4 – Código · **Versión:** 2.0 · **Estado:** implementado en el boilerplate (`tecnologia/boilerplate-mvvm-arquitecture`)
 
 ---
 

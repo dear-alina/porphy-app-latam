@@ -1,7 +1,7 @@
 # Nivel 4 · Diagrama de código
 
 > **Proyecto:** PorphyApp · **Módulo detallado:** Registro diario  
-> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 2.0 · **Estado:** diseño propuesto; el boilerplate todavía no está adaptado
+> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 2.0 · **Estado:** implementado en el boilerplate
 
 ---
 
