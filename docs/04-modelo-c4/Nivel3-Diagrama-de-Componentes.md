@@ -1,19 +1,20 @@
 # Nivel 3 · Diagrama de componentes
 
-> **Proyecto:** PorphyApp · **Contenedores detallados:** aplicación móvil, servicio de datos del paciente y consola de contenido  
-> **Modelo:** C4 · Nivel 3 de 4 · **Versión:** 1.0
+> **Proyecto:** PorphyApp · **Contenedores detallados:** aplicación móvil y servicio de datos del paciente  
+> **Modelo:** C4 · Nivel 3 de 4 · **Versión:** 2.0
 
 ---
 
 ## 1. Objetivo
 
-Mostrar los componentes de los tres contenedores con más lógica (la aplicación móvil, el servicio de datos del paciente y la consola de contenido): qué hace cada uno, con qué se comunica y en qué carpeta del código está.
+Mostrar los componentes de los dos contenedores con más lógica, la aplicación móvil y el servicio de
+datos del paciente: qué hace cada uno, con qué se comunica y en qué carpeta del código está.
 
 | Aspecto | Descripción |
 |---|---|
-| Pregunta que responde | ¿Qué piezas hay dentro de la app, del servicio de datos y de la consola, y cómo se reparten el trabajo? |
-| Audiencia | El equipo de desarrollo |
-| Qué es un componente | Un grupo de código con una responsabilidad clara; en la app, una funcionalidad con su vista y su ViewModel |
+| Pregunta que responde | ¿Qué piezas hay dentro de la app y del servicio de datos, y cómo se reparten el trabajo? |
+| Audiencia | El equipo técnico |
+| Qué es un componente | Un grupo de código con una responsabilidad clara. En la app, una funcionalidad con su pantalla y su ViewModel, o una pieza de la plataforma |
 | Nivel anterior | `Nivel2-DiagramadeContenedores.md` |
 | Siguiente nivel | `Nivel4-DiagramadeCodigo.md` |
 
@@ -33,70 +34,66 @@ Mostrar los componentes de los tres contenedores con más lógica (la aplicació
 
 > Archivo editable: `img/fuentes-svg/nivel3-datos-paciente.drawio`
 
-### 2.3 Consola de contenido
-
-![Nivel 3 · Componentes de la consola de contenido](../../img/nivel3-contenido.png)
-
-> Archivo editable: `img/fuentes-svg/nivel3-contenido.drawio`
-
 ---
 
 ## 3. Componentes
 
 ### 3.1 Aplicación móvil
 
+**Funcionalidades.** Cada una tiene su pantalla, su ViewModel, sus reglas y sus stores.
+
 | Componente | Responsabilidad | Funcionalidades principales | Carpeta en el código |
 |---|---|---|---|
-| **Acceso y perfil** | Entrar, registrarse y mantener los datos | Acceso con Google, Apple o enlace; paciente o cuidador; datos personales y médicos; cambiar de teléfono; borrar la cuenta; claro u oscuro; aceptar la política (RF-01, RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-37, RF-48) | `screens/profile`, `hooks/`, `domain/onboarding` |
-| **Configuración por tipo** | Adaptar la app al tipo de porfiria | Elegir y corregir el tipo o la familia; campos de registro del tipo (RF-02, RF-03, RF-04, RF-16) | `domain/content` |
-| **Configuración por país** | Aplicar lo que cambia por país | Número de emergencias, división territorial y fuentes (ADR-007) | `domain/content` |
-| **Inicio** | Dar el dato útil del día | Tarjeta «Hoy» y total de días registrados (RF-12) | `screens/home` |
-| **Registro diario** | Anotar el día | Síntomas, ánimo, campos propios, días pasados, calendario, urgencias u hospital (RF-14, RF-15, RF-17, RF-18, RF-19) | `screens/log`, `domain/log` |
-| **Registro de piel** | Seguir una lesión | Zona, causa, palabras del tipo, fotos fuera de la galería y su consentimiento (RF-22, RF-23, RF-47) | `screens/log`, `data/photos` |
-| **Mis patrones** | Ver lo registrado en el tiempo | Síntoma, periodo, gráfico o lista, coincidencias sin interpretar (RF-49) | `screens/patterns` |
-| **Tratamientos y tomas** | Llevar los tratamientos | Pautas, tomas, estados y recordatorios (RF-25) | `screens/care`, `domain/care` |
-| **Tarjeta de urgencias** | Identificar a la persona en una emergencia | Lo esencial con el teléfono bloqueado, la tarjeta completa y el botón de emergencia (RF-26, RF-27, RF-29) | `screens/emergency-card`, `domain/er-card.ts` |
-| **Compartir y exportar** | Sacar la información del teléfono | La tarjeta en PDF o por correo y todo el registro (RF-28, RF-46) | `screens/emergency-card`, `domain/` |
-| **Luz del día** | Mostrar la luz según el tipo | Lectura con su fuente y su hora (RF-13, RF-24) | `screens/today-light`, `data/light` |
-| **Consulta de fármacos** | Buscar un medicamento | Clasificación según la Porphyria Drug List, sin conexión (RF-30) | `screens/drug-safety`, `domain/drugs` |
-| **Contenido y procedencia** | Mostrar la información del tipo | Textos y vídeos con fuente y fecha, acceso a porphyria.lat (RF-11, RF-33, RF-44) | `screens/my-porphyria`, `domain/content` |
-| **Eventos y opinión** | Participar | Eventos, inscripción y opinión sobre la app (RF-31, RF-32, RF-34) | `screens/community`, `screens/feedback` |
-| **Avisos** | Avisar sin juzgar | Recordatorios, avisos propios, avisos de corrección y lo programado (RF-20, RF-21, RF-35, RF-36, RF-42) | `screens/notify`, `data/notifications` |
-| **Widget** | Llegar al registro desde la pantalla de inicio | Abre el registro y dice si hoy ya se anotó (RF-50) | `widgets/` |
-| **Almacén y sincronización** | Ser la única puerta a los datos | Repositorios, sincronización, paquete de contenido, correcciones y versión mínima (RF-41, RF-45) | `data/` |
+| **Acceso y perfil** | Entrar, registrarse y mantener los datos | Acceso con Google, Apple o enlace; tipo o familia; paciente o cuidador; datos personales y médicos; cambiar de teléfono; borrar la cuenta; claro u oscuro; aceptar la política (RF-01 a RF-10, RF-37, RF-48) | `features/access-profile` |
+| **Inicio** | Dar el dato útil del día | Tarjeta «Hoy» y total de días registrados (RF-12) | `features/home` |
+| **Registro diario** | Anotar el día | Síntomas, ánimo, campos propios, días pasados, calendario, urgencias u hospital (RF-14 a RF-19) | `features/daily-log` |
+| **Registro de piel** | Seguir una lesión | Zona, causa, palabras del tipo, fotos fuera de la galería y su consentimiento (RF-22, RF-23, RF-47) | `features/skin-log` |
+| **Mis patrones** | Ver lo registrado en el tiempo | Síntoma, periodo, gráfico o lista, coincidencias sin interpretar (RF-49) | `features/patterns` |
+| **Tratamientos y tomas** | Llevar los tratamientos | Pautas, tomas, estados y recordatorios (RF-25) | `features/care` |
+| **Tarjeta de urgencias** | Identificar a la persona en una emergencia | La tarjeta completa, su acceso rápido y el botón de emergencia con confirmación (RF-27, RF-29) | `features/emergency-card` |
+| **Compartir y exportar** | Sacar la información del teléfono | La tarjeta en PDF o por correo y todo el registro (RF-28, RF-46) | `features/share-export` |
+| **Luz del día** | Mostrar la luz según el tipo | Lectura con su fuente y su hora (RF-13, RF-24) | `features/daylight` |
+| **Consulta de fármacos** | Buscar un medicamento | Clasificación según la Porphyria Drug List, sin conexión (RF-30) | `features/drug-check` |
+| **Contenido y procedencia** | Mostrar la información del tipo y mantener el paquete al día | Textos y vídeos con fuente y fecha, acceso a porphyria.lat, descarga y activación del paquete, versión mínima (RF-11, RF-33, RF-41, RF-44, RF-45) | `features/clinical-content` |
+| **Eventos y opinión** | Participar | Eventos, inscripción y opinión sobre la app (RF-31, RF-32, RF-34) | `features/community` |
+| **Avisos** | Avisar sin juzgar | Recordatorios, avisos propios, avisos de corrección y lo programado (RF-20, RF-21, RF-35, RF-36, RF-42) | `features/notifications` |
+| **Widget** | Llegar al registro desde la pantalla de inicio | Abre el registro y dice si hoy ya se anotó (RF-50) | `features/widget` |
+
+**Proyecciones.** Se montan en la raíz de la app y observan los datos.
+
+| Componente | Responsabilidad | Carpeta en el código |
+|---|---|---|
+| **Proyección de la tarjeta** | Recalcular la tarjeta cuando cambian el perfil, el registro o los tratamientos, y guardar una copia para abrirla sin esperar | `features/emergency-card` |
+| **Proyección del widget** | Guardar si hoy ya se registró para que el widget lo lea | `features/widget` |
+
+**Compartido y plataforma.**
+
+| Componente | Responsabilidad | Carpeta en el código |
+|---|---|---|
+| **Perfiles y país** | Los once perfiles, los campos de cada tipo, el número de emergencias, la división territorial y las fechas (RF-02, RF-03, RF-16, ADR-007) | `shared/domain` |
+| **Componentes accesibles** | Botones, campos y textos que respetan la letra del sistema y no dependen del color (RNF-19) | `shared/ui` |
+| **Almacén de documentos** | Leer y escribir los datos de la persona en la caché de Firestore, con su estado de subida | `platform/local-db` |
+| **Clave-valor** | Borradores, historial del ciclo, copia de la tarjeta y preferencias en MMKV | `platform/key-value` |
+| **Fuente del paquete** | Descargar el paquete, comprobar su firma y guardarlo | `platform/content-source` |
+| **Avisos del teléfono** | Programar los recordatorios y recibir el aviso de corrección | `platform/notifications` |
+| **Puente del widget** | Pasar a la extensión del widget el estado de hoy | `platform/widget-bridge` |
+| **Fuente de luz** | Pedir la luz al intermediario | `platform/light-source` |
+| **Sesión** | Entrar y verificar la sesión con Identity Platform | `platform/session` |
+| **Raíz de composición** | Crear los adaptadores una vez y entregarlos por React Context | `platform/services.tsx` |
 
 ### 3.2 Servicio de datos del paciente
 
-| Componente | Responsabilidad | Funcionalidades principales | Carpeta en el código |
+| Componente | Responsabilidad | Funcionalidades principales | Dónde se ejecuta |
 |---|---|---|---|
-| **Sesión y permisos** | Comprobar quién pide cada cosa | Valida la sesión de Identity Platform (RNF-03) | Reglas de Firestore |
-| **Reglas de sincronización** | Decidir quién escribe qué | Valida cada escritura que llega del teléfono (RNF-14) | Reglas de Firestore |
-| **Cambio de teléfono** | Dejar un solo teléfono activo | Cierra la sesión del anterior (RF-09) | Cloud Functions |
+| **Cambio de teléfono** | Dejar un solo teléfono activo | Cierra la sesión del anterior, que deja de mostrar datos cuando se conecta (RF-09) | Cloud Functions |
 | **Borrado y retención** | Borrar y caducar | Borra la cuenta en 30 días, también en copias (RF-08) | Cloud Functions |
-| **Perfil del paciente** | Guardar los datos de la tarjeta | Datos personales y médicos (RF-06, RF-07, RF-10) | Firestore |
-| **Registros y episodios** | Guardar el registro | Días, lesiones y tomas (RF-14, RF-15) | Firestore |
-| **Fotografías** | Guardar las fotos con consentimiento | Reglas de Storage; borra al revocar (RF-22, RF-47) | Reglas de Storage |
-| **Eventos e inscripciones** | Apuntar a un evento | Deja constancia del envío (RF-32) | Cloud Functions |
-| **Auditoría** | Registrar accesos | Quién leyó o cambió qué; almacén por decidir (RNF-04) | Por decidir |
-| **Telemetría anónima** | Medir el uso sin datos de salud | Eventos de una lista cerrada (RNF-05) | BigQuery |
+| **Inscripción a eventos** | Apuntar a un evento | Deja constancia del envío (RF-32) | Cloud Functions |
+| **Registro de auditoría** | Registrar accesos | Quién accedió o cambió qué; almacén por decidir (RNF-04) | Cloud Functions |
 
-### 3.3 Consola de contenido
-
-| Componente | Responsabilidad | Funcionalidades principales | Carpeta en el código |
-|---|---|---|---|
-| **Editor** | Escribir sin programar | Textos, vídeos y eventos (RF-38) | Consola web |
-| **Estados y permisos** | Llevar cada texto por sus estados | Borrador, en revisión, aprobado, publicado y retirado (RF-39) | Consola web |
-| **Aprobación clínica** | Que nada llegue sin aprobación | Registra quién del comité aprobó (RF-39) | Consola web |
-| **Alcance por tipo** | Declarar a quién se aplica | Un texto sin tipos no se publica (RF-40) | Consola web |
-| **Fechas y revisión** | Avisar de lo que toca revisar | Fecha de vigencia y de revisión (RF-43) | Consola web |
-| **Versionado e historial** | Guardar cada versión | Historial consultable (RNF-17) | Firestore de contenido |
-| **Definición de los tipos** | Los tipos como datos | Nueve tipos y dos familias (RNF-17) | Paquete de contenido |
-| **Configuración por país** | Datos de cada país | Número de emergencias, división territorial y fuentes (ADR-007) | Paquete de contenido |
-| **Lista de fármacos** | La copia autorizada de la Porphyria Drug List, la misma en todas las regiones | Nombre, versión y clases (RF-30) | Paquete de contenido |
-| **Eventos** | Publicar eventos | Abiertos y de cada tipo (RF-31) | Firestore de contenido |
-| **Vídeos y transcripciones** | Publicar vídeos | Subtítulos revisados y transcripción (RF-44) | Cloud Storage |
-| **Publicación del paquete** | Armar y firmar el paquete | Solo lo aprobado y vigente (RF-38, ADR-004) | Consola web |
-| **Correcciones urgentes** | Corregir lo publicado | Vuelve a firmar el paquete y pide el aviso (RF-41, RF-42) | Consola web |
+Las reglas de seguridad no son código de este servicio: se despliegan con Firestore y con Cloud
+Storage, y validan cada lectura y escritura del teléfono. Las de Firestore dejan a cada persona leer y
+escribir solo lo suyo y rechazan una escritura más antigua que la guardada; las de Storage solo
+admiten fotos con el consentimiento registrado.
 
 ---
 
@@ -104,15 +101,15 @@ Mostrar los componentes de los tres contenedores con más lógica (la aplicació
 
 | Origen | Destino | Descripción | Tipo de comunicación |
 |---|---|---|---|
-| Registro diario | Configuración por tipo | Pide los campos del tipo | Llamada en la app |
-| Tarjeta de urgencias | Configuración por país | Pide el número de emergencias | Llamada en la app |
-| Todos los componentes de la app | Almacén y sincronización | Leen y guardan a través de los repositorios | Llamada en la app (inyección por React Context) |
-| Sesión y permisos | Perfil del paciente | Deja leer solo el perfil propio | Regla de seguridad |
-| Reglas de sincronización | Registros y episodios | Valida cada escritura pendiente | Regla de seguridad |
-| Editor | Estados y permisos | Envía el texto a revisión | Llamada en la consola |
-| Estados y permisos | Aprobación clínica | Pide la aprobación | Llamada en la consola |
-| Aprobación clínica | Publicación del paquete | Libera lo aprobado | Llamada en la consola |
-| Correcciones urgentes | Publicación del paquete | Vuelve a firmar el paquete | Llamada en la consola |
+| Funcionalidades | Plataforma | Leen y guardan a través de los contratos | Llamada en la app (inyección por React Context) |
+| Funcionalidades | Perfiles y país, componentes accesibles | Usan los perfiles, el país y los componentes | Llamada en la app |
+| Proyecciones | Almacén de documentos | Observan el perfil, el registro y los tratamientos | Llamada en la app |
+| Proyección de la tarjeta | Clave-valor | Guarda la copia de la tarjeta | Llamada en la app |
+| Proyección del widget | Puente del widget | Guarda el estado de hoy | Llamada en la app |
+| Raíz de composición | Plataforma | Crea los adaptadores una vez | Llamada en la app |
+| Cambio de teléfono | Servicio de identidad | Revoca la sesión anterior | Interno de Google Cloud |
+| Borrado y retención | Base de datos del paciente, almacén de fotos | Borra los datos | Interno de Google Cloud |
+| Borrado y retención, inscripción a eventos | Servicio de avisos y correo | Piden el correo de borrado o la invitación | HTTPS |
 
 ---
 
@@ -120,16 +117,15 @@ Mostrar los componentes de los tres contenedores con más lógica (la aplicació
 
 | Componente | Destino | Descripción | Protocolo | Patrón aplicado |
 |---|---|---|---|---|
-| Almacén y sincronización | Almacén local | Lee y escribe al instante | SDK de Firestore | Repository |
-| Almacén y sincronización | Base de datos del paciente | Sincroniza al volver la red | SDK de Firestore | Repository |
-| Almacén y sincronización | Paquete de contenido | Descarga el paquete y comprueba la firma | HTTPS | Repository |
-| Acceso y perfil | Servicio de identidad | Entra con Google, Apple o enlace | HTTPS | Adapter |
-| Luz del día | Intermediario de luz | Pide la luz del día | HTTPS | Adapter |
-| Tarjeta de urgencias | Sistema operativo del teléfono | Muestra lo esencial donde el sistema lo permita y llama con confirmación | API nativa | Adapter |
-| Avisos | Servicio de notificaciones | Recibe el aviso de corrección | FCM | Observer |
-| Eventos e inscripciones | Servicio de avisos y correo | Pide el correo con la invitación | HTTPS | — |
-| Publicación del paquete | Paquete de contenido | Escribe el paquete firmado | Cloud Storage | — |
-| Correcciones urgentes | Servicio de avisos y correo | Pide el aviso silencioso | HTTPS | — |
+| Almacén de documentos | Caché de Firestore | Lee y escribe al instante | SDK de Firestore | Adapter |
+| Almacén de documentos | Servicio de datos del paciente, almacén de fotos | Pide borrar la cuenta o cerrar el teléfono anterior; sube fotos cifradas | HTTPS | Adapter |
+| Clave-valor | Almacén local | Guarda valores sueltos | API de MMKV | Adapter |
+| Fuente del paquete | Paquete de contenido, archivos del paquete | Descarga el paquete, comprueba la firma y guarda la versión verificada | HTTPS, sistema de archivos | Adapter |
+| Sesión | Servicio de identidad | Entra con Google, Apple o enlace | HTTPS | Adapter |
+| Fuente de luz | Intermediario de luz | Pide la luz del día | HTTPS | Adapter |
+| Avisos del teléfono | Sistema operativo del teléfono | Programa los recordatorios | API nativa | Adapter |
+| Servicio de notificaciones | Avisos del teléfono | Entrega el aviso de corrección | FCM | Observer |
+| Puente del widget | Widget del registro | Comparte el estado de hoy | API nativa | Adapter |
 
 ---
 
@@ -137,10 +133,10 @@ Mostrar los componentes de los tres contenedores con más lógica (la aplicació
 
 | # | Regla | Motivo |
 |---|---|---|
-| 1 | En la app, cada componente es una funcionalidad con su vista y su ViewModel | Separar lo que se ve de las reglas (ADR-002) |
-| 2 | Ningún componente de la app habla con el almacén o con un servicio por su cuenta: todos pasan por «Almacén y sincronización» | Una sola puerta por la que salen los datos (DA02) |
-| 3 | Las reglas viven en el dominio, como funciones puras | Probarlas en los nueve tipos sin teléfono (DA07) |
-| 4 | Ningún componente de la consola llega a los datos de una persona | Dos dominios que no se tocan (ADR-003) |
-| 5 | Nada clínico se publica sin pasar por «Aprobación clínica» | Ningún texto llega sin aprobación (DA03) |
+| 1 | En la app, cada funcionalidad tiene su pantalla y su ViewModel, y la pantalla solo conoce a su ViewModel | Separar lo que se ve de las reglas (ADR-002) |
+| 2 | Ninguna funcionalidad habla con un almacén o un servicio por su cuenta: todas pasan por los contratos de la plataforma | Solo una parte del código sale hacia el almacén y los servicios (DA02) |
+| 3 | Solo los adaptadores de la plataforma importan los SDK nativos | Probar todo lo demás sin teléfono (DA07) |
+| 4 | Las reglas viven en funciones puras, en cada funcionalidad o en `shared/domain` | Probarlas en los once perfiles sin teléfono (DA07) |
+| 5 | Una funcionalidad solo usa otra a través de su `index.ts` | Que cambiar una no rompa otra |
 
 ---

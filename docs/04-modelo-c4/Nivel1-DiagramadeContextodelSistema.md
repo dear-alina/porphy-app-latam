@@ -1,7 +1,7 @@
 # Nivel 1 · Diagrama de contexto del sistema
 
-> **Proyecto:** PorphyApp · **Sistema:** app móvil, consola de contenido y servicios en Google Cloud  
-> **Modelo:** C4 · Nivel 1 de 4 · **Versión:** 1.0
+> **Proyecto:** PorphyApp · **Sistema:** app móvil y servicios en Google Cloud  
+> **Modelo:** C4 · Nivel 1 de 4 · **Versión:** 2.0
 
 ---
 
@@ -12,7 +12,7 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 | Aspecto | Descripción |
 |---|---|
 | Pregunta que responde | ¿Quién usa PorphyApp y con qué sistemas habla? |
-| Audiencia | El equipo de UPA Latinoamérica, el comité de especialistas, el equipo de desarrollo y quien evalúe el proyecto |
+| Audiencia | El equipo de UPA Latinoamérica, el comité de especialistas, el equipo técnico y quien evalúe el proyecto |
 | Qué **no** muestra | Cómo está construida por dentro: eso es el nivel 2 |
 | Nivel anterior | — |
 | Siguiente nivel | `Nivel2-DiagramadeContenedores.md` |
@@ -32,9 +32,10 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 | Persona | Descripción | Qué hace en el sistema |
 |---|---|---|
 | **Paciente** | Vive con una porfiria o sospecha tenerla | Registra su día, lleva sus tratamientos, ve sus patrones y se identifica en una emergencia |
-| **Personal sanitario** | Atiende a la persona en una urgencia | Lee la tarjeta de urgencias con el teléfono bloqueado, donde el sistema lo permita; no usa la app |
-| **Equipo de UPA Latinoamérica** | Escribe y mantiene el contenido | Escribe los textos, los vídeos y los eventos en la consola de contenido |
-| **Comité de especialistas** | Revisa el contenido clínico | Aprueba cada texto clínico antes de que llegue a nadie |
+| **Personal sanitario** | Atiende a la persona en una urgencia | Lee la tarjeta de urgencias en el teléfono de la persona, sin cuenta propia |
+| **Equipo técnico** | Desarrolla PorphyApp y publica el contenido | Arma, firma y publica el paquete de contenido con los textos aprobados |
+| **Equipo de UPA Latinoamérica** | Escribe y mantiene el contenido | Escribe los textos, los vídeos y los eventos y los entrega al equipo técnico; no usa el sistema |
+| **Comité de especialistas** | Revisa el contenido clínico | Aprueba cada texto clínico antes de que entre en el paquete; no usa el sistema |
 
 ---
 
@@ -42,14 +43,14 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 
 | Sistema | Tipo | Responsabilidad | Quién lo construye |
 |---|---|---|---|
-| **PorphyApp** | Sistema en alcance | Registro diario, tarjeta de urgencias, tratamientos, información del tipo y consola de contenido, sin conexión cuando hace falta | El equipo del proyecto |
+| **PorphyApp** | Sistema en alcance | Registro diario, tarjeta de urgencias, tratamientos e información del tipo, sin conexión cuando hace falta, y la publicación del paquete de contenido | El equipo técnico |
 | **Servicio de identidad** | Sistema externo · Identity Platform | Verificar quién entra con Google, con Apple o con un enlace por correo | Google |
-| **Sistema operativo del teléfono** | Sistema externo · iOS y Android | Pantalla bloqueada, cámara, llamada de emergencia y avisos programados | Apple y Google |
+| **Sistema operativo del teléfono** | Sistema externo · iOS y Android | Cámara, llamada de emergencia, avisos programados y widget | Apple y Google |
 | **Tiendas de aplicaciones** | Sistema externo · App Store y Google Play | Distribuir la app y revisar cada versión | Apple y Google |
 | **Servicio de notificaciones** | Sistema externo · Firebase Cloud Messaging | Entregar al teléfono el aviso de una corrección de contenido | Google |
 | **Correo y calendario del paciente** | Sistema externo | Recibir la invitación de un evento y el aviso de borrado de la cuenta | El proveedor que use la persona |
 | **Proveedor de datos de luz** | Sistema externo | Dar las condiciones de luz del día | Un proveedor reemplazable |
-| **Porphyria Drug List** | Sistema externo · porphyriadrugs.com | Publicar la lista de medicamentos en las porfirias agudas, la misma para todas las regiones; UPA Latinoamérica publica una copia autorizada como contenido | Sus autores |
+| **Porphyria Drug List** | Sistema externo · porphyriadrugs.com | Publicar la lista de medicamentos en las porfirias agudas, la misma para todas las regiones; el equipo técnico incluye una copia autorizada en el paquete | Sus autores |
 | **porphyria.lat** | Sistema externo · sitio de UPA Latinoamérica | Mantener la información ampliada, la biblioteca y los especialistas | UPA Latinoamérica |
 
 ---
@@ -59,16 +60,16 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 | Origen | Destino | Descripción | Protocolo |
 |---|---|---|---|
 | Paciente | PorphyApp | Registra su día y sus tratamientos | App móvil |
-| Personal sanitario | PorphyApp | Lee la tarjeta de urgencias | Pantalla bloqueada del teléfono |
-| Equipo de UPA Latinoamérica | PorphyApp | Escribe y publica el contenido | Consola web |
-| Comité de especialistas | PorphyApp | Aprueba cada texto clínico | Consola web |
+| Personal sanitario | PorphyApp | Lee la tarjeta de urgencias | En el teléfono de la persona |
+| Equipo técnico | PorphyApp | Arma, firma y publica el paquete de contenido | Herramienta de publicación |
+| Equipo de UPA Latinoamérica y comité | Equipo técnico | Entregan los textos aprobados | Fuera del sistema |
 | PorphyApp | Servicio de identidad | Verifica quién entra | HTTPS |
-| PorphyApp | Sistema operativo del teléfono | Muestra la tarjeta donde el sistema lo permita y programa los avisos | API nativa |
+| PorphyApp | Sistema operativo del teléfono | Usa la cámara, la llamada de emergencia, los avisos programados y el widget | API nativa |
 | Tiendas de aplicaciones | PorphyApp | Instalan y actualizan la app | Tienda |
 | PorphyApp | Servicio de notificaciones | Pide el aviso silencioso de una corrección | HTTPS (FCM) |
 | PorphyApp | Correo y calendario del paciente | Envía la invitación y el aviso de borrado | Correo |
 | PorphyApp | Proveedor de datos de luz | Pide la luz sin la IP del teléfono | HTTPS |
-| Porphyria Drug List | PorphyApp | El equipo carga la copia autorizada en la consola | Importación |
+| Porphyria Drug List | PorphyApp | El equipo técnico incluye la copia autorizada en el paquete | Importación |
 | PorphyApp | porphyria.lat | Abre la información sin datos de la persona | HTTPS |
 
 ---

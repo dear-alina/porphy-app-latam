@@ -1,19 +1,21 @@
 # Nivel 4 · Diagrama de código
 
 > **Proyecto:** PorphyApp · **Módulo detallado:** Registro diario  
-> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 1.0
+> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 2.0 · **Estado:** diseño propuesto; el boilerplate todavía no está adaptado
 
 ---
 
 ## 1. Objetivo
 
-Mostrar cómo está escrito por dentro un componente, el registro diario: sus clases repartidas entre la vista, el ViewModel, el dominio y los datos, y los pasos para guardar un día sin conexión.
+Mostrar cómo está escrita por dentro una funcionalidad, el registro diario: su pantalla, su
+ViewModel, sus reglas y sus stores, los contratos de la plataforma que usa, y los pasos para guardar
+un día sin conexión.
 
 | Aspecto | Descripción |
 |---|---|
-| Pregunta que responde | ¿Cómo está escrito por dentro un componente de la app? |
+| Pregunta que responde | ¿Cómo está escrita por dentro una funcionalidad de la app? |
 | Audiencia | Quien programa la app |
-| Qué **no** muestra | Todos los módulos: los demás siguen el mismo molde |
+| Qué **no** muestra | Todas las funcionalidades: las demás siguen el mismo molde |
 | Nivel anterior | `Nivel3-Diagrama-de-Componentes.md` |
 | Siguiente nivel | — |
 
@@ -25,44 +27,49 @@ Mostrar cómo está escrito por dentro un componente, el registro diario: sus cl
 
 > Archivo editable: `img/fuentes-svg/clases-registro-diario.drawio`
 
-### 2.1 Capas de MVVM
+### 2.1 Piezas de MVVM por funcionalidades
 
-Las capas son las de MVVM con inyección de dependencias (ADR-002).
+Las piezas son las de MVVM por funcionalidades con inyección de dependencias (ADR-002).
 
-| Capa | Contiene | Regla |
+| Pieza | Contiene | Regla |
 |---|---|---|
-| **Vista** | `LogScreen` y sus piezas | Solo conoce a su ViewModel |
-| **ViewModel** | `useLogViewModel` y el contrato `Repositories` | Usa el dominio y recibe las interfaces de los repositorios |
-| **Dominio** | `daily-entry`, `day-level`, `log-layout`, `save-state` | Funciones puras; no importa React ni Firebase |
-| **Datos** | `DayRepository`, `OwnFieldRepository`, `ContentRepository` y sus implementaciones | La única puerta al almacén |
-| **Composición** | `RepositoriesProvider` | Crea las implementaciones una vez y las inyecta |
+| **Pantalla** | `LogScreen` y sus piezas | Solo conoce a su ViewModel |
+| **ViewModel** | `useDailyLog` | Usa las reglas y los stores de su funcionalidad y pide los contratos con `useServices()` |
+| **Reglas** | `daily-entry`, `day-level`, `log-layout`, `save-status` | Funciones puras; no importan React ni Firebase |
+| **Stores** | `DayStore`, `DraftStore` | Funciones concretas sobre los contratos de la plataforma |
+| **Plataforma** | `LocalDb`, `KeyValue`, `ContentSource` y sus adaptadores y dobles | Lo único que importa los SDK nativos |
+| **Composición** | `ServicesProvider` | Crea los adaptadores una vez y los inyecta |
 
-### 2.2 Clases del módulo Registro del día
+### 2.2 Clases del módulo Registro diario
 
-| Clase | Tipo | Capa | Responsabilidad |
+| Clase | Tipo | Pieza | Responsabilidad |
 |---|---|---|---|
-| `LogScreen` | Componente de React | Vista | Pinta el día y llama a los comandos |
-| `useLogViewModel` | Hook | ViewModel | Guarda el estado del día y expone `setValue`, `save`, `noSymptoms` y `undoNoSymptoms` |
-| `Repositories` | Tipo y hook `useRepositories` | ViewModel | Contrato de lo que se inyecta |
-| `daily-entry` | Módulo de funciones puras | Dominio | Crea y cambia el día sin mutarlo |
-| `day-level` | Módulo de funciones puras | Dominio | Da el color y el número del día (RF-19) |
-| `log-layout` | Módulo de funciones puras | Dominio | Arma los campos del tipo (RF-16, RF-17) |
-| `save-state` | Módulo de funciones puras | Dominio | Dice si hay cambios sin guardar |
-| `DailyEntry` | Tipo | Dominio | El día registrado |
-| `DayRepository` | Interfaz | Datos | Leer y guardar días |
-| `FirestoreDayRepository` | Implementación | Datos | Guarda en Firestore sin esperar al servidor |
-| `MemoryDayRepository` | Implementación | Datos | Doble en memoria para las pruebas |
-| `RepositoriesProvider` | Componente de React | Composición | Elige y entrega las implementaciones |
+| `LogScreen` | Componente de React | Pantalla | Pinta el día y llama a los comandos |
+| `useDailyLog` | Hook | ViewModel | Guarda el día, el borrador y el estado del guardado, y expone `setValue`, `save` y `noSymptoms` |
+| `daily-entry` | Módulo de funciones puras | Reglas | Crea y cambia el día sin mutarlo |
+| `day-level` | Módulo de funciones puras | Reglas | Da el color y el número del día (RF-19) |
+| `log-layout` | Módulo de funciones puras | Reglas | Arma los campos del tipo (RF-16, RF-17) |
+| `save-status` | Módulo de funciones puras | Reglas | Da uno de los cuatro estados del guardado (RNF-14) |
+| `DailyEntry` | Tipo | Reglas | El día registrado |
+| `DayStore` | Módulo | Store | Guarda el día como documento, con su fecha de cambio, y anota lo pendiente de subir |
+| `DraftStore` | Módulo | Store | Guarda el borrador mientras se escribe |
+| `LocalDb` | Interfaz | Plataforma | Observar y escribir documentos, con el estado de subida y la respuesta del servidor |
+| `KeyValue` | Interfaz | Plataforma | Guardar valores sueltos en el teléfono |
+| `ContentSource` | Interfaz | Plataforma | Leer el paquete de contenido |
+| `FirestoreLocalDb` | Implementación | Plataforma | Cumple `LocalDb` con la caché de Firestore |
+| `MemoryLocalDb` | Implementación | Plataforma | Doble en memoria para las pruebas |
+| `MmkvKeyValue` | Implementación | Plataforma | Cumple `KeyValue` con MMKV |
+| `Services` y `ServicesProvider` | Tipo y componente de React | Composición | El contrato de lo que se inyecta y quién lo crea |
 
 ### 2.3 Notación UML utilizada
 
 | Símbolo | Significado | Ejemplo |
 |---|---|---|
-| Línea continua con flecha abierta | Asociación | `useLogViewModel` → `DailyEntry` |
-| Línea discontinua con flecha abierta | Dependencia | `LogScreen` ‑‑> `useLogViewModel` |
-| Línea discontinua con triángulo hueco | Realización | `FirestoreDayRepository` ▷ `DayRepository` |
+| Línea continua con flecha abierta | Asociación | `useDailyLog` → `DayStore` |
+| Línea discontinua con flecha abierta | Dependencia | `LogScreen` ‑‑> `useDailyLog` |
+| Línea discontinua con triángulo hueco | Realización | `FirestoreLocalDb` ▷ `LocalDb` |
 | Rombo relleno | Composición | `DailyEntry` ◆ `FieldValue` |
-| «interface», «hook», «module», «type» | Qué es en el código | `DayRepository`, `useLogViewModel` |
+| «interface», «hook», «module», «type», «component» | Qué es en el código | `LocalDb`, `useDailyLog` |
 
 ---
 
@@ -74,15 +81,18 @@ Las capas son las de MVVM con inyección de dependencias (ADR-002).
 
 | Paso | Origen → destino | Acción |
 |---|---|---|
-| 1 | Paciente → `LogScreen` | Abre el registro de hoy |
-| 2–3 | `useLogViewModel` → `ContentRepository`, `log-layout` | Lee los campos del tipo del paquete descargado y arma la lista |
-| 4 | `useLogViewModel` → `DayRepository` | Se suscribe al día; la caché responde sin red |
-| 5–7 | Paciente → `LogScreen` → `useLogViewModel` → `daily-entry` | Anota sus valores; cada cambio crea un día nuevo sin mutar el anterior |
-| 8–10 | `useLogViewModel` → `FirestoreDayRepository` → caché | Guarda sin esperar al servidor; la escritura queda pendiente |
-| 11–13 | Caché → `useLogViewModel` → `LogScreen` | El día guardado vuelve por la suscripción y la pantalla muestra «Guardado» y su color |
-| 14 | Caché → Firestore en la nube | Al volver la red, el SDK sube la escritura pendiente |
+| 1–2 | Paciente → `LogScreen` → `useDailyLog` → `DraftStore` | Abre el registro de hoy y recupera un borrador sin guardar, si lo había |
+| 3 | `useDailyLog` → `ContentSource`, `log-layout` | Lee los campos del tipo del paquete descargado y arma la lista |
+| 4 | `useDailyLog` → `DayStore` → `LocalDb` | Se suscribe al día; la caché responde sin red y nunca pisa el borrador |
+| 5 | Paciente → `LogScreen` → `useDailyLog` → `daily-entry`, `DraftStore` | Anota sus valores; cada cambio crea un día nuevo y guarda el borrador |
+| 6–7 | `useDailyLog` → `DayStore` → `LocalDb` → caché | Guarda sin esperar al servidor: «Guardado en el teléfono» |
+| 8 | Alternativa: la app se cierra | La escritura queda en la caché y el diario la recuerda al reabrir (por comprobar en el teléfono) |
+| 9 | Caché → Firestore en la nube | Al volver la red, el SDK sube la escritura |
+| 10 | Alternativa: el servidor acepta | «Subido» |
+| 11 | Alternativa: el servidor rechaza | «No aceptado por el servidor»; el día vuelve al borrador para reintentar |
+| 12 | Proyecciones | La tarjeta y el widget se recalculan al observar el cambio |
 
-El detalle completo, con el código de cada capa, está en `03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md`.
+El detalle completo, con el código de cada pieza, está en `03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md`.
 
 ---
 
@@ -90,12 +100,12 @@ El detalle completo, con el código de cada capa, está en `03-diseño-de-softwa
 
 | Elemento del diagrama | Patrón o principio |
 |---|---|
-| `useLogViewModel` entre la vista y el modelo | MVVM (Presentation Model) |
-| `DayRepository` y sus implementaciones | Repository y sustitución de Liskov |
-| `RepositoriesProvider` → `Repositories` | Inyección de dependencias |
+| `useDailyLog` entre la pantalla y los datos | MVVM (Presentation Model) |
+| `DayStore` sobre `LocalDb` | Repository |
+| `FirestoreLocalDb` y `MemoryLocalDb` | Adapter, doble de prueba y sustitución de Liskov |
+| `ServicesProvider` → `Services` | Inyección de dependencias |
 | `observeDay` y la suscripción | Observer |
-| `MemoryDayRepository` | Doble de prueba |
-| Un módulo del dominio por regla | Responsabilidad única |
+| Un módulo de reglas por regla | Responsabilidad única |
 
 > Detalle completo en `03-diseño-de-software/diseño-interno/patrones-de-diseño.md` y `principios-de-diseño.md`.
 
