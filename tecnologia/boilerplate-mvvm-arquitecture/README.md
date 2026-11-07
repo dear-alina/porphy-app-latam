@@ -1,9 +1,11 @@
-# PorphyApp — MVVM con inyección de dependencias en Expo
+# PorphyApp — MVVM por funcionalidades en Expo
 
 Curso: **IS-488 Arquitectura de Software** · UNSCH · Semestre 2026-II
 
 Proyecto generado con [Expo](https://docs.expo.dev) SDK 58 (React Native y TypeScript).
-El módulo de ejemplo es el **registro diario**: la persona anota cómo se siente y el día se guarda al instante, con o sin conexión.
+La funcionalidad de ejemplo es el **registro diario**: la persona anota cómo se siente y el día se
+guarda al instante en el teléfono, con o sin conexión. Sigue el diseño de
+`docs/03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md` (ADR-001 y ADR-002).
 
 ---
 
@@ -12,76 +14,88 @@ El módulo de ejemplo es el **registro diario**: la persona anota cómo se sient
 ```bash
 npm install
 npm run web        # la app en el navegador
-npm test           # pruebas del dominio, del ViewModel y de la pantalla
+npm test           # pruebas de las reglas, del ViewModel y de la pantalla
 npm run verify     # tipos, linter y pruebas
 ```
 
-No necesita base de datos, credenciales ni conexión a internet: el proyecto
-arranca con repositorios en memoria y datos sintéticos.
+No necesita base de datos, credenciales ni conexión a internet. En el navegador, en Expo Go o en una
+compilación sin Firebase, la app usa los dobles en memoria con datos sintéticos y lo dice en pantalla:
+«Modo de demostración: los datos no se guardan al cerrar la app». Una compilación de producción sin
+el almacén del teléfono no arranca, para que nunca guarde en memoria sin avisar.
 
 ---
 
-## Las capas
+## Las piezas
 
 ```
 src/
 │
-├── app/                          ← RUTAS. Solo montan la pantalla.
-│   ├── _layout.tsx                   monta la raíz de composición
+├── app/                              ← RUTAS. Solo montan la pantalla.
+│   ├── _layout.tsx                       monta la raíz de composición
 │   └── (app)/log.tsx
 │
-├── screens/log/                  ← VISTA. Solo conoce a su ViewModel.
-│   ├── log-screen.tsx
-│   ├── week-strip.tsx
-│   ├── field-row.tsx
-│   └── save-bar.tsx
+├── features/                         ← FUNCIONALIDADES
+│   ├── daily-log/
+│   │   ├── log-screen.tsx                PANTALLA: solo conoce a su ViewModel
+│   │   ├── week-strip.tsx · field-row.tsx · save-bar.tsx
+│   │   ├── use-daily-log.ts              VIEWMODEL: el día, el borrador y los comandos
+│   │   ├── daily-entry.ts                REGLAS: el día y sus cambios
+│   │   ├── day-level.ts                  REGLAS: el color y el número del día
+│   │   ├── log-layout.ts                 REGLAS: los campos del tipo
+│   │   ├── save-status.ts                REGLAS: los cuatro estados del guardado
+│   │   ├── day-store.ts                  STORE: el día como documento
+│   │   ├── draft-store.ts                STORE: el borrador mientras se escribe
+│   │   └── index.ts                      lo que otras funcionalidades pueden usar
+│   └── access-profile/
+│       ├── profile-store.ts
+│       └── index.ts                      useProfile()
 │
-├── hooks/                        ← VIEWMODEL
-│   ├── use-log-view-model.ts         estado del día y sus comandos
-│   ├── repositories.ts               el contrato de la inyección
-│   └── repositories-provider.tsx     RAÍZ DE COMPOSICIÓN
+├── shared/
+│   ├── domain/profile.ts             ← los once perfiles y los tipos de campo
+│   └── ui/theme.ts                   ← colores comunes
 │
-├── domain/log/                   ← DOMINIO. No importa React ni nada.
-│   ├── daily-entry.ts                el día y las funciones que lo cambian
-│   ├── day-level.ts                  el color del día, en UN solo lugar
-│   ├── log-layout.ts                 los campos de cada tipo de porfiria
-│   └── save-state.ts                 si hay cambios sin guardar
-│
-└── data/                         ← DATOS. La única puerta al almacén.
-    └── repositories/
-        ├── day-repository.ts             la interfaz
-        ├── day-repository.firestore.ts   misma interfaz, con Firestore
-        ├── day-repository.memory.ts      misma interfaz, en memoria
-        └── profile-repository.mmkv.ts    preferencias en el teléfono
+└── platform/                         ← LO ÚNICO QUE TOCA EL TELÉFONO
+    ├── local-db.ts                       contrato del almacén de documentos
+    ├── local-db.firestore.ts             con la caché de Firestore
+    ├── local-db.memory.ts                doble en memoria
+    ├── key-value.ts · .mmkv.ts · .memory.ts
+    ├── content-source.ts · .memory.ts    paquete de contenido (solo lectura)
+    ├── session.ts · clock.ts
+    ├── use-services.ts                   contrato de la inyección: useServices()
+    ├── services.tsx                      RAÍZ DE COMPOSICIÓN
+    └── services.memory.ts                los dobles juntos, para pruebas y demostración
 ```
 
 ---
 
-## Los cuatro puntos clave
+## Los cinco puntos clave
 
-### 1. El dominio no conoce React
+### 1. Las reglas no conocen React
 
-Abra `domain/log/day-level.ts`: no importa React, Expo ni Firebase. La regla
-del color del día (0, 1–2, 3–5 y 6–10 en rojo) sería verdad con cualquier
-tecnología.
+Abra `features/daily-log/day-level.ts`: no importa React, Expo ni Firebase. La regla del color del
+día (0, 1–2, 3–5 y 6–10 en rojo) sería verdad con cualquier tecnología.
 
-### 2. La vista solo conoce a su ViewModel
+### 2. La pantalla solo conoce a su ViewModel
 
-Abra `screens/log/log-screen.tsx`. Su única dependencia de lógica es
-`useLogViewModel(date)`: no calcula el color ni toca Firestore. Pinta lo que
-el ViewModel le da y le avisa de lo que hace la persona.
+Abra `features/daily-log/log-screen.tsx`. Su única dependencia de lógica es `useDailyLog(date)`: no
+calcula el color ni toca Firestore.
 
-### 3. El ViewModel recibe interfaces, no Firestore
+### 3. El ViewModel recibe contratos, no Firestore
 
-Abra `hooks/use-log-view-model.ts`. Pide los repositorios con
-`useRepositories()`, que devuelve **interfaces**. No sabe si detrás hay
-Firestore o un repositorio en memoria.
+Abra `features/daily-log/use-daily-log.ts`. Pide los servicios con `useServices()`, que devuelve
+**contratos**. No sabe si detrás hay Firestore o un doble en memoria.
 
-### 4. La raíz de composición
+### 4. Guardado en el teléfono no es lo mismo que subido
 
-Abra `hooks/repositories-provider.tsx`. Es el **único** archivo donde se elige
-qué implementación se usa. Pasar de memoria a Firestore no cambia ni la vista,
-ni el ViewModel, ni el dominio.
+El ViewModel distingue «Sin guardar», «Guardado en el teléfono», «Subido» y «No aceptado por el
+servidor». El borrador se guarda mientras se escribe y nunca lo pisa un cambio que llega del
+servidor. Si el servidor rechaza el día, incluso después de cerrar y reabrir la app, el día vuelve al
+borrador para reintentar.
+
+### 5. La raíz de composición
+
+Abra `platform/services.tsx`. Es el **único** archivo que elige qué implementación se usa. Pasar de
+memoria a Firestore no cambia ni la pantalla, ni el ViewModel, ni las reglas.
 
 ---
 
@@ -92,12 +106,23 @@ npm test
 npm run lint
 ```
 
-Las pruebas montan el ViewModel con repositorios en memoria, sin teléfono y sin
-Firebase. Comprueban que el día se guarda sin conexión y que se sube cuando
-vuelve la red.
+Las pruebas montan el ViewModel con los dobles en memoria, sin teléfono y sin Firebase. Comprueban
+que el día se guarda sin conexión, que se sube cuando vuelve la red, que un rechazo se muestra como
+rechazo, que el borrador sobrevive a cerrar la app y que un cambio del servidor no pisa lo que la
+persona escribe.
 
-El linter hace cumplir la regla de capas: si una pantalla importa `domain/` o
-`data/`, o si el dominio importa React, `npm run lint` falla.
+El linter hace cumplir las reglas de dependencia:
+
+1. Una pantalla solo importa su ViewModel y `shared/ui`.
+2. Un ViewModel importa las reglas y los stores de su funcionalidad, `shared/domain` y los contratos de `platform/`.
+3. Las reglas no importan React, Expo ni Firebase.
+4. Una funcionalidad solo usa otra a través de su `index.ts`.
+5. Solo los adaptadores de `platform/` importan los SDK nativos.
+6. Nada importa las rutas de `src/app/`.
+
+Lo que falta comprobar en un teléfono real, porque los dobles no pueden hacerlo: que la caché de
+Firestore conserva una escritura pendiente después de cerrar la app, los tiempos en el teléfono de
+gama baja y la letra grande.
 
 ---
 
@@ -106,16 +131,18 @@ El linter hace cumplir la regla de capas: si una pantalla importa `domain/` o
 ```
 LogScreen
    ├─► vm.setValue(campo, valor)
-   │      └─► withValue(borrador, campo, valor) ...... regla del DOMINIO
+   │      ├─► withValue(borrador, campo, valor) ........ REGLA
+   │      └─► draftStore.save(fecha, borrador) ......... el borrador queda en el teléfono
    └─► vm.save()
-          └─► days.saveDay(borrador) ................. INTERFAZ
-                 └─► caché de Firestore, sin esperar a la red
-   ◄── el día guardado vuelve por days.observeDay()
-          ├─► dayLevel(día, dolor) ................... regla del DOMINIO
-          └─► saveState(guardado, borrador) .......... regla del DOMINIO
+          └─► dayStore.save(día) ....................... STORE
+                 ├─► diario de pendientes (KeyValue)
+                 └─► LocalDb.set → caché de Firestore, sin esperar a la red
+   ◄── el día vuelve por dayStore.observeDay()
+          ├─► saveStatus(...) .......................... «Guardado en el teléfono»
+          └─► dayLevel(día, dolor) ..................... REGLA
+   ◄── al volver la red: «Subido» o «No aceptado por el servidor»
 ```
 
 El ViewModel decide **el orden de los pasos**.
-El dominio decide **qué es válido**.
-La interfaz oculta **con qué tecnología** se guarda.
-
+Las reglas deciden **qué es válido**.
+Los contratos ocultan **con qué tecnología** se guarda.

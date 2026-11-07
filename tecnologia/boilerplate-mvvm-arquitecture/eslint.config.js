@@ -1,55 +1,85 @@
 // https://docs.expo.dev/guides/using-eslint/
-// MVVM layer rule (ADR-002, docs/03-diseño-de-software/diseño-interno §3):
-// app/ (routes) → screens/ (view) → hooks/ (ViewModel) → domain/ (pure) ← data/ (the only door to storage).
+// MVVM by feature (ADR-002, docs/03-diseño-de-software/diseño-interno §3):
+// app/ (routes) → features/<name>/ (screen → ViewModel → rules and stores) → platform/ contracts ← adapters.
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-const STORAGE = ['@react-native-firebase/*', 'react-native-mmkv', 'firebase', 'firebase/*'];
+const STORAGE = ['@react-native-firebase/*', 'react-native-mmkv', 'firebase', 'firebase/*', 'expo-notifications'];
 const UI = ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@expo/*'];
+// Adapters and the composition root are named `<contract>.<technology>` or `services`; contracts have no dot.
+const ADAPTERS = ['@/platform/*.*', '@/platform/services'];
+const TESTS = ['src/**/*.test.{ts,tsx}'];
 
 module.exports = defineConfig([
   expoConfig,
   { ignores: ['dist/*', '.expo/*'] },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/**/*.test.{ts,tsx}'],
+    ignores: TESTS,
     rules: {
       'import/no-restricted-paths': [
         'error',
         {
           basePath: __dirname,
           zones: [
-            { target: './src/screens', from: ['./src/domain', './src/data'], message: 'A screen knows only its ViewModel (ADR-002).' },
-            { target: './src/domain', from: ['./src/app', './src/screens', './src/components', './src/hooks', './src/data'], message: 'domain/ is pure.' },
-            { target: './src/data', from: ['./src/app', './src/screens', './src/components', './src/hooks'], message: 'data/ knows nothing above it.' },
-            { target: ['./src/screens', './src/components', './src/hooks', './src/data', './src/domain'], from: './src/app', message: 'Nothing imports a route.' },
-            // Only the composition root may know the concrete repositories.
-            {
-              target: './src/hooks',
-              from: './src/data',
-              except: ['./repositories/day-repository.ts', './repositories/content-repository.ts', './repositories/own-field-repository.ts', './repositories/profile-repository.ts'],
-              message: 'ViewModels get repository interfaces by injection (hooks/repositories.ts).',
-            },
+            // 6. Nothing imports a route.
+            { target: ['./src/features', './src/shared', './src/platform'], from: './src/app', message: 'Nothing imports a route.' },
+            // Shared code and the platform know nothing about features.
+            { target: ['./src/shared', './src/platform'], from: './src/features', message: 'shared/ and platform/ know nothing about features.' },
+            { target: './src/shared/domain', from: ['./src/shared/ui', './src/platform'], message: 'shared/domain is pure.' },
           ],
         },
       ],
     },
   },
+  // 5. Only the adapters in platform/ import native SDKs.
   {
-    files: ['src/hooks/repositories-provider.tsx'],
-    rules: { 'import/no-restricted-paths': 'off' },
-  },
-  {
-    files: ['src/domain/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [...TESTS, 'src/platform/*.firestore.ts', 'src/platform/*.mmkv.ts', 'src/platform/*.expo.ts', 'src/platform/services.tsx'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [{ group: [...UI, ...STORAGE], message: 'domain/ is pure.' }] }],
+      'no-restricted-imports': ['error', { patterns: [{ group: STORAGE, message: 'Only the adapters in platform/ import native SDKs.' }] }],
     },
   },
+  // 2 and 4. Features use platform contracts (never adapters) and other features only through their index.ts.
   {
-    files: ['src/hooks/**/*.{ts,tsx}', 'src/screens/**/*.{ts,tsx}'],
-    ignores: ['src/hooks/repositories-provider.tsx', 'src/**/*.test.{ts,tsx}'],
+    files: ['src/features/**/*.ts'],
+    ignores: TESTS,
     rules: {
-      'no-restricted-imports': ['error', { patterns: [{ group: STORAGE, message: 'Storage is reached only through data/.' }] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: STORAGE, message: 'Only the adapters in platform/ import native SDKs.' },
+            { group: ADAPTERS, message: 'Features get platform contracts by injection (useServices), never adapters.' },
+            { group: ['@/features/*/*', '../*'], message: 'Another feature is used only through its index.ts.' },
+          ],
+        },
+      ],
+    },
+  },
+  // 1. A screen knows only its ViewModel and shared/ui.
+  {
+    files: ['src/features/**/*.tsx'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: STORAGE, message: 'Only the adapters in platform/ import native SDKs.' },
+            { group: ['@/platform/*', '@/shared/domain/*', '@/features/*', '../*'], message: 'A screen knows only its ViewModel and shared/ui.' },
+            { group: ['./*-store', './daily-entry', './day-level', './log-layout', './save-status'], message: 'A screen knows only its ViewModel and shared/ui.' },
+          ],
+        },
+      ],
+    },
+  },
+  // 3. Rules are pure: the feature's rule files and shared/domain import no React, Expo, Firebase or platform.
+  {
+    files: ['src/shared/domain/**/*.ts', 'src/features/**/*.ts'],
+    ignores: [...TESTS, 'src/features/**/use-*.ts', 'src/features/**/*-store.ts', 'src/features/**/index.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: [...UI, ...STORAGE, '@/platform/*', '@/features/*', '../*'], message: 'Rules are pure functions.' }] }],
     },
   },
 ]);

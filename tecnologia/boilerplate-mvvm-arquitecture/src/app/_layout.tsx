@@ -1,15 +1,28 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { RepositoriesProvider } from '@/hooks/repositories-provider';
+import { StyleSheet, Text } from 'react-native';
+import { ServicesProvider } from '@/platform/services';
+import { useServices } from '@/platform/use-services';
+import { colors } from '@/shared/ui/theme';
 
-// Sign-in (Identity Platform) is not wired yet: until it is, a synthetic id stands in for the patient.
-const SYNTHETIC_UID = 'synthetic-patient-01';
+// Without the phone's store (web, Expo Go, a build without Firebase) the app runs on the in-memory
+// doubles, and says so: nothing written here survives closing the app.
+function DemoNotice() {
+  const { mode } = useServices();
+  if (mode !== 'demo') return null;
+  return <Text style={styles.demo}>Modo de demostración: los datos no se guardan al cerrar la app.</Text>;
+}
 
 export default function RootLayout() {
   return (
-    <RepositoriesProvider uid={SYNTHETIC_UID}>
+    <ServicesProvider>
       <StatusBar style="dark" />
+      <DemoNotice />
       <Stack />
-    </RepositoriesProvider>
+    </ServicesProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  demo: { backgroundColor: colors.l0, color: colors.text, padding: 8, textAlign: 'center' },
+});

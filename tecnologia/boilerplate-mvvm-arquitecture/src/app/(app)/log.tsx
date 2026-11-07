@@ -1,6 +1,5 @@
 import { Stack } from 'expo-router';
-import { todayLocal } from '@/screens/log/today';
-import { LogScreen } from '@/screens/log/log-screen';
+import { LogScreen, todayLocal } from '@/features/daily-log';
 
 // Route only: registers the screen in Expo Router and mounts the view.
 export default function LogRoute() {
