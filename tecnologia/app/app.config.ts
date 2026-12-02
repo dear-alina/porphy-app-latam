@@ -9,7 +9,7 @@ const firebaseConfigured = fs.existsSync(googleServicesFile) && fs.existsSync(go
 
 const config: ExpoConfig = {
   name: 'PorphyApp',
-  slug: 'porphyapp-boilerplate-mvvm',
+  slug: 'porphyapp',
   scheme: 'porphyapp',
   version: '0.1.0',
   orientation: 'portrait',
