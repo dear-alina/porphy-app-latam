@@ -1,7 +1,7 @@
 # Nivel 4 · Diagrama de código
 
 > **Proyecto:** PorphyApp · **Módulo detallado:** Registro diario  
-> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 2.0 · **Estado:** implementado en el boilerplate
+> **Modelo:** C4 · Nivel 4 de 4 · **Notación:** UML · **Versión:** 2.0 · **Estado:** implementado en el proyecto de la app (`tecnologia/app`)
 
 ---
 
@@ -78,6 +78,15 @@ Las piezas son las de MVVM por funcionalidades con inyección de dependencias (A
 ![Nivel 4 · Diagrama de secuencia de guardar el día sin conexión](../../img/secuencia-guardar-dia.png)
 
 > Archivo editable: `img/fuentes-svg/secuencia-guardar-dia.drawio`
+
+La secuencia parte de una precondición: la persona ya autorizó la sincronización. La misma secuencia
+se puede leer en dos partes, que se enlazan entre sí con un marco `ref`:
+
+- [A · Guardar localmente (pasos 1–7)](../../img/secuencia-guardar-dia-a-guardar-localmente.png): el día queda «Guardado en el teléfono».
+- [B · Sincronizar y resolver la respuesta (pasos 8–12)](../../img/secuencia-guardar-dia-b-sincronizar.png): el servidor acepta o rechaza el día.
+
+El paso 8 va en un marco `opt` porque solo ocurre si la app se cierra antes de subir. La aceptación y el
+rechazo van en un `alt` porque ocurre uno de los dos.
 
 | Paso | Origen → destino | Acción |
 |---|---|---|

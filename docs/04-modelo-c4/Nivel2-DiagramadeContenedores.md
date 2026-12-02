@@ -25,6 +25,12 @@ Mostrar las aplicaciones y los almacenes de datos que forman PorphyApp, la tecno
 
 > Archivo editable: `img/fuentes-svg/nivel2-contenedores.drawio`
 
+El límite azul es el sistema PorphyApp. Dentro están sus cuatro agrupaciones: el teléfono, los dos proyectos
+de Google Cloud y la herramienta de publicación. Los servicios externos quedan fuera, aunque los dé el mismo
+proveedor. Cada flecha va en un solo sentido y dice qué hace y, entre paréntesis, con qué tecnología.
+
+Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
+
 ---
 
 ## 3. Contenedores
@@ -108,6 +114,9 @@ Mostrar las aplicaciones y los almacenes de datos que forman PorphyApp, la tecno
 ---
 
 ## 6. Seguridad entre contenedores
+
+Qué dato sale de cada sitio, para qué y con qué autorización se ve en
+[Flujos de datos sensibles](Flujos-de-datos-sensibles.md).
 
 | Comunicación | Medida |
 |---|---|

@@ -48,7 +48,6 @@ datos del paciente: qué hace cada uno, con qué se comunica y en qué carpeta d
 | **Inicio** | Dar el dato útil del día | Tarjeta «Hoy» y total de días registrados (RF-12) | `features/home` |
 | **Registro diario** | Anotar el día | Síntomas, ánimo, campos propios, días pasados, calendario, urgencias u hospital (RF-14 a RF-19) | `features/daily-log` |
 | **Registro de piel** | Seguir una lesión | Zona, causa, palabras del tipo, fotos fuera de la galería y su consentimiento (RF-22, RF-23, RF-47) | `features/skin-log` |
-| **Mis patrones** | Ver lo registrado en el tiempo | Síntoma, periodo, gráfico o lista, coincidencias sin interpretar (RF-49) | `features/patterns` |
 | **Tratamientos y tomas** | Llevar los tratamientos | Pautas, tomas, estados y recordatorios (RF-25) | `features/care` |
 | **Tarjeta de urgencias** | Identificar a la persona en una emergencia | La tarjeta completa, su acceso rápido y el botón de emergencia con confirmación (RF-27, RF-29) | `features/emergency-card` |
 | **Compartir y exportar** | Sacar la información del teléfono | La tarjeta en PDF o por correo y todo el registro (RF-28, RF-46) | `features/share-export` |

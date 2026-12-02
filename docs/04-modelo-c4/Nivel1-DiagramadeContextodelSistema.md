@@ -25,13 +25,17 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 
 > Archivo editable: `img/fuentes-svg/nivel1-contexto.drawio`
 
+Las líneas continuas son interacciones con el sistema. La línea discontinua es el intercambio editorial,
+que ocurre fuera del sistema: el equipo de UPA Latinoamérica y el comité entregan los textos aprobados al
+equipo técnico. Las etiquetas dicen qué se hace; los protocolos y los servicios concretos están en el nivel 2.
+
 ---
 
 ## 3. Personas (usuarios)
 
 | Persona | Descripción | Qué hace en el sistema |
 |---|---|---|
-| **Paciente** | Vive con una porfiria o sospecha tenerla | Registra su día, lleva sus tratamientos, ve sus patrones y se identifica en una emergencia |
+| **Paciente** | Vive con una porfiria o sospecha tenerla | Registra su día, lleva sus tratamientos y se identifica en una emergencia |
 | **Personal sanitario** | Atiende a la persona en una urgencia | Lee la tarjeta de urgencias en el teléfono de la persona, sin cuenta propia |
 | **Equipo técnico** | Desarrolla PorphyApp y publica el contenido | Arma, firma y publica el paquete de contenido con los textos aprobados |
 | **Equipo de UPA Latinoamérica** | Escribe y mantiene el contenido | Escribe los textos, los vídeos y los eventos y los entrega al equipo técnico; no usa el sistema |
@@ -57,20 +61,21 @@ Mostrar quiénes usan **PorphyApp** y con qué sistemas externos se comunica, si
 
 ## 5. Relaciones
 
-| Origen | Destino | Descripción | Protocolo |
-|---|---|---|---|
-| Paciente | PorphyApp | Registra su día y sus tratamientos | App móvil |
-| Personal sanitario | PorphyApp | Lee la tarjeta de urgencias | En el teléfono de la persona |
-| Equipo técnico | PorphyApp | Arma, firma y publica el paquete de contenido | Herramienta de publicación |
-| Equipo de UPA Latinoamérica y comité | Equipo técnico | Entregan los textos aprobados | Fuera del sistema |
-| PorphyApp | Servicio de identidad | Verifica quién entra | HTTPS |
-| PorphyApp | Sistema operativo del teléfono | Usa la cámara, la llamada de emergencia, los avisos programados y el widget | API nativa |
-| Tiendas de aplicaciones | PorphyApp | Instalan y actualizan la app | Tienda |
-| PorphyApp | Servicio de notificaciones | Pide el aviso silencioso de una corrección | HTTPS (FCM) |
-| PorphyApp | Correo y calendario del paciente | Envía la invitación y el aviso de borrado | Correo |
-| PorphyApp | Proveedor de datos de luz | Pide la luz sin la IP del teléfono | HTTPS |
-| Porphyria Drug List | PorphyApp | El equipo técnico incluye la copia autorizada en el paquete | Importación |
-| PorphyApp | porphyria.lat | Abre la información sin datos de la persona | HTTPS |
+| Origen | Destino | Descripción |
+|---|---|---|
+| Paciente | PorphyApp | Registra su día y sus tratamientos en la app |
+| Personal sanitario | PorphyApp | Lee la tarjeta de urgencias en el teléfono de la persona |
+| Equipo técnico | PorphyApp | Arma, firma y publica el paquete de contenido con la herramienta de publicación |
+| Equipo de UPA Latinoamérica y comité | Equipo técnico | Entregan los textos aprobados fuera del sistema |
+| PorphyApp | Servicio de identidad | Verifica quién entra |
+| PorphyApp | Sistema operativo del teléfono | Usa la cámara, la llamada de emergencia, los avisos programados y el widget |
+| Tiendas de aplicaciones | PorphyApp | Instalan y actualizan la app |
+| PorphyApp | Servicio de notificaciones | Solicita distribuir el aviso de corrección |
+| Servicio de notificaciones | PorphyApp | Entrega el aviso de corrección |
+| PorphyApp | Correo y calendario del paciente | Envía la invitación y el aviso de borrado |
+| PorphyApp | Proveedor de datos de luz | Consulta las condiciones de luz |
+| Porphyria Drug List | PorphyApp | El equipo técnico incluye la copia autorizada en el paquete |
+| PorphyApp | porphyria.lat | Abre la información sin datos de la persona |
 
 ---
 
