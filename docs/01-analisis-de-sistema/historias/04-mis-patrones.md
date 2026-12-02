@@ -13,9 +13,8 @@ saber si un tratamiento compensó el día entero que le costó (ficha 122). Una 
 distinguir lo crónico de lo agudo para explicárselo al médico (ficha 74). Tras probar la versión de
 prueba pidieron ver todo esto a lo largo del tiempo (ficha oct-1).
 
-**Qué cubre la primera versión.** La app muestra cómo cambió cada síntoma en semanas o meses, junto
-con los tratamientos, las visitas a urgencias y las hospitalizaciones, descrito y sin interpretar. Se calcula en el
-teléfono.
+**Qué cubre la primera versión.** Esta vista queda para una versión posterior. En la primera versión,
+el calendario del registro muestra cada día con un color y un número según el dolor registrado (RF-19).
 
 ## HU14 · Un aviso cuando llevo días mal
 
@@ -38,6 +37,5 @@ depender de los informes en papel.
 leídos de un informe o del portal del hospital, y un recordatorio cuando hace meses que no se los
 hacen (fichas 14 y 15). Tras la versión de prueba volvieron a pedirlo (ficha oct-2).
 
-**Qué cubre la primera versión.** Está en preparación. La propuesta es guardar cada análisis tal como
-viene en el informe y ver su evolución, descrita y sin interpretar; leerlos de un PDF quedaría para
-después.
+**Qué cubre la primera versión.** Queda para una versión posterior. La propuesta es guardar cada
+análisis tal como viene en el informe y ver su evolución, descrita y sin interpretar.

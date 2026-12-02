@@ -530,7 +530,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-49 |
-| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. |
+| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. Queda para una versión posterior: en la primera versión, el calendario del registro muestra cada día según el dolor registrado (RF-19). |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Se elige un síntoma y un periodo («Semana», «Mes», «3 meses» o «Año») y se ve con «Gráfico · Lista»: «N de M días registrados», los «Días seguidos» y coincidencias de tres días o más, sin decir que algo cause, empeore o mejore nada (RF-21) y sin rojo. «Ver más patrones» abre «Seguir más», con «Preguntarme en mi registro diario» apagado. |
@@ -565,9 +565,9 @@ Los requisitos son los mismos en toda la región, pero algunos datos salen de la
 | HU10 Mis lesiones de piel | RF-14, RF-22, RF-23 |
 | HU11 Mi umbral de luz | RF-16, RF-24 |
 | HU12 Registrar por otra persona | RF-05 (versión posterior) |
-| HU13 Ver cómo cambio | RF-49 |
+| HU13 Ver cómo cambio | RF-49 (versión posterior) |
 | HU14 Un aviso cuando llevo días mal | RF-20, RF-21 |
-| HU15 Mis análisis | En preparación |
+| HU15 Mis análisis | Versión posterior |
 | HU16 ¿Ya tomé mi dosis? | RF-25 |
 | HU17 Mis tratamientos, a mi manera | RF-25 |
 | HU18 Una tarjeta que hable por mí | RF-29 |

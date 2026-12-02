@@ -22,7 +22,7 @@
 | **Estímulo** | La persona se apunta a un evento de la comunidad, o alguien intenta leer los datos de otra persona. |
 | **Condición** | Uso normal de la app y pruebas sobre las reglas de acceso. |
 | **Respuesta esperada** | Antes de enviar nada, la app muestra qué datos se envían. En los eventos de un tipo concreto, apuntarse deja ver ese tipo; lo demás no viaja. Ningún intento de leer datos ajenos tiene éxito. |
-| **Medida** | Ningún dato de salud sale del teléfono sin una confirmación registrada; se rechaza el 100 % de los accesos a datos de otra persona incluidos en las pruebas. |
+| **Medida** | La sincronización automática requiere una autorización previa registrada. Compartir información requiere confirmación y subir fotos exige su consentimiento específico. Se rechaza el 100 % de los accesos a datos de otra persona incluidos en las pruebas. |
 | **Verificación** | Capturar el tráfico de red durante la inscripción y probar las reglas de seguridad con el emulador en cada cambio. |
 | **Estado** | Pendiente de la revisión de la ley de datos del primer país. |
 

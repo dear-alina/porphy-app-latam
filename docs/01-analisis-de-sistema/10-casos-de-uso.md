@@ -11,7 +11,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | CU-03 | Añadir otra enfermedad | Paciente | RF-07, RF-17, RF-25, RF-29 |
 | CU-04 | Registrar el día | Paciente | RF-12, RF-14, RF-15, RF-16, RF-17, RF-19 |
 | CU-05 | Registrar una lesión de piel | Paciente | RF-14, RF-22, RF-23, RF-47 |
-| CU-06 | Ver mis patrones | Paciente | RF-21, RF-49 |
+| CU-06 | Ver mis patrones (versión posterior) | Paciente | RF-21, RF-49 |
 | CU-07 | Crear un aviso sobre mis registros | Paciente | RF-20, RF-21 |
 | CU-08 | Consultar la luz del día | Paciente | RF-13, RF-24 |
 | CU-09 | Registrar un tratamiento y anotar las tomas | Paciente | RF-25, RF-35 |
@@ -31,7 +31,6 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | CU-23 | Actualizar la app por seguridad | Paciente | RF-45 |
 | CU-24 | Abrir el registro desde el widget | Paciente | RF-50 |
 | CU-25 | Editar mis datos | Paciente | RF-06, RF-10 |
-
 ## Especificación
 
 #### CU-01 · Crear la cuenta y completar el perfil
@@ -149,6 +148,8 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 - **5a.** Se equivocó: corrige o borra la lesión, con sus seguimientos y sus fotos.
 
 #### CU-06 · Ver mis patrones
+
+Queda para una versión posterior, como RF-49.
 
 | Campo | Contenido |
 |---|---|

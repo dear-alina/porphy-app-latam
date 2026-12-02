@@ -140,7 +140,7 @@
 
 Funciona sin conexión: registrar y corregir el día y las lesiones de piel, abrir la tarjeta de urgencias
 y su botón de emergencia, anotar los tratamientos y sus tomas, recibir los recordatorios, leer el
-contenido del propio tipo, consultar la Porphyria Drug List, ver los propios patrones, exportar el
+contenido del propio tipo, consultar la Porphyria Drug List, exportar el
 registro y descargar la tarjeta en PDF.
 
 Necesita conexión: entrar por primera vez y en un teléfono nuevo, borrar la cuenta, la luz de hoy (sin
