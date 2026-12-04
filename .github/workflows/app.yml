@@ -37,5 +37,9 @@ jobs:
       - name: Tipos, lint y tests
         run: npm run verify
 
-      - name: Dependencias alineadas con el SDK de Expo
+      # Solo avisa: expo-doctor compara con las versiones que Expo recomienda hoy, así que un parche
+      # publicado después de la última actualización lo haría fallar sin que el código haya cambiado.
+      # Si sale en amarillo, actualizar con `npx expo install --fix` y correr `npm run verify`.
+      - name: Dependencias alineadas con el SDK de Expo (aviso)
+        continue-on-error: true
         run: npx expo-doctor
