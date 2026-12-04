@@ -27,11 +27,13 @@ no puede hacer solo: borrar la cuenta y cerrar el teléfono anterior, enviar avi
 pedir la luz del día sin dejar ver la IP del teléfono. El del contenido clínico guarda el paquete
 firmado y los vídeos.
 
-La caché de Firestore sincroniza directo con la base de datos del paciente cuando vuelve la red: las
-escrituras no pasan por un servicio propio. La app descarga el paquete y comprueba su firma antes de
+Si la persona activó la copia en la nube, la caché de Firestore sincroniza directo con la base de
+datos del paciente cuando vuelve la red: las escrituras no pasan por un servicio propio. Sin la copia,
+la red de Firestore queda apagada y los datos se quedan en el teléfono. La app descarga el paquete y comprueba su firma antes de
 usarlo (ADR-004).
 
 Los **sistemas externos** son el servicio de identidad, para entrar con Google, con Apple o con un
-enlace por correo; el servicio de notificaciones, solo para el aviso de una corrección; el proveedor
+enlace por correo (en la primera versión, para Android, Google y el enlace; el acceso con Apple se
+implementa en una versión posterior); el servicio de notificaciones, solo para el aviso de una corrección; el proveedor
 de datos de luz, y la Porphyria Drug List, cuya copia autorizada entra en el paquete con la
 herramienta de publicación (ADR-005).
