@@ -21,8 +21,7 @@ médico qué tiene y qué no se le puede dar.
 ## Qué hace la app
 
 La persona puede registrarse e iniciar sesión en PorphyApp con Google, Apple o un enlace por correo,
-sin códigos ni contraseñas. Después debe guardar sus datos personales y médicos generales y elegir
-su tipo de porfiria. Si aún no tiene diagnóstico, puede elegir la familia que sospecha: aguda o cutánea.
+sin códigos ni contraseñas. Después guarda sus datos personales y elige su tipo de porfiria. Si aún no tiene diagnóstico, puede elegir la familia que sospecha: aguda o cutánea.
 
 La app muestra información del tipo confirmado o, si aún no hay diagnóstico, información general
 de la familia elegida. Explica en qué consiste la porfiria, sus desencadenantes y qué conviene vigilar. La información
@@ -64,7 +63,8 @@ anotó, sin decirle qué significa.
 No juzga: ningún mensaje cuenta los días sin síntomas, dice que alguien está «estable» ni le
 reprocha lo que no anotó.
 
-La persona autoriza la sincronización de sus datos después de conocer qué se envía. Luego, la app
+Los datos se quedan en el teléfono salvo que la persona active la copia en la nube. Es opcional, se
+autoriza aparte de los términos y después de conocer qué se envía. Con la copia activa, la app
 sincroniza automáticamente cuando hay conexión. Compartir información requiere su confirmación;
 guardar fotos en la nube requiere un consentimiento aparte y revocable.
 
@@ -83,7 +83,8 @@ que la app muestra.
 
 La primera versión permite:
 
-- registrarse e ingresar con una cuenta de Google o de Apple, o con un enlace por correo;
+- registrarse e ingresar en Android con una cuenta de Google o con un enlace por correo; el acceso
+  con Apple se implementa en una versión posterior;
 - elegir el tipo de porfiria, o la familia si aún no hay diagnóstico;
 - añadir otras enfermedades, con sus síntomas y sus tratamientos;
 - llevar el registro diario, con calendario y fotos de la piel para los tipos cutáneos;
@@ -101,11 +102,12 @@ Quedan para más adelante: la tarjeta visible con el teléfono bloqueado, la vis
 patrones, el registro de los análisis de laboratorio, el perfil gestionado por un cuidador, la conexión con hospitales, la participación en investigación y los mensajes entre pacientes.
 
 PorphyApp está pensada para toda la región. El número de emergencias, la ley de datos y las fuentes
-clínicas se configuran por país sin tocar el código. Falta definir los países de lanzamiento y su orden.
+clínicas se configuran por país sin tocar el código. El primer país es Perú.
 
 ## Cómo está pensada
 
-La app funciona sin conexión: el teléfono guarda todo y sincroniza cuando vuelve la señal.
+La app funciona sin conexión: el teléfono guarda todo primero y, si la persona activó la copia en
+la nube, la sincroniza cuando vuelve la señal.
 Así, en una emergencia no depende de la cobertura.
 
 Los datos de salud se guardan separados de la información clínica. El registro de cada persona

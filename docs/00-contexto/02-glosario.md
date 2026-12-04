@@ -32,7 +32,7 @@ Una persona sin diagnóstico está en estudio, sin un tipo confirmado. Elige su 
 
 ## La app
 
-El acceso permite entrar con Google, Apple o un enlace por correo. Nunca pide código ni contraseña.
+El acceso permite entrar con Google, Apple o un enlace por correo. Nunca pide código ni contraseña. La primera versión es para Android y usa Google y el enlace por correo; el acceso con Apple se implementa en una versión posterior.
 
 El tipo es la porfiria de la persona, una de las nueve. Cada persona tiene uno solo.
 
@@ -50,9 +50,11 @@ Una funcionalidad es una parte reconocible de la app, como el registro diario o 
 
 El ViewModel es el hook de React que guarda el estado de una pantalla y le da sus comandos en PorphyApp.
 
-Sin conexión significa que la app funciona sin señal y sincroniza cuando vuelve.
+Sin conexión significa que la app funciona sin señal. Lo anotado se guarda en el teléfono y, si la copia en la nube está activa, se sincroniza cuando vuelve.
 
-La configuración por país reúne los datos que cambian entre países: número de emergencias, ley de datos, formato de fecha y fuentes clínicas.
+La copia en la nube guarda los datos de la persona en el servidor de PorphyApp para no perderlos si cambia de teléfono. Es opcional: se autoriza en una casilla aparte al terminar el alta y, sin ella, nada sale del teléfono.
+
+La configuración por país reúne los datos que cambian entre países: número de emergencias, ley de datos, edad mínima para tener cuenta, división territorial con sus niveles obligatorios, formato de fecha y fuentes clínicas.
 
 ## Personas y normas
 
