@@ -39,24 +39,29 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | La persona tiene la app instalada y aún no tiene cuenta. |
-| **Postcondición** | La cuenta existe, con los datos personales y médicos y el tipo de porfiria; queda guardada la versión de la política y los términos que aceptó. |
+| **Postcondición** | La cuenta existe, con los datos personales, el diagnóstico o la familia sospechada y las otras enfermedades; quedan guardadas la versión de la política y los términos que aceptó y, si la dio, la autorización de la copia en la nube. |
 | **Requisitos** | RF-01, RF-02, RF-03, RF-05, RF-06, RF-07, RF-48 |
 
 **Flujo principal**
 
-1. El paciente entra con su cuenta de Google, con la de Apple o con un enlace que recibe en su correo, sin código ni contraseña.
+1. El paciente entra con su cuenta de Google, con la de Apple o con un enlace que recibe en su correo, sin código ni contraseña. En la primera versión, para Android, entra con Google o con el enlace; el acceso con Apple se implementa en una versión posterior.
 2. Indica que usa la app como paciente.
-3. Acepta la política de privacidad y los términos de uso. Los consentimientos, como registrar su ciclo, van aparte y sin marcar.
-4. Registra sus datos personales, con la dirección según la división territorial de su país.
-5. Registra su diagnóstico (el tipo, la fecha y cómo se confirmó), su grupo sanguíneo y sus alergias; si quiere, añade otras enfermedades y cirugías.
-6. El sistema guarda el perfil y abre el inicio de su tipo.
+3. Registra sus datos personales, con la dirección según la división territorial de su país.
+4. Registra su diagnóstico (el tipo, el año si lo recuerda y cómo se confirmó) y, si quiere, sus otras enfermedades.
+5. Acepta la política de privacidad y los términos de uso. La copia en la nube y los demás consentimientos van aparte y sin marcar.
+6. El sistema guarda el perfil y abre la app adaptada a su tipo. El grupo sanguíneo, las alergias y las cirugías se piden después, en la tarjeta de urgencias.
 
 **Flujos alternativos**
 
-- **2a.** Elige «Cuidador»: el sistema le avisa de que esa opción llegará en una versión posterior, y no puede continuar como cuidador.
-- **3a.** No acepta la política o los términos: el alta no termina.
-- **4a.** La fecha de nacimiento indica que es menor de edad en su país: no puede continuar, y el sistema le explica, sin tono de error, que las cuentas son para adultos.
-- **5a.** No tiene diagnóstico: elige si sospecha una porfiria aguda o cutánea, y ve información general de esa familia, sin que la app afirme un diagnóstico ni un tratamiento.
+- **1a.** Abre el enlace en otro teléfono: la app le pide «Escribe el correo donde te llegó el enlace.» y entra al escribirlo.
+- **1b.** El enlace caducó o ya se usó: la app dice «Este enlace ya no sirve. Pide uno nuevo.» y le deja reenviarlo o usar otro correo.
+- **1c.** No hay conexión: la app dice «No hay conexión. Para entrar por primera vez necesitas internet.»
+- **1d.** Cierra la ventana de cuentas de Google: vuelve a la pantalla de entrada, sin mensaje de error.
+- **2a.** Elige «Alguien que cuido»: el sistema le avisa de que esa opción llegará en una versión posterior, y no puede continuar como cuidador.
+- **3a.** La fecha de nacimiento indica que es menor de edad en su país: no puede continuar, y el sistema le explica, sin tono de error, que las cuentas son para adultos.
+- **4a.** No tiene diagnóstico: elige si sospecha una porfiria aguda o cutánea, y ve información general de esa familia, sin que la app afirme un diagnóstico ni un tratamiento.
+- **5a.** No acepta la política o los términos: el alta no termina.
+- **5b.** No marca la copia en la nube: el alta termina igual y sus datos se quedan solo en el teléfono.
 
 #### CU-02 · Corregir el tipo de porfiria
 
@@ -120,8 +125,9 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 - **2a.** Quiere anotar algo que no está: lo elige entre las sugerencias de su tipo o crea un campo propio.
 - **3a.** Fue a urgencias o se quedó en el hospital: lo marca. La marca no cambia el color del día, y solo la estancia en el hospital pasa a la tarjeta como última hospitalización.
 - **3b.** Quiere registrar un día pasado o corregir uno: lo elige en el calendario y registra sobre él.
-- **4a.** No hay conexión: el día se guarda igual y se sincroniza cuando vuelve la red.
-- **4c.** El servidor no acepta el día al sincronizar: la app dice «No aceptado por el servidor» y conserva lo anotado para volver a intentarlo.
+- **4a.** No hay conexión y la copia en la nube está activa: el día se guarda igual, la app dice «Guardado en el celular · se sube con conexión» y se sincroniza cuando vuelve la red.
+- **4d.** La copia en la nube no está activa: el día se guarda en el teléfono, la app dice «Guardado en el celular» y no se sube.
+- **4c.** El servidor no acepta el día al sincronizar: la app dice «No se pudo subir», conserva lo anotado y el botón pasa a «Intentar otra vez».
 - **4b.** Anotó un dolor de 6 a 10 o una visita a urgencias: la tarjeta de urgencias sube al primer lugar del inicio.
 
 #### CU-05 · Registrar una lesión de piel
@@ -392,12 +398,13 @@ Queda para una versión posterior, como RF-49.
 **Flujo principal**
 
 1. En el teléfono nuevo, el paciente entra con la misma cuenta de Google o de Apple, o con el enlace que recibe en su correo.
-2. El sistema recupera sus datos.
+2. El sistema recupera sus datos de la copia en la nube.
 3. Desde «Mi perfil», el paciente cierra la sesión del teléfono anterior.
 4. El teléfono anterior deja de mostrar sus datos la próxima vez que se abre con conexión.
 
 **Flujos alternativos**
 
+- **2c.** El paciente no tenía activa la copia en la nube: sus datos se quedaron en el teléfono anterior y empieza un alta nueva.
 - **2a.** El paciente registraba su ciclo: ese historial no viaja; queda en el teléfono anterior y en su exportación.
 - **2b.** El paciente no dio el consentimiento para guardar las fotos en la nube: las fotos no viajan al teléfono nuevo.
 

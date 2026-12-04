@@ -8,8 +8,8 @@
 | **Fuente** | Paciente |
 | **Estímulo** | Registra su día, abre su tarjeta de urgencias o marca la toma de un tratamiento. |
 | **Condición** | El teléfono no tiene cobertura, o el servicio central no responde. |
-| **Respuesta esperada** | La app funciona con lo que guarda el teléfono y sincroniza sola cuando vuelve la red, sin perder ni duplicar nada. |
-| **Medida** | **Propuesta por validar:** el 100 % de lo anotado sin conexión llega al servidor al volver la red, sin duplicados; el servicio está disponible el 99,5 % del mes y, ante un desastre, se recupera en 24 horas con una pérdida máxima de una hora de datos. |
+| **Respuesta esperada** | La app funciona con lo que guarda el teléfono y, con la copia en la nube activa, sincroniza sola cuando vuelve la red, sin perder ni duplicar nada. |
+| **Medida** | **Propuesta por validar:** con la copia en la nube activa, el 100 % de lo anotado sin conexión llega al servidor al volver la red, sin duplicados; el servicio está disponible el 99,5 % del mes y, ante un desastre, se recupera en 24 horas con una pérdida máxima de una hora de datos. |
 | **Verificación** | Registrar en modo avión, restaurar la red y comparar lo guardado; revisar los registros de monitoreo y ensayar una restauración dos veces al año. |
 | **Estado** | Pendiente de confirmar la meta de disponibilidad con la infraestructura de la región. |
 
@@ -23,8 +23,8 @@
 | **Condición** | Uso normal de la app y pruebas sobre las reglas de acceso. |
 | **Respuesta esperada** | Antes de enviar nada, la app muestra qué datos se envían. En los eventos de un tipo concreto, apuntarse deja ver ese tipo; lo demás no viaja. Ningún intento de leer datos ajenos tiene éxito. |
 | **Medida** | La sincronización automática requiere una autorización previa registrada. Compartir información requiere confirmación y subir fotos exige su consentimiento específico. Se rechaza el 100 % de los accesos a datos de otra persona incluidos en las pruebas. |
-| **Verificación** | Capturar el tráfico de red durante la inscripción y probar las reglas de seguridad con el emulador en cada cambio. |
-| **Estado** | Pendiente de la revisión de la ley de datos del primer país. |
+| **Verificación** | Capturar el tráfico de red durante la inscripción y probar las reglas de seguridad con el emulador de Firestore (`tecnologia/firebase`), en local antes de cada push y en GitHub Actions cuando cambian. |
+| **Estado** | Las pruebas de las reglas de Firestore rechazan los accesos a datos de otra persona. Pendiente de la revisión de la ley de datos del primer país. |
 
 ## EQ-03. Protección frente a daños: corregir un texto clínico
 
@@ -89,7 +89,20 @@
 | **Respuesta esperada** | El cambio de un tipo se publica como contenido; el de una regla se concentra en las reglas de su funcionalidad o en `shared/`, sin afectar a las demás. |
 | **Medida** | Pasan las pruebas de los nueve tipos y las de funcionamiento sin conexión; el linter no encuentra ninguna dependencia prohibida: ninguna pantalla importa más que su ViewModel y los componentes, ninguna funcionalidad entra en otra salvo por su `index.ts`, y solo `platform/` importa los SDK nativos. |
 | **Verificación** | Ejecutar las pruebas automáticas y el linter en cada cambio. |
-| **Estado** | Pendiente de fijar las pruebas obligatorias de cada cambio. |
+| **Estado** | `npm run verify` (tipos, linter y pruebas) es obligatorio antes de cada push y se repite en GitHub Actions. |
+
+## EQ-08. Rendimiento: 2 000 personas a la vez
+
+| Elemento | Descripción |
+|---|---|
+| **Atributo de calidad** | Rendimiento, capacidad (AC04) |
+| **Fuente** | 2 000 pacientes con la app abierta al mismo tiempo |
+| **Estímulo** | Sincronizan su registro del día y consultan la luz a la vez, por ejemplo al volver la red después de un corte. |
+| **Condición** | Servicios desplegados en el proyecto `porphyapp-latam` de Google Cloud, con las reglas de seguridad activas y sin datos reales. |
+| **Respuesta esperada** | Firestore acepta cada escritura de su dueño y rechaza las ajenas; el intermediario de luz escala solo y responde desde su caché sin saturar al proveedor. |
+| **Medida** | **Propuesta por validar:** con una rampa hasta 2 000 usuarios virtuales concurrentes, menos del 1 % de errores y el percentil 95 por debajo de 1 segundo, tanto al guardar el día como al consultar la luz. |
+| **Verificación** | Prueba de carga con k6 contra la API de Firestore, con sesiones de prueba reales, y contra el intermediario de luz, con el proveedor sustituido por un doble. |
+| **Estado** | Pendiente de ejecutar cuando estén desplegados las reglas y el intermediario de luz. |
 
 ## Resumen de escenarios
 
@@ -102,3 +115,4 @@
 | EQ-05 | Capacidad de interacción | Que la app se pueda usar con letra grande y sin errores en la emergencia. |
 | EQ-06 | Flexibilidad | Que se pueda abrir un país sin tocar el código. |
 | EQ-07 | Mantenibilidad | Que los cambios se hagan sin afectar otras partes. |
+| EQ-08 | Rendimiento | Que 2 000 personas a la vez guarden su día y consulten la luz sin errores. |

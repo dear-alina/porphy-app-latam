@@ -147,7 +147,7 @@ Necesita conexión: entrar por primera vez y en un teléfono nuevo, borrar la cu
 red se ve la última con su hora, RF-13), los eventos y la inscripción, los vídeos, subir las fotos a la
 nube y recibir una corrección del contenido.
 
-Al entrar, la app descarga al teléfono la tarjeta, los tratamientos y el último año del registro. Si
+Al entrar con la copia en la nube activa, la app descarga al teléfono la tarjeta, los tratamientos y el último año del registro. Si
 el teléfono es nuevo o la app se instaló sin red, solo está disponible el contenido que trae la app
 instalada, hasta que vuelva la conexión.
 
@@ -157,7 +157,7 @@ instalada, hasta que vuelva la conexión.
 |---|---|
 | **ID** | RNF-14 |
 | **Descripción** | El sistema no debe perder nada de lo que la persona escribió, aunque se interrumpa, se quede sin batería, cambie de teléfono o de huso horario. |
-| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito, porque el borrador se guarda en el teléfono mientras se escribe; la app distingue cuatro estados («Sin guardar», «Guardado en el teléfono», «Subido» y «No aceptado por el servidor») y nunca muestra como guardado algo que el servidor rechazó; repetir la sincronización no duplica; al entrar en un teléfono nuevo, el anterior deja de mostrar datos y, si choca con un cambio posterior del nuevo, gana el nuevo y se avisa a la persona; un viaje entre husos horarios no cambia la fecha de un registro. |
+| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito, porque el borrador se guarda en el teléfono mientras se escribe; la app distingue seis estados del día («Sin registrar», «Sin guardar», «Guardado en el celular», «Guardado en el celular · se sube con conexión», «Subido» y «No se pudo subir»), sin la copia en la nube nunca promete subir nada y nunca muestra como guardado algo que el servidor rechazó; repetir la sincronización no duplica; al entrar en un teléfono nuevo, el anterior deja de mostrar datos y, si choca con un cambio posterior del nuevo, gana el nuevo y se avisa a la persona; un viaje entre husos horarios no cambia la fecha de un registro. |
 
 #### RNF-15 · El espacio que ocupa
 

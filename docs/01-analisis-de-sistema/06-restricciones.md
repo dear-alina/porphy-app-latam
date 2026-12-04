@@ -3,7 +3,7 @@
 | ID | Restricción | Descripción |
 |---|---|---|
 | RC01 | **Aplicación móvil** | El sistema debe desarrollarse como una aplicación para iOS y Android con Expo (React Native), publicada en las tiendas de ambos sistemas. |
-| RC02 | **Funcionamiento sin conexión** | Los datos de la persona deben guardarse en el teléfono con Firestore y su caché persistente, que sincroniza cuando vuelve la red. Lo que no se sincroniza (los borradores, el historial del ciclo y la copia de la tarjeta) se guarda en un almacén local del teléfono (MMKV). |
+| RC02 | **Funcionamiento sin conexión** | Los datos de la persona deben guardarse en el teléfono con Firestore y su caché persistente, que sincroniza cuando vuelve la red si la persona activó la copia en la nube. Lo que no se sincroniza (los borradores, el historial del ciclo y la copia de la tarjeta) se guarda en un almacén local del teléfono (MMKV). |
 | RC03 | **Servicio de identidad** | El acceso debe hacerse con Google Cloud Identity Platform, con cuentas de Google o de Apple o con un enlace por correo, nunca con código ni contraseña. |
 | RC04 | **Nube de Google** | Los servicios del sistema deben desplegarse en Google Cloud, con los datos de las personas y el contenido clínico en proyectos separados. |
 | RC05 | **Contenido como paquete** | El contenido clínico debe publicarse como un paquete firmado que la app descarga aparte de las tiendas. Lo arma y lo firma el equipo técnico con una herramienta de publicación. |

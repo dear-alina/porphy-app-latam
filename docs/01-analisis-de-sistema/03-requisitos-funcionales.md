@@ -65,7 +65,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente iniciar sesión con su cuenta de Google, con la de Apple o con un enlace enviado a su correo, sin código ni contraseña, y volver a entrar con su huella o su rostro en un teléfono ya registrado. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | La primera vez el paciente entra con «Continuar con Google», con «Continuar con Apple» o con un enlace en su correo, nunca con código ni contraseña; después, en un teléfono ya registrado, con su huella o su rostro. A Google y a Apple solo se les pide nombre y correo, y una línea bajo sus botones avisa de que sabrán que usa PorphyApp. |
+| **Criterio de aceptación** | La primera vez el paciente entra con «Continuar con Google», con «Continuar con Apple» o con un enlace en su correo, nunca con código ni contraseña; después, en un teléfono ya registrado, con su huella o su rostro. A Google y a Apple solo se les pide el correo, y bajo el botón de Google una línea dice «Solo vemos tu correo de Google.». Desde esta pantalla se pueden leer la política de privacidad y los términos sin aceptarlos. En la primera versión, para Android, se entra con Google o con el enlace por correo; el acceso con Apple se implementa en una versión posterior. |
 
 #### RF-02 · Indicar el tipo de porfiria
 
@@ -85,7 +85,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente sin diagnóstico elegir si sospecha una porfiria aguda (hepática) o cutánea, y mostrarle información general de esa familia, rotulada como tal. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | En el formulario inicial, el paciente responde «No» a «¿Usted es un usuario diagnosticado?», elige hepática o cutánea y la app muestra información general rotulada como tal, sin afirmar un diagnóstico, un tratamiento ni un protocolo de crisis. La información cutánea general no menciona ampollas. |
+| **Criterio de aceptación** | En el alta, el paciente responde «Todavía no» a «¿Tienes un diagnóstico?», elige «Aguda (hepática)» o «Cutánea» y la app muestra información general rotulada como tal, sin afirmar un diagnóstico, un tratamiento ni un protocolo de crisis. La información cutánea general no menciona ampollas. |
 
 #### RF-04 · Corregir el tipo de porfiria
 
@@ -105,7 +105,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al usuario indicar si usa la app como paciente o como cuidador y, si elige cuidador, avisarle de que esa opción llegará en una versión posterior. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Al configurar la app, en cualquier tipo, el usuario elige «Paciente» o «Cuidador»; con «Paciente» continúa, y con «Cuidador» ve un aviso de que estará disponible en una versión posterior y no puede continuar como cuidador. |
+| **Criterio de aceptación** | Al configurar la app, en cualquier tipo, el usuario responde a «¿Quién usará la app?» con «Yo soy el usuario» o «Alguien que cuido»; con «Yo soy el usuario» continúa, y con «Alguien que cuido» ve un aviso de que estará disponible en una versión posterior y no puede continuar como cuidador. |
 
 #### RF-06 · Registrar los datos personales
 
@@ -115,21 +115,21 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe pedir al paciente, después de entrar con su cuenta, sus datos personales reales, con la dirección por partes según la división territorial de su país. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente no continúa sin nombres, apellidos, fecha de nacimiento, sexo asignado al nacer y división territorial; la calle, el teléfono y de 0 a 3 contactos son opcionales; si la fecha indica que es menor de edad en su país, no puede continuar y la app explica, sin color ni palabras de error, que las cuentas son para adultos. |
+| **Criterio de aceptación** | El paciente no continúa sin nombres, apellidos, fecha de nacimiento, sexo asignado al nacer («Femenino», «Masculino» o «Prefiero no decirlo») y los niveles de la división territorial que su país pide como obligatorios; los demás niveles son opcionales. La calle, el teléfono y de 0 a 3 contactos son opcionales y no se piden en el alta; si la fecha indica que es menor de edad en su país, no puede continuar y la app explica, sin color ni palabras de error, que las cuentas son para adultos. |
 
-> **Ejemplo: Perú.** La dirección se pide por departamento, provincia y distrito, la fecha de nacimiento se escribe en día/mes/año y la cuenta exige 18 años cumplidos.
+> **Ejemplo: Perú.** La dirección se pide por departamento y provincia, que son obligatorios, y distrito, que es opcional; la fecha de nacimiento se escribe en día/mes/año y la cuenta exige 18 años cumplidos.
 
 #### RF-07 · Registrar los datos médicos
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-07 |
-| **Descripción** | El sistema debe pedir al paciente sus datos médicos básicos (diagnóstico, grupo sanguíneo, alergias, otras enfermedades y cirugías) para mostrarlos en su tarjeta de urgencias; la última hospitalización la toma del registro de síntomas y es de solo lectura. |
+| **Descripción** | El sistema debe pedir al paciente sus datos médicos básicos para mostrarlos en su tarjeta de urgencias. El diagnóstico y las otras enfermedades se piden en el alta; el grupo sanguíneo, las alergias y las cirugías, en la tarjeta de urgencias la primera vez que se abre. La última hospitalización la toma del registro de síntomas y es de solo lectura. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Son obligatorios el tipo, la fecha y la prueba del diagnóstico (bioquímica, genética o ambas), el grupo sanguíneo y las alergias. Cada otra enfermedad lleva nombre y uno de seis colores, y se renombra o archiva sin perder lo anotado. Una cirugía lleva mes y año opcionales, nunca mes sin año. Un aviso dice «Se muestra en tu tarjeta de urgencias». |
+| **Criterio de aceptación** | En el alta son obligatorios el tipo y la prueba del diagnóstico (bioquímica, genética o ambas); el año es opcional, se puede marcar «No lo recuerdo» y, si se escribe, está entre el nacimiento y hoy. En el alta, cada otra enfermedad se anota solo con su nombre. Al abrir la tarjeta por primera vez son obligatorios el grupo sanguíneo y las alergias. Cada otra enfermedad lleva uno de seis colores, y se renombra o archiva sin perder lo anotado. Una cirugía lleva mes y año opcionales, nunca mes sin año. Un aviso dice «Salen en tu tarjeta de urgencias.». |
 
-> **Ejemplo: Perú.** La fecha del diagnóstico se escribe en día/mes/año o mes/año, y la de una cirugía en mes/año o solo con el año.
+> **Ejemplo: Perú.** El año del diagnóstico se escribe con cuatro cifras, y la fecha de una cirugía en mes/año o solo con el año.
 
 #### RF-08 · Borrar la cuenta
 
@@ -149,7 +149,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente que pierde o cambia de teléfono entrar desde uno nuevo, recuperar sus datos y quitar el acceso al teléfono anterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y ve sus datos; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos la próxima vez que se abre con conexión; sin conexión, el teléfono anterior no puede saber que su sesión se cerró. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
+| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y, si tenía activa la copia en la nube, ve sus datos sin repetir el alta; sin la copia, empieza un alta nueva; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos la próxima vez que se abre con conexión; sin conexión, el teléfono anterior no puede saber que su sesión se cerró. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
 
 #### RF-10 · Editar mis datos
 
@@ -518,10 +518,10 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-48 |
-| **Descripción** | El sistema debe pedir al paciente, durante el alta, que acepte la política de privacidad y los términos de uso, y guardar qué versión aceptó y cuándo. |
+| **Descripción** | El sistema debe pedir al paciente, durante el alta, que acepte la política de privacidad y los términos de uso, guardar qué versión aceptó y cuándo, y pedirle aparte si autoriza la copia en la nube. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Sin aceptar la política de privacidad y los términos, el paciente no termina el alta; el sistema guarda la versión y la fecha de cada aceptación y la vuelve a pedir si un texto cambia; los consentimientos, como «Registrar mi ciclo», son casillas aparte y sin marcar, y sin ellas el alta termina igual. |
+| **Criterio de aceptación** | Sin aceptar la política de privacidad y los términos, el paciente no termina el alta; «Acepto» solo funciona después de leer los textos hasta el final, y «Ahora no» lo deja en el alta. El sistema guarda la versión y la fecha de la última aceptación y la vuelve a pedir si un texto cambia. La copia en la nube es una casilla aparte y sin marcar: sin ella el alta termina igual y nada sale del teléfono; al marcarla se guarda la fecha de la autorización. |
 
 > **Ejemplo: Perú.** Los datos de salud son datos sensibles, y la Ley N.º 29733 y su reglamento (DS 016-2024-JUS) piden para ellos un consentimiento por escrito [2]. Antes de lanzar en Perú, la asesoría legal confirma qué forma de consentimiento dentro de la app vale como consentimiento por escrito.
 
