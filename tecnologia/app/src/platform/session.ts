@@ -1,9 +1,34 @@
-// Who is signed in on this phone. Identity Platform is not wired yet (ADR-006).
+import type { Unsubscribe } from './local-db';
+
+// Who is signed in on this phone (ADR-006, RC03): Identity Platform with Google or a link sent by
+// email, never a code or a password. The adapter gives the uid and the account's email, which lives in
+// memory only, to show «Entraste con …»: it is never written to the phone or to the profile. Name and
+// photo are never read. The address a sign-in link was sent to waits on the phone until the link is opened.
+export type SessionUser = { uid: string; email: string | null };
+
+// `cancelled` is the person closing the Google account picker: not an error. `needsEmail` means the
+// link was opened where the address it was sent to is unknown (another phone, cleared data).
+export type SignInOutcome = { status: 'signedIn' } | { status: 'cancelled' } | { status: 'needsEmail' } | { status: 'failed'; code: string };
+export type SendLinkOutcome = { status: 'sent' } | { status: 'failed'; code: string };
+
 export type Session = {
+  // The same object while nothing changed, as useSyncExternalStore requires.
+  current(): SessionUser | null;
+  subscribe(listener: () => void): Unsubscribe;
+  // The uid of the active session. Protected screens always have one.
   uid(): string;
   deviceId(): string;
+  signInWithGoogle(): Promise<SignInOutcome>;
+  sendEmailLink(email: string): Promise<SendLinkOutcome>;
+  pendingEmail(): string | null;
+  completeEmailLink(url: string, email?: string): Promise<SignInOutcome>;
+  signOut(): Promise<void>;
 };
 
-export function createSyntheticSession(uid = 'synthetic-patient-01', deviceId = 'synthetic-device-01'): Session {
-  return { uid: () => uid, deviceId: () => deviceId };
+export const PENDING_EMAIL_KEY = 'session.pendingEmail';
+export const DEVICE_ID_KEY = 'session.deviceId';
+
+export function requireUid(user: SessionUser | null): string {
+  if (!user) throw new Error('No active session: this screen must be behind the sign-in guard');
+  return user.uid;
 }

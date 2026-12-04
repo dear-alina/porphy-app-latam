@@ -9,7 +9,7 @@ import { logLayout } from './log-layout';
 import { saveStatus } from './save-status';
 
 export function useDailyLog(date: LocalDate) {
-  const { localDb, keyValue, content, session, clock } = useServices();
+  const { localDb, keyValue, content, session, clock, cloudSync } = useServices();
   const profile = useProfile();
   const days = useMemo(() => createDayStore(localDb, keyValue, session.uid(), session.deviceId(), clock.now), [localDb, keyValue, session, clock]);
   const drafts = useMemo(() => createDraftStore(keyValue), [keyValue]);
@@ -71,7 +71,7 @@ export function useDailyLog(date: LocalDate) {
     layout,
     day: current,
     level: dayLevel(saved, layout.painCode),
-    status: saveStatus(saved, draft, pendingUpload, rejected),
+    status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
     canUndoNoSymptoms: beforeNoSymptoms !== undefined,
     setValue: (code: string, value: FieldValue | null) => edit(withValue(current, code, value)),

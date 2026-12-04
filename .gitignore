@@ -1,0 +1,7 @@
+# Archivos temporales
+.tmp/
+
+# Material de apoyo del pitch (no forma parte del repo)
+*.pptx
+/analisis-de-arquitectura.md
+/entregables/

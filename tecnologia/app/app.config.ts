@@ -1,45 +1,104 @@
 import fs from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
+const APP_ID = 'lat.porphyria.porphyapp.dev';
+
+const FONT_FILES = [
+  'inter/400Regular/Inter_400Regular',
+  'inter/500Medium/Inter_500Medium',
+  'inter/600SemiBold/Inter_600SemiBold',
+  'inter/700Bold/Inter_700Bold',
+  'josefin-sans/600SemiBold/JosefinSans_600SemiBold',
+  'josefin-sans/700Bold/JosefinSans_700Bold',
+].map((f) => `./node_modules/@expo-google-fonts/${f}.ttf`);
+const EAS_PROJECT_ID = 'd89ca18b-44cb-464d-a8e2-47e5085e3c99';
+
 // Firebase files are never versioned (public repo). Put them next to this file, or point
-// to them with these variables, and the app switches from the in-memory doubles to Firestore.
+// to them with these variables. Each platform switches from the in-memory doubles to Firestore
+// on its own: a build for a platform without its file stays in demo mode.
 const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 const googleServicesPlist = process.env.GOOGLE_SERVICES_PLIST ?? './GoogleService-Info.plist';
-const firebaseConfigured = fs.existsSync(googleServicesFile) && fs.existsSync(googleServicesPlist);
+const firebaseConfigured = {
+  android: fs.existsSync(googleServicesFile),
+  ios: fs.existsSync(googleServicesPlist),
+};
+
+type GoogleServices = {
+  project_info: { project_id: string };
+  client: { client_info: { android_client_info: { package_name: string } }; oauth_client?: { client_id: string; client_type: number }[] }[];
+};
+
+// Sign-in settings come from google-services.json, so nothing project-specific is written here:
+// the email link opens on the project's default Hosting domain, and Google needs the web client id
+// (oauth client of type 3) to hand Firebase an ID token.
+function readAuthConfig() {
+  if (!firebaseConfigured.android) return undefined;
+  const json = JSON.parse(fs.readFileSync(googleServicesFile, 'utf8')) as GoogleServices;
+  const client = json.client.find((c) => c.client_info.android_client_info.package_name === APP_ID);
+  const webClientId = client?.oauth_client?.find((o) => o.client_type === 3)?.client_id;
+  if (!webClientId) throw new Error(`google-services.json has no web OAuth client for ${APP_ID}: enable Google sign-in in Firebase and download it again.`);
+  return { linkHost: `${json.project_info.project_id}.firebaseapp.com`, webClientId, androidPackage: APP_ID };
+}
+const auth = readAuthConfig();
 
 const config: ExpoConfig = {
   name: 'PorphyApp',
-  slug: 'porphyapp',
+  slug: 'porphyapp-latam',
+  // EAS project of PorphyApp LATAM (owner decision 02-12-2026: its own Expo organization, not UPA's).
+  owner: 'alina-devs-team',
   scheme: 'porphyapp',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   ios: {
-    bundleIdentifier: 'lat.porphyria.porphyapp.dev',
+    bundleIdentifier: APP_ID,
     supportsTablet: false,
-    ...(firebaseConfigured && { googleServicesFile: googleServicesPlist }),
+    ...(firebaseConfigured.ios && { googleServicesFile: googleServicesPlist }),
   },
   android: {
-    package: 'lat.porphyria.porphyapp.dev',
+    package: APP_ID,
     adaptiveIcon: {
       backgroundColor: '#FFFFFF',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
-    ...(firebaseConfigured && { googleServicesFile }),
+    ...(firebaseConfigured.android && { googleServicesFile }),
+    // The email sign-in link opens the app, not the browser (App Links; needs the SHA-256 in Firebase).
+    ...(auth && {
+      intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: [{ scheme: 'https', host: auth.linkHost, pathPrefix: '/__/auth/links' }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
+    }),
   },
   web: { favicon: './assets/favicon.png' },
   plugins: [
     'expo-router',
     'expo-status-bar',
-    // React Native Firebase needs static frameworks on iOS.
-    ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
-    ...(firebaseConfigured ? ['@react-native-firebase/app'] : []),
+    // The prototype's look. Inter and Josefin Sans are embedded in the APK, so they exist from the first
+    // frame: loading them at runtime made Android measure buttons with the system font and clip them
+    // («Reenviar el…», 03-12-2026). The family names are the file names, as theme.ts uses them.
+    ['expo-font', { fonts: FONT_FILES }],
+    'expo-image',
+    // React Native Firebase needs static frameworks on iOS. On Android, Kotlin 2.3 instead of SDK 58's 2.2:
+    // the Firebase BoM 35 ships firebase-auth 25 compiled with Kotlin 2.4, which a 2.2 compiler cannot read.
+    ['expo-build-properties', { ios: { useFrameworks: 'static' }, android: { kotlinVersion: '2.3.21' } }],
+    ...(firebaseConfigured.android || firebaseConfigured.ios ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
+    ...(firebaseConfigured.android ? ['@react-native-google-signin/google-signin'] : []),
   ],
   experiments: { typedRoutes: true },
-  extra: { firebaseConfigured },
+  // Over-the-air updates (EAS Update). The fingerprint policy ties each update to the native code of
+  // the APK it was built for: a JS-only change reaches the installed APK, a native change needs a build.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+  // EAS project @alina-devs-team/porphyapp-latam.
+  extra: { firebaseConfigured, auth, eas: { projectId: EAS_PROJECT_ID } },
 };
 
 export default config;

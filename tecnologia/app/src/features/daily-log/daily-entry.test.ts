@@ -47,11 +47,19 @@ describe('daily entry', () => {
 
   it('tells saved on the phone apart from accepted by the server (RNF-14)', () => {
     const day = withValue(emptyDay(D), 'fatigue', 2);
-    expect(saveStatus(null, null, false, false)).toBe('empty');
-    expect(saveStatus(null, day, false, false)).toBe('unsaved');
-    expect(saveStatus(day, null, true, false)).toBe('saved-on-phone');
-    expect(saveStatus(day, null, false, false)).toBe('uploaded');
-    expect(saveStatus(day, day, false, true)).toBe('rejected');
+    expect(saveStatus(null, null, false, false, true)).toBe('empty');
+    expect(saveStatus(null, day, false, false, true)).toBe('unsaved');
+    expect(saveStatus(day, null, true, false, true)).toBe('saved-on-phone');
+    expect(saveStatus(day, null, false, false, true)).toBe('uploaded');
+    expect(saveStatus(day, day, false, true, true)).toBe('rejected');
+  });
+
+  it('without the copy in the cloud a saved day is only on the phone, never "uploads" (EQ-02)', () => {
+    const day = withValue(emptyDay(D), 'fatigue', 2);
+    expect(saveStatus(day, null, true, false, false)).toBe('phone-only');
+    expect(saveStatus(day, null, false, false, false)).toBe('phone-only');
+    expect(saveStatus(null, null, false, false, false)).toBe('empty');
+    expect(saveStatus(null, day, false, false, false)).toBe('unsaved');
   });
 });
 

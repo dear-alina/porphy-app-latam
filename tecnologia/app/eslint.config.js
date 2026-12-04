@@ -4,7 +4,15 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-const STORAGE = ['@react-native-firebase/*', 'react-native-mmkv', 'firebase', 'firebase/*', 'expo-notifications'];
+const STORAGE = [
+  '@react-native-firebase/*',
+  '@react-native-google-signin/*',
+  'react-native-mmkv',
+  'firebase',
+  'firebase/*',
+  'expo-notifications',
+  'expo-crypto',
+];
 const UI = ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@expo/*'];
 // Adapters and the composition root are named `<contract>.<technology>` or `services`; contracts have no dot.
 const ADAPTERS = ['@/platform/*.*', '@/platform/services'];
@@ -35,7 +43,14 @@ module.exports = defineConfig([
   // 5. Only the adapters in platform/ import native SDKs.
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [...TESTS, 'src/platform/*.firestore.ts', 'src/platform/*.mmkv.ts', 'src/platform/*.expo.ts', 'src/platform/services.tsx'],
+    ignores: [
+      ...TESTS,
+      'src/platform/*.firestore.ts',
+      'src/platform/*.firebase.ts',
+      'src/platform/*.mmkv.ts',
+      'src/platform/*.expo.ts',
+      'src/platform/services.tsx',
+    ],
     rules: {
       'no-restricted-imports': ['error', { patterns: [{ group: STORAGE, message: 'Only the adapters in platform/ import native SDKs.' }] }],
     },

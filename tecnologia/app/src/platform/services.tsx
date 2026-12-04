@@ -4,25 +4,37 @@ import { Platform } from 'react-native';
 import { systemClock } from './clock';
 import { createMemoryContentSource } from './content-source.memory';
 import { createMemoryServices } from './services.memory';
-import { createSyntheticSession } from './session';
+import type { FirebaseAuthConfig } from './session.firebase';
 import { ServicesContext, type Services } from './use-services';
 
 // Firestore and MMKV are native modules: they exist only in a development or store build,
 // never in Expo Go, on the web or in Jest, where importing them throws. They are required lazily.
 const hasNativeStores = Platform.OS !== 'web' && Constants.executionEnvironment === ExecutionEnvironment.Bare;
-const firebaseConfigured = hasNativeStores && Constants.expoConfig?.extra?.firebaseConfigured === true;
+// app.config.ts says, per platform, whether its Firebase file was present at build time.
+const firebaseByPlatform = Constants.expoConfig?.extra?.firebaseConfigured as { android?: boolean; ios?: boolean } | undefined;
+const firebaseConfigured =
+  hasNativeStores && (Platform.OS === 'android' || Platform.OS === 'ios') && firebaseByPlatform?.[Platform.OS] === true;
 
 /* eslint-disable @typescript-eslint/no-require-imports -- lazy load of native modules, see above */
 function createNativeServices(): Services {
   const { getFirestore } = require('@react-native-firebase/firestore') as typeof import('@react-native-firebase/firestore');
   const { createFirestoreLocalDb } = require('./local-db.firestore') as typeof import('./local-db.firestore');
   const { createMmkvKeyValue } = require('./key-value.mmkv') as typeof import('./key-value.mmkv');
+  const { createFirebaseSession } = require('./session.firebase') as typeof import('./session.firebase');
+  const { createFirestoreCloudSync } = require('./cloud-sync.firestore') as typeof import('./cloud-sync.firestore');
+  const authConfig = Constants.expoConfig?.extra?.auth as FirebaseAuthConfig | undefined;
+  if (!authConfig) throw new Error('app.config.ts did not read the auth settings from google-services.json');
+  const keyValue = createMmkvKeyValue();
+  const db = getFirestore();
+  // First, before anything can write: without authorization Firestore's network stays off (EQ-02).
+  const cloudSync = createFirestoreCloudSync(db, keyValue);
   return {
     mode: 'native',
-    localDb: createFirestoreLocalDb(getFirestore()), // the persistent cache is on by default (ADR-001)
-    keyValue: createMmkvKeyValue(),
+    localDb: createFirestoreLocalDb(db), // the persistent cache is on by default (ADR-001)
+    cloudSync,
+    keyValue,
     content: createMemoryContentSource(), // until the publishing tool produces the signed package (ADR-004)
-    session: createSyntheticSession(), // until Identity Platform is wired (ADR-006)
+    session: createFirebaseSession(keyValue, authConfig), // Identity Platform: Google and email link (ADR-006)
     clock: systemClock,
   };
 }

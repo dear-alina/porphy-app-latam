@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Only the owner reads and writes their patient document and everything under it (EQ-02).
+// There is no catch-all match: any other document is rejected by default.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /patients/{uid} {
+      allow read, write: if isOwner(uid);
+
+      // A day must keep its identity: the date matches the id, and it says when and from which
+      // phone it was written, so a malformed day never overwrites a good one (RNF-14).
+      match /days/{date} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.entryDate == date
+          && request.resource.data.updatedAt is number
+          && request.resource.data.deviceId is string;
+      }
+
+      // Anything else under the patient (other collections to come): only the owner.
+      match /{collection}/{document=**} {
+        allow read, write: if isOwner(uid) && collection != 'days';
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "lat.porphyria.porphyapp.dev",
+      "sha256_cert_fingerprints": [
+        "80:F5:02:0F:00:9D:79:72:E2:C1:72:C5:76:6B:9C:AD:60:4C:CE:46:C9:27:FC:8F:36:99:4F:2E:41:B0:F6:88",
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+      ]
+    }
+  }
+]

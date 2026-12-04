@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Clock } from './clock';
+import type { CloudSync } from './cloud-sync';
 import type { ContentSource } from './content-source';
 import type { KeyValue } from './key-value';
 import type { LocalDb } from './local-db';
@@ -9,6 +10,7 @@ import type { Session } from './session';
 export type Services = {
   mode: 'native' | 'demo'; // demo: in-memory doubles, nothing survives closing the app
   localDb: LocalDb;
+  cloudSync: CloudSync;
   keyValue: KeyValue;
   content: ContentSource;
   session: Session;

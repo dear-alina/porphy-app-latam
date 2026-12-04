@@ -12,8 +12,8 @@ const D = '2026-10-22';
 
 // Inject the in-memory doubles: no phone, no Firebase (AC07). Reusing localDb and keyValue
 // in a second render simulates the app being closed and opened again.
-async function setup(opts: { type?: PorphyriaType; localDb?: MemoryLocalDb; keyValue?: KeyValue } = {}) {
-  const services = createMemoryServices({ type: opts.type ?? 'AIP', localDb: opts.localDb, keyValue: opts.keyValue });
+async function setup(opts: { type?: PorphyriaType; localDb?: MemoryLocalDb; keyValue?: KeyValue; syncEnabled?: boolean } = {}) {
+  const services = createMemoryServices({ type: opts.type ?? 'AIP', localDb: opts.localDb, keyValue: opts.keyValue, syncEnabled: opts.syncEnabled });
   const wrapper = ({ children }: { children: ReactNode }) => <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>;
   return { services, ...(await renderHook(() => useDailyLog(D), { wrapper })) };
 }
@@ -29,6 +29,27 @@ describe('useDailyLog', () => {
     expect(result.current.level).toBe('l3');
 
     await act(() => services.localDb.goOnline());
+    expect(result.current.status).toBe('uploaded');
+  });
+
+  it('without the copy in the cloud the day stays on the phone, even online (EQ-02)', async () => {
+    const { result, services } = await setup({ syncEnabled: false });
+    await act(() => result.current.setValue('fatigue', 3));
+    await act(() => result.current.save());
+    await act(() => services.localDb.goOnline());
+    expect(result.current.status).toBe('phone-only');
+    expect(services.localDb.uploaded).toBe(0);
+  });
+
+  it('turning the copy on uploads the days saved before', async () => {
+    const { result, services } = await setup({ syncEnabled: false });
+    await act(() => result.current.setValue('fatigue', 3));
+    await act(() => result.current.save());
+    await act(() => services.localDb.goOnline());
+    expect(result.current.status).toBe('phone-only');
+
+    await act(() => services.cloudSync.enable());
+    expect(services.localDb.uploaded).toBe(1);
     expect(result.current.status).toBe('uploaded');
   });
 

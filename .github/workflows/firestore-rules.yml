@@ -1,0 +1,43 @@
+# Prueba las reglas de Firestore en el emulador cada vez que cambia tecnologia/firebase en main (EQ-02).
+# Si alguien abre una regla por error, el test falla y esto sale en rojo. Las reglas las publica Alina a mano.
+name: Reglas de Firestore
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tecnologia/firebase/**'
+      - '.github/workflows/firestore-rules.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: firestore-rules-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tecnologia/firebase
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tecnologia/firebase/package-lock.json
+
+      # El emulador de Firestore de firebase-tools pide Java 21 o más.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tests de reglas en el emulador
+        run: npm test

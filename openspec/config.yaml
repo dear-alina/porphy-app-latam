@@ -1,0 +1,47 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: PorphyApp Latinoamérica, app móvil para personas con porfiria (curso Arquitectura de
+  Software IS-488). Código en tecnologia/app (Expo SDK 58, React Native, TypeScript). Primer país: Perú.
+  V1 solo en Android por ahora; iOS queda en modo de demostración.
+
+  Arquitectura (ADR-001 y ADR-002): MVVM por funcionalidades sobre capas offline-first.
+  - src/app/: solo rutas de Expo Router.
+  - src/features/<nombre>/: pantalla, ViewModel (un hook por pantalla), reglas puras y stores; otras
+    funcionalidades la usan solo por su index.ts.
+  - src/shared/domain y src/shared/ui: reglas comunes, tema y componentes.
+  - src/platform/: contratos, adaptadores (<contrato>.<tecnología>.ts) y dobles en memoria; solo los
+    adaptadores importan SDK nativos. Raíz de composición: platform/services.tsx (useServices()).
+  - El linter (eslint.config.js) comprueba estas reglas. No es Clean Architecture: casos de uso, store
+    global y librería de inyección siguen aplazados.
+
+  Fuentes de verdad: los requisitos en docs/01-analisis-de-sistema (RF, RNF, HU, CU, ADR en
+  08-decisiones-arquitectonicas.md) y el plan de entrega en entregables/plan-sprint-2-y-3.md. Si una
+  spec y los requisitos discrepan, mandan los requisitos y se corrige la spec.
+
+  Plataforma: Firebase/Google Cloud, proyecto porphyapp-latam (Identity Platform con Google y enlace por
+  correo, Firestore con caché persistente, Hosting por defecto). google-services.json nunca se versiona.
+
+  Textos de la app: claros, simples y cortos, como habla la gente. Frases cortas, sin fórmulas formales
+  ni rodeos («Yo», no «Soy la persona con porfiria»; «celular», no «este teléfono»), sin género cuando
+  se pueda, y sin líneas que no ayuden a decidir o actuar.
+
+rules:
+  proposal:
+    - Citar los requisitos que cubre (RF, RNF, HU, CU, ADR) y el sprint del plan de entrega.
+    - Incluir una sección de lo que queda fuera.
+  specs:
+    - Una spec por capacidad, alineada con una funcionalidad de src/features/.
+    - Escenarios en formato Dado / Cuando / Entonces, con los textos visibles en español.
+    - Los textos visibles citados siguen la regla de textos simples del contexto.
+  design:
+    - Respetar la estructura features/shared/platform y las reglas de dependencia del linter.
+    - Todo lo que toque el teléfono o un servicio va detrás de un contrato en platform/, con su doble.
+    - Ningún texto interpreta síntomas, diagnostica ni recomienda tratamiento (RNF-07, RF-21).
+  tasks:
+    - Cada tarea termina con npm run verify en verde dentro de tecnologia/app.
+    - "No incluir commit ni push; los hace la dueña del repo."

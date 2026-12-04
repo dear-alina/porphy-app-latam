@@ -5,6 +5,9 @@ export type MemoryLocalDb = LocalDb & {
   goOnline(): void; // uploads pending writes, as Firestore does when the network comes back
   goOffline(): void;
   rejectNext(): void; // the next uploaded write is rejected, as the security rules would
+  setNetworkEnabled(enabled: boolean): void; // like Firestore's disableNetwork/enableNetwork
+  seed(path: string, data: object): void; // a document already on the phone and on the server, for tests
+  readonly uploaded: number; // writes the server received, to check nothing left the phone
 };
 
 type Pending = { path: string; data: object | null; settle: (r: ServerResult) => void };
@@ -16,10 +19,12 @@ export function createMemoryLocalDb(): MemoryLocalDb {
   const docListeners = new Set<{ path: string; fn: (data: unknown, meta: DocMeta) => void }>();
   const colListeners = new Set<{ path: string; fn: (docs: ReadonlyMap<string, unknown>, meta: DocMeta) => void }>();
   let online = false;
+  let networkEnabled = true;
   let rejectFlag = false;
+  let uploaded = 0;
 
   const isPending = (path: string) => queue.some((p) => p.path === path);
-  const meta = (pendingUpload: boolean): DocMeta => ({ pendingUpload, fromCache: !online });
+  const meta = (pendingUpload: boolean): DocMeta => ({ pendingUpload, fromCache: !(online && networkEnabled) });
   const parent = (path: string) => path.slice(0, path.lastIndexOf('/'));
 
   const emit = (path: string) => {
@@ -34,8 +39,9 @@ export function createMemoryLocalDb(): MemoryLocalDb {
   };
 
   const flush = () => {
-    while (online && queue.length > 0) {
+    while (online && networkEnabled && queue.length > 0) {
       const next = queue.shift()!;
+      uploaded += 1;
       if (rejectFlag) {
         rejectFlag = false;
         const accepted = server.get(next.path);
@@ -87,6 +93,18 @@ export function createMemoryLocalDb(): MemoryLocalDb {
     },
     rejectNext() {
       rejectFlag = true;
+    },
+    seed(path, data) {
+      local.set(path, data);
+      server.set(path, data);
+      emit(path);
+    },
+    setNetworkEnabled(enabled) {
+      networkEnabled = enabled;
+      flush();
+    },
+    get uploaded() {
+      return uploaded;
     },
   };
 }

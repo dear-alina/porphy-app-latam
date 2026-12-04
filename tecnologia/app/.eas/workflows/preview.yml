@@ -1,0 +1,52 @@
+# APK preview para probar en el celular.
+# Calcula el fingerprint nativo y busca una APK preview que ya lo tenga:
+# - si existe, publica solo el JavaScript como update OTA al canal preview (~1-2 min);
+# - si no existe (cambió algo nativo: un paquete, app.config.ts, el SDK), compila una APK nueva.
+# La puerta de calidad sigue siendo `npm run verify` (hook pre-push y GitHub Actions).
+name: Preview (APK u OTA)
+
+on:
+  push:
+    branches: ['main']
+    paths: ['tecnologia/app/**']
+  workflow_dispatch: {}
+
+# Una corrida a la vez; la siguiente espera en lugar de cancelar un build ya avanzado.
+concurrency:
+  group: preview
+  cancel_in_progress: false
+
+jobs:
+  fingerprint:
+    name: Fingerprint nativo
+    type: fingerprint
+    environment: preview
+
+  get_android_build:
+    name: Buscar APK compatible
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      wait_for_in_progress: true
+
+  build_android:
+    name: Compilar APK preview
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: preview
+
+  publish_android_update:
+    name: Publicar update OTA
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      platform: android
+      channel: preview
