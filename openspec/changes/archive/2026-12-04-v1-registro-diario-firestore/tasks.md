@@ -17,8 +17,9 @@
 - [x] 3.3 `tecnologia/firebase/package.json` con `firebase-tools` y `@firebase/rules-unit-testing` (instalar con npm en esa carpeta), Jest en Node y los tests de la spec `firestore-rules`. Verificar con `npm test` en local: todos pasan y se rechaza el 100 % de lo ajeno. Si el emulador pide Java 21, avisar a Alina antes de seguir.
   03-12: tests escritos (`firestore.rules.test.js`) y reglas compiladas sin errores con `deploy --only firestore:rules --dry-run`; con Java 21 (Temurin), `npm test` pasa 17 de 17 en el emulador.
 - [x] 3.4 CI: job de reglas con `setup-java` (decisión 6) y el pre-push para `tecnologia/firebase/**`. Verificar con `act` o con el primer push de Alina.
-  03-12: `.github/workflows/firestore-rules.yml` (temurin 21) y `.githooks/pre-push` con `check_firebase`. Falta verlo verde en el primer push.
-- [ ] 3.5 Alina publica las reglas: `npx firebase-tools deploy --only firestore:rules`, desde `tecnologia/firebase`. Verificar que en la consola las reglas coinciden con el archivo.
+  03-12: `.github/workflows/firestore-rules.yml` (temurin 21) y `.githooks/pre-push` con `check_firebase`. 04-12: verde en GitHub Actions (17 de 17 en el emulador).
+- [x] 3.5 Alina publica las reglas: `npx firebase-tools deploy --only firestore:rules`, desde `tecnologia/firebase`. Verificar que en la consola las reglas coinciden con el archivo.
+  04-12: Alina las publicó (`released rules firestore.rules to cloud.firestore`).
 
 ## 4. Letras dentro de la APK
 
@@ -26,9 +27,11 @@
 
 ## 5. Prueba en el celular
 
-- [ ] 5.1 Con el permiso de Alina, una APK nueva con el workflow de EAS.
-- [ ] 5.2 Prueba con `adb logcat`:
+- [x] 5.1 Con el permiso de Alina, una APK nueva con el workflow de EAS.
+  04-12: no hizo falta APK; el workflow `preview.yml` encontró una compatible y publicó un update OTA.
+- [x] 5.2 Prueba con `adb logcat`:
   - sin la copia, guardar un día con conexión: la barra dice «Guardado en el celular» y en Firestore no aparece nada;
   - activar la copia: el día sube y la barra pasa a «Subido»;
   - en modo avión, guardar en menos de 1 s (EQ-04) y ver «… · se sube con conexión»; al volver la red, «Subido».
   Anotar el resultado.
+  04-12: Alina lo probó en el celular; funciona con y sin la copia en la nube.

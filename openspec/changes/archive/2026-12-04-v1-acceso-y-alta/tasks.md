@@ -82,7 +82,8 @@
   - «Ahora no» cierra la hoja; en modo lectura, solo «Cerrar».
   - La casilla de la copia en la nube va en una `CheckRow`.
   - Verificar con tests: «Acepto» desactivado hasta el final; aceptar sin la casilla no sube nada; con la casilla se registra la fecha.
-- [ ] 9.6 `npm run verify`, `npx expo-doctor` y `npx expo prebuild --platform android` sin errores. Revisar con la letra del sistema al máximo, sin textos cortados. Con el permiso de Alina, una APK preview nueva con EAS.
+- [x] 9.6 `npm run verify`, `npx expo-doctor` y `npx expo prebuild --platform android` sin errores. Revisar con la letra del sistema al máximo, sin textos cortados. Con el permiso de Alina, una APK preview nueva con EAS.
+  04-12: CI verde (verify y expo-doctor 20/20); Alina lo revisó con la letra al máximo y nada se corta.
 
 ## 10. El enlace por correo abre la app (decisión 10 del diseño)
 
