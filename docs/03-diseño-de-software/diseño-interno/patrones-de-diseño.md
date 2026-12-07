@@ -2,47 +2,68 @@
 
 ## Objetivo
 
-Este documento reúne los patrones de diseño que usa la app: dónde se usan, qué problema resuelven y
-con qué se implementan, para que el equipo programe igual en todas las funcionalidades.
+Estos patrones organizan cómo PorphyApp muestra, guarda y actualiza los datos.
+Las proyecciones y `light-source.proxy.ts` están previstos; sus archivos aún no existen
+en el código revisado.
 
 ## Contexto
 
-La app sigue MVVM por funcionalidades, sobre capas offline-first, con inyección de dependencias
-(ADR-001, ADR-002), y parte de los componentes del nivel 3 del modelo C4. Cada patrón se nombra con
-su fuente original. Donde la app lo adapta a React, se dice en qué se aparta.
+La app usa MVVM por funcionalidades y guarda primero en el teléfono para funcionar sin conexión
+(ADR-001, ADR-002). Los patrones desarrollan los componentes del nivel 3 del modelo C4.
+Se conservan sus nombres y fuentes para explicar cómo se adaptan a React.
 
 ## Patrones aplicados
 
-| Patrón | Dónde se usa | Problema que resuelve | Se implementa con | Archivos en el código |
-|---|---|---|---|---|
-| Presentation Model | ViewModels → pantallas | La pantalla no debe calcular nada: solo pintar y avisar | Un hook por pantalla que devuelve el estado y los comandos | `use-daily-log.ts` |
-| Repository | Stores de cada funcionalidad → `LocalDb` | Las reglas y los ViewModels no deben conocer Firestore ni sus rutas | Un store por cosa que se guarda, como funciones concretas sobre el contrato `LocalDb` | `day-store.ts`, `draft-store.ts` |
-| Adapter | `platform/` → Firestore, MMKV, paquete, luz | Cada almacén y cada fuente tiene su propio formato (ADR-005) | Un adaptador por contrato que traduce a los tipos de la app; la Porphyria Drug List se adapta en la herramienta de publicación y viaja en el paquete | `local-db.firestore.ts`, `key-value.mmkv.ts`, `light-source.proxy.ts` |
-| Observer | `LocalDb` → stores → ViewModels y proyecciones | El día cambia por la caché, por el servidor o desde otro teléfono, y cada pantalla tiene que enterarse sin preguntar | `onSnapshot` de Firestore, y un `observe…` que devuelve cómo darse de baja | `local-db.firestore.ts`, `use-daily-log.ts` |
-| Proyección (*materialized view*) | Tarjeta de urgencias y widget | La tarjeta debe abrirse sin esperar y el widget no puede leer Firestore | Una pieza montada en la raíz que observa los datos y guarda una copia lista (MMKV o el almacén del widget) | `card-projection.ts`, `widget-projection.ts` |
-| Inyección de dependencias | Raíz de composición → ViewModels | El ViewModel no debe crear sus adaptadores, para poder probarlo sin Firebase | React Context, sin librerías: `services.tsx` crea los adaptadores una vez y `useServices()` los entrega | `use-services.ts`, `services.tsx` |
-| Doble de prueba (*fake*) | `platform/` → pruebas | Hay que probar la app en los once perfiles, con y sin red, sin teléfono ni datos reales | Un adaptador en memoria con el mismo contrato, `goOnline()` y `rejectNext()` | `local-db.memory.ts`, `key-value.memory.ts` |
+Presentation Model separa lo que hace una pantalla de cómo lo muestra. En `use-daily-log.ts`,
+el hook mantiene el estado y las acciones del diario. La pantalla calcula su presentación,
+pero no las reglas del registro.
+
+Repository evita que el ViewModel conozca Firestore y sus rutas. `day-store.ts` ofrece operaciones
+sobre `LocalDb`; `draft-store.ts` guarda el borrador con `KeyValue`, sin necesitar un repositorio
+genérico.
+
+Adapter convierte las operaciones de la app al formato de cada servicio (ADR-005).
+En `platform/`, `local-db.firestore.ts` conecta Firestore y `key-value.mmkv.ts` conecta MMKV.
+Se prevé `light-source.proxy.ts` para la luz. La Porphyria Drug List se adapta en la herramienta
+de publicación y llega dentro del paquete de contenido.
+
+Observer permite recibir los cambios del registro sin consultarlo continuamente.
+`local-db.firestore.ts` usa `onSnapshot` y ofrece un `observe…` que permite dejar de recibirlos.
+`use-daily-log.ts` recibe así cambios locales, del servidor o de otro teléfono.
+
+La proyección (*materialized view*) preparará una copia para abrir la tarjeta sin esperar y para
+el widget, que no puede leer Firestore. `card-projection.ts` y `widget-projection.ts` observarán
+los datos desde la raíz de la app y guardarán esa copia en MMKV o en el almacén del widget.
+
+La inyección de dependencias entrega al ViewModel los servicios que necesita.
+`services.tsx` los crea una vez y React Context los hace accesibles mediante `useServices()`,
+declarado en `use-services.ts`. No necesita otra librería.
+
+El doble de prueba (*fake*) sustituye un servicio para probar sin teléfono, Firebase ni datos reales.
+`local-db.memory.ts` y `key-value.memory.ts` permiten probar los once perfiles; `goOnline()`
+simula la vuelta de la red y `rejectNext()`, un rechazo del servidor.
 
 ## Cómo funciona cada patrón
 
-| Patrón | En pocas palabras |
-|---|---|
-| Presentation Model | El hook guarda el estado y el comportamiento de la pantalla. La pantalla se vuelve a pintar cuando el estado cambia, y ese re-render hace de *data binding*. |
-| Repository | El ViewModel dice `save(día)`, y el store sabe que eso es el documento `patients/{uid}/days/{fecha}` con su fecha de cambio. |
-| Adapter | La app pide «guarda este documento» o «la luz de hoy en esta zona», y el adaptador lo convierte en la llamada que entiende Firestore o la función de UPA. |
-| Observer | El ViewModel se suscribe al día una vez, y cada cambio le llega solo: primero desde la caché y después, confirmado, desde el servidor. |
-| Proyección | Cuando cambian el perfil, el registro o los tratamientos, la proyección recalcula la tarjeta y la guarda; no importa si el cambio se hizo en este teléfono o llegó de otro. |
-| Inyección de dependencias | El ViewModel pide `useServices()` y recibe lo que eligió la raíz de composición: Firestore y MMKV en la app, los dobles en memoria en las pruebas. |
-| Doble de prueba | Se comporta como Firestore, empieza sin red y deja simular que la señal vuelve o que el servidor rechaza, pero no guarda nada al reiniciar. |
+Al guardar, el ViewModel llama a `save(día)`. El store lo convierte en el documento
+`patients/{uid}/days/{fecha}`, con su fecha de cambio, y el adaptador llama a Firestore.
+El mismo patrón permite convertir una consulta de luz en una llamada a la función de UPA.
 
-El Presentation Model de Fowler es la base de MVVM. Se nombra aparte porque describe mejor lo que
-hace un hook en React: MVVM, en su definición original, pide un mecanismo de *data binding* que React
-no tiene, y aquí lo sustituye el re-render, en una sola dirección.
+El ViewModel se suscribe al día y recibe los cambios: primero los locales y después su confirmación.
+Al cambiar el estado del hook, React actualiza la pantalla; las acciones de la persona llaman a
+sus comandos. Así se aplica Presentation Model [6].
+
+Cuando existan las proyecciones, un cambio de perfil, registro o tratamientos recalculará la tarjeta,
+tanto si se hizo en el teléfono como si llegó de otro.
+
+`useServices()` entrega Firestore y MMKV en la app y los dobles en las pruebas. Estos simulan
+desconexión, reconexión y rechazo, pero no toda la conducta de Firestore ni el guardado al reiniciar.
 
 ## Beneficio
 
-Cambiar el almacén, una fuente externa o la forma de probar solo toca un adaptador de `platform/` o
-la raíz de composición. Las pantallas, los ViewModels y las reglas no se enteran.
+Cambiar un adaptador de `platform/` evita cambios en las demás piezas si conserva las operaciones
+y respuestas que necesitan. La [verificación de calidad](verificacion-de-calidad.md) explica
+cómo comprobarlo.
 
 ## Fuentes
 

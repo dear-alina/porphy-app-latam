@@ -38,7 +38,7 @@ src/
 │   │   ├── daily-entry.ts            Reglas: el día y las funciones que lo cambian
 │   │   ├── day-level.ts              Reglas: el color y el número del día
 │   │   ├── log-layout.ts             Reglas: los campos del tipo
-│   │   ├── save-status.ts            Reglas: los cuatro estados del guardado
+│   │   ├── save-status.ts            Reglas: los seis estados del guardado
 │   │   ├── day-store.ts              Lee y guarda los días sobre LocalDb
 │   │   ├── draft-store.ts            Guarda el borrador sobre KeyValue
 │   │   └── index.ts                  Lo que otras funcionalidades pueden usar
@@ -53,6 +53,9 @@ src/
     ├── key-value.ts                  Contrato KeyValue
     ├── key-value.mmkv.ts             Adaptador con MMKV
     ├── key-value.memory.ts           Doble en memoria
+    ├── cloud-sync.ts                 Contrato CloudSync: la copia en la nube
+    ├── cloud-sync.firestore.ts       Adaptador: enciende o apaga la red de Firestore
+    ├── cloud-sync.memory.ts          Doble en memoria
     ├── content-source.ts             Contrato del paquete de contenido (solo lectura)
     ├── use-services.ts               Contrato de la inyección: Services y useServices()
     └── services.tsx                  Raíz de composición: crea los adaptadores
@@ -66,7 +69,7 @@ src/
 | `daily-entry.ts` | Reglas | Definir el día y cambiarlo sin mutarlo: un valor, el ánimo, «Sin síntomas», urgencias u hospital | Nada |
 | `day-level.ts` | Reglas | Dar el color y el número del día según el dolor (RF-19) | `daily-entry.ts` |
 | `log-layout.ts` | Reglas | Decidir los campos de cada tipo con lo que trae el paquete de contenido (RF-16, RF-17) | `shared/domain` |
-| `save-status.ts` | Reglas | Decir en cuál de los cuatro estados está el guardado (RNF-14) | `daily-entry.ts` |
+| `save-status.ts` | Reglas | Decir en cuál de los seis estados está el guardado (RNF-14) | `daily-entry.ts` |
 | `day-store.ts` | Store | Traducir el día a un documento y anotar en el diario lo que falta subir | Contratos `LocalDb` y `KeyValue` |
 | `draft-store.ts` | Store | Guardar el borrador mientras se escribe, para que una interrupción no lo borre | Contrato `KeyValue` |
 | `index.ts` | API pública | Dar a otras funcionalidades (inicio, widget) lo que pueden usar, como `isLogged` | Reglas de la funcionalidad |
@@ -84,9 +87,8 @@ src/
 
 La pantalla solo conoce a su ViewModel. El ViewModel usa las reglas y los stores de su funcionalidad
 y recibe los adaptadores ya creados. Las reglas no conocen a nadie. Y solo `platform/` habla con el
-almacén y con los servicios. En React no hay *data binding* como en el MVVM original: el ViewModel
-cambia su estado, la pantalla se vuelve a pintar y los eventos suben como llamadas a sus comandos, en
-una sola dirección.
+almacén y con los servicios. El ViewModel cambia su estado, React actualiza la pantalla y los eventos
+llaman a sus comandos.
 
 | Pieza | Contiene | Puede depender de | **No** puede depender de |
 |---|---|---|---|
@@ -97,14 +99,14 @@ una sola dirección.
 | **Plataforma** | Contratos, adaptadores y dobles | El SDK nativo, solo en los adaptadores | Funcionalidades |
 | **Composición** | `services.tsx` | Todo `platform/` | — |
 
-> **Cómo se comprueba:** el linter revisa los `import` en cada cambio. Si una pantalla importa algo
-> que no es su ViewModel o `shared/ui`, si una funcionalidad entra en otra sin pasar por su
-> `index.ts`, o si algo fuera de `platform/` importa `@react-native-firebase` o `react-native-mmkv`,
-> el cambio no pasa.
+El linter revisa los `import` en cada cambio. Si una pantalla importa algo
+que no es su ViewModel o `shared/ui`, si una funcionalidad entra en otra sin pasar por su
+`index.ts`, o si algo fuera de `platform/` importa `@react-native-firebase` o `react-native-mmkv`,
+el cambio no pasa.
 
 Los stores de cada funcionalidad no tienen interfaz propia: son funciones concretas sobre los
-contratos de `platform/`. La abstracción está en la frontera con el teléfono, que es lo que cambia
-entre la app y las pruebas.
+contratos de `platform/`. Así se puede cambiar el almacén del teléfono
+por uno simulado en las pruebas.
 
 ---
 
@@ -135,7 +137,9 @@ un estereotipo que dice qué son en el código, porque lo que importa es quién 
 ![Diagrama de secuencia de guardar el día](../../../img/secuencia-guardar-dia.png)
 
 Es el flujo principal de CU-04 con sus alternativas 4a y 4c: la persona registra su día sin señal, la
-app se lo confirma al momento como «Guardado en el teléfono» y después dice si el servidor lo aceptó.
+app se lo confirma al momento como «Guardado en el celular · se sube con conexión» y después dice si el
+servidor lo aceptó. El flujo supone que la persona activó la copia en la nube; sin ella, la red de
+Firestore está apagada, el estado es «Guardado en el celular» y los pasos 9 a 11 no ocurren.
 
 | Paso | Origen → destino | Acción |
 |---|---|---|
@@ -145,12 +149,12 @@ app se lo confirma al momento como «Guardado en el teléfono» y después dice 
 | 4 | `useDailyLog` → `DayStore` → `LocalDb` | `observeDay(fecha)`: la caché responde aunque no haya red. La instantánea actualiza lo guardado y nunca pisa el borrador |
 | 5 | Paciente → `LogScreen` → `useDailyLog` | Anota sus valores; `withValue` crea un día nuevo sin mutar el anterior y `DraftStore` lo guarda |
 | 6 | `useDailyLog` → `DayStore` → `LocalDb` | Toca «Guardar»: `save(día)` escribe el documento con la fecha como id, su `updatedAt` y su `deviceId`, sin esperar a la red, y lo anota en el diario |
-| 7 | Caché → `useDailyLog` | El día vuelve marcado como pendiente de subir: `save-status` da «Guardado en el teléfono», el borrador se borra y `day-level` pinta el día. La meta, por validar, es que tarde menos de un segundo |
-| 8 | Alternativa: la app se cierra | La escritura queda en la caché persistente y el diario la recuerda al reabrir. Falta comprobarlo en el teléfono |
-| 9 | Caché → Firestore en la nube | Al volver la red, el SDK sube la escritura él solo |
+| 7 | Caché → `useDailyLog` | El día vuelve marcado como pendiente de subir: `save-status` da «Guardado en el celular · se sube con conexión», el borrador se borra y `day-level` pinta el día. La meta, por validar, es que tarde menos de un segundo |
+| 8 | Alternativa: la app se cierra | La escritura queda en la caché persistente y el diario la recuerda al reabrir |
+| 9 | Caché → Firestore en la nube | Al volver la red, y con la copia en la nube activa, el SDK sube la escritura él solo |
 | 10 | Alternativa: el servidor acepta | La instantánea llega sin pendientes, el estado pasa a «Subido» y el diario se limpia |
-| 11 | Alternativa: el servidor rechaza | Por las reglas de seguridad o porque hay una versión más reciente de otro teléfono: el estado pasa a «No aceptado por el servidor» y el día vuelve al borrador para reintentar |
-| 12 | Proyecciones | La copia de la tarjeta y el estado del widget se recalculan solos al observar el cambio |
+| 11 | Alternativa: el servidor rechaza | Por las reglas de seguridad: el estado pasa a «No se pudo subir», el botón dice «Intentar otra vez» y el día vuelve al borrador. Si dos teléfonos cambian el mismo día, no hay rechazo: gana la última escritura |
+| 12 | Proyecciones (previstas) | La copia de la tarjeta y el estado del widget se recalcularán al observar el cambio |
 
 Si anotó un dolor de 6 a 10 o una visita a urgencias, el inicio lo lee del mismo día y sube la tarjeta
 de urgencias al primer lugar (alternativa 4b); el registro no tiene que avisar a nadie.
@@ -201,13 +205,21 @@ export function isLogged(day: DailyEntry): boolean {
 // features/daily-log/save-status.ts
 import type { DailyEntry } from './daily-entry';
 
-export type SaveStatus = 'empty' | 'unsaved' | 'saved-on-phone' | 'uploaded' | 'rejected';
+export type SaveStatus = 'empty' | 'unsaved' | 'phone-only' | 'saved-on-phone' | 'uploaded' | 'rejected';
 
-// Lo guardado en el teléfono no es lo mismo que lo aceptado por el servidor (RNF-14).
-export function saveStatus(saved: DailyEntry | null, draft: DailyEntry | null, pendingUpload: boolean, rejected: boolean): SaveStatus {
+// Lo guardado en el teléfono no es lo mismo que lo aceptado por el servidor (RNF-14). Sin la copia en
+// la nube nada se va a subir, así que el estado nunca lo promete (EQ-02).
+export function saveStatus(
+  saved: DailyEntry | null,
+  draft: DailyEntry | null,
+  pendingUpload: boolean,
+  rejected: boolean,
+  cloudEnabled: boolean,
+): SaveStatus {
   if (rejected) return 'rejected';
   if (draft) return 'unsaved';
   if (!saved) return 'empty';
+  if (!cloudEnabled) return 'phone-only';
   return pendingUpload ? 'saved-on-phone' : 'uploaded';
 }
 ```
@@ -313,7 +325,7 @@ import { logLayout } from './log-layout';
 import { saveStatus } from './save-status';
 
 export function useDailyLog(date: LocalDate) {
-  const { localDb, keyValue, content, session, clock } = useServices();
+  const { localDb, keyValue, content, session, clock, cloudSync } = useServices();
   const profile = useProfile();
   const days = useMemo(() => createDayStore(localDb, keyValue, session.uid(), session.deviceId(), clock.now), [localDb, keyValue, session, clock]);
   const drafts = useMemo(() => createDraftStore(keyValue), [keyValue]);
@@ -354,7 +366,7 @@ export function useDailyLog(date: LocalDate) {
     layout,
     day: current,
     level: dayLevel(saved, layout.painCode),
-    status: saveStatus(saved, draft, pendingUpload, rejected),
+    status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
     setValue: (code: string, value: FieldValue | null) => edit(withValue(current, code, value)),
     noSymptoms: () => persist(markNoSymptoms(current)),
@@ -391,8 +403,9 @@ export function LogScreen({ date }: { date: string }) {
 }
 ```
 
-`SaveBar` traduce cada estado a un texto, sin depender del color: «Sin guardar», «Guardado en el
-teléfono», «Subido» o «No aceptado por el servidor · Volver a intentar».
+`SaveBar` traduce cada estado a un texto, sin depender del color: «Sin registrar», «Sin guardar»,
+«Guardado en el celular», «Guardado en el celular · se sube con conexión», «Subido» o «No se pudo
+subir». Tras un rechazo, el botón pasa de «Guardar» a «Intentar otra vez».
 
 ### 6.6 Raíz de composición
 
@@ -407,7 +420,15 @@ import type { KeyValue } from './key-value';
 import type { LocalDb } from './local-db';
 // … Session y Clock del mismo modo
 
-export type Services = { localDb: LocalDb; keyValue: KeyValue; content: ContentSource; session: Session; clock: Clock };
+export type Services = {
+  mode: 'native' | 'demo'; // demo: dobles en memoria, nada sobrevive al cerrar la app
+  localDb: LocalDb;
+  cloudSync: CloudSync;
+  keyValue: KeyValue;
+  content: ContentSource;
+  session: Session;
+  clock: Clock;
+};
 export const ServicesContext = createContext<Services | null>(null);
 
 export function useServices(): Services {
@@ -437,7 +458,7 @@ function createNativeServices(): Services {
   return {
     localDb: createFirestoreLocalDb(getFirestore()),
     keyValue: createMmkvKeyValue(),
-    // content, session y clock se crean igual
+    // cloudSync, content, session y clock se crean igual
   } as Services;
 }
 ```
@@ -450,15 +471,20 @@ perfil sintético de cada uno de los once perfiles, sin teléfono y sin Firebase
 
 ## 7. Pruebas
 
-| Qué se prueba | Cómo | Dónde |
-|---|---|---|
-| Las reglas (`daily-entry`, `day-level`, `log-layout`, `save-status`) | Pruebas unitarias en los once perfiles | Jest, sin teléfono |
-| El ViewModel y el store | Con los dobles: sin conexión, `goOnline()`, `rejectNext()` y un borrador que sobrevive a un reinicio simulado | Jest, sin teléfono |
-| Las reglas de seguridad: nadie lee datos ajenos y se rechaza una escritura más antigua | Emulador de Firestore | En cada cambio |
-| Que la escritura pendiente sobrevive al cerrar la app, los tiempos y la letra grande | En el teléfono de gama baja de referencia, en modo avión | Antes de publicar |
+Jest prueba las reglas (`daily-entry`, `day-level`, `log-layout`, `save-status`) en los once perfiles.
+Con React Native Testing Library también prueba ViewModel y store con dobles:
+sin conexión, al recuperarla con `goOnline()`, ante un rechazo con `rejectNext()` y al recuperar
+un borrador tras un reinicio simulado, con la copia en la nube encendida y apagada.
 
-Los dobles no sustituyen a la prueba en el teléfono: solo ahí se comprueba que la caché de Firestore
-conserva una escritura pendiente después de cerrar la app.
+Las reglas de Firestore se prueban aparte, en el emulador (`tecnologia/firebase/firestore.rules.test.js`):
+el dueño lee y escribe lo suyo, nadie más lo lee ni lo cambia, nada fuera de `patients/{uid}` se acepta
+y un día debe tener la fecha de su id, `updatedAt` y `deviceId`.
+
+Antes de publicar se comprobarán el guardado al cerrar la app, los tiempos y la letra grande en
+el teléfono de referencia, también en modo avión. Los dobles no prueban
+que Firestore conserve datos al cerrar la app.
+
+La [verificación de calidad](verificacion-de-calidad.md) detalla el resto de pruebas.
 
 ## Fuentes
 
