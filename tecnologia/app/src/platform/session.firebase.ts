@@ -1,5 +1,6 @@
 import {
   getAuth,
+  getIdToken,
   GoogleAuthProvider,
   isSignInWithEmailLink,
   onAuthStateChanged,
@@ -98,6 +99,11 @@ export function createFirebaseSession(kv: KeyValue, config: FirebaseAuthConfig):
       } catch (error) {
         return { status: 'failed', code: errorCode(error) };
       }
+    },
+    async idToken() {
+      const current = auth.currentUser;
+      if (!current) throw new Error('No active session');
+      return getIdToken(current);
     },
     async signOut() {
       await GoogleSignin.signOut().catch(() => {});

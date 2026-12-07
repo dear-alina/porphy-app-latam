@@ -1,37 +1,37 @@
 ## 1. Servicio de luz (`tecnologia/servicios`)
 
-- [ ] 1.1 Crear `tecnologia/servicios`: `package.json` (Node 24, TypeScript, Express 5, `firebase-admin`; dev: Jest, `ts-jest`, `supertest`), `tsconfig.json`, `jest.config.js`, `.gitignore`, y los scripts `build`, `typecheck`, `test` y `start`. Instalar con npm en esa carpeta. Verificar que `npm run typecheck` pasa.
-- [ ] 1.2 `src/light/cell.ts`: validar `lat` y `lon` y redondear a 0,1°. Verificar con tests: dos puntos cercanos dan la misma celda y lo que está fuera de rango da error.
-- [ ] 1.3 `src/light/provider.ts`, `fake-provider.ts` y `open-meteo.ts`: la lectura del día (máximo, nivel, 24 horas, tramo alto, zona horaria, fuente y `fetchedAt`), con un tiempo máximo de 5 s. Verificar con tests de `open-meteo.ts` que usan una respuesta grabada de Open-Meteo, sin red.
-- [ ] 1.4 `src/light/cache.ts`: caché por `celda|fecha` con TTL de 1 h, que comparte la promesa en curso. Verificar con un test: 1 000 pedidos simultáneos de la misma celda hacen una sola consulta al proveedor.
-- [ ] 1.5 `src/auth.ts` (`verifyIdToken` de `firebase-admin`), `src/light/route.ts`, `src/app.ts` y `src/server.ts`: 401 sin token o con uno inválido, 400 con coordenadas inválidas, 503 si el proveedor falla y 200 con `Cache-Control`. Verificar con tests de `supertest` para los cuatro casos, que cubren los escenarios de la spec `light-service`.
-- [ ] 1.6 `openapi.yaml` (OpenAPI 3.1) con `GET /v1/luz`, el esquema de la respuesta, los errores y el esquema `bearerAuth`. Verificar que `npx @redocly/cli lint openapi.yaml` no da errores.
-- [ ] 1.7 `Dockerfile` multietapa (`node:24-slim`) y el script `deploy` con `gcloud run deploy luz --source . --region southamerica-west1`. Verificar con `docker build` si hay Docker local; si no, con el primer despliegue.
-- [ ] 1.8 CI: `.github/workflows/servicios.yml` (`npm ci`, `typecheck` y `test --coverage`, con la cobertura como artefacto) y `check_servicios` en `.githooks/pre-push`. Verificar con `sh -n` y con el primer push de Alina.
+- [x] 1.1 Crear `tecnologia/servicios`: `package.json` (Node 24, TypeScript, Express 5, `firebase-admin`; dev: Jest, `ts-jest`, `supertest`), `tsconfig.json`, `jest.config.js`, `.gitignore`, y los scripts `build`, `typecheck`, `test` y `start`. Instalar con npm en esa carpeta. Verificar que `npm run typecheck` pasa.
+- [x] 1.2 `src/light/cell.ts`: validar `lat` y `lon` y redondear a 0,1°. Verificar con tests: dos puntos cercanos dan la misma celda y lo que está fuera de rango da error.
+- [x] 1.3 `src/light/provider.ts`, `fake-provider.ts` y `open-meteo.ts`: la lectura del día (máximo, nivel, 24 horas, tramo alto, zona horaria, fuente y `fetchedAt`), con un tiempo máximo de 5 s. Verificar con tests de `open-meteo.ts` que usan una respuesta grabada de Open-Meteo, sin red.
+- [x] 1.4 `src/light/cache.ts`: caché por `celda|fecha` con TTL de 1 h, que comparte la promesa en curso. Verificar con un test: 1 000 pedidos simultáneos de la misma celda hacen una sola consulta al proveedor.
+- [x] 1.5 `src/auth.ts` (`verifyIdToken` de `firebase-admin`), `src/light/route.ts`, `src/app.ts` y `src/server.ts`: 401 sin token o con uno inválido, 400 con coordenadas inválidas, 503 si el proveedor falla y 200 con `Cache-Control`. Verificar con tests de `supertest` para los cuatro casos, que cubren los escenarios de la spec `light-service`.
+- [x] 1.6 `openapi.yaml` (OpenAPI 3.1) con `GET /v1/luz`, el esquema de la respuesta, los errores y el esquema `bearerAuth`. Verificar que `npx @redocly/cli lint openapi.yaml` no da errores.
+- [x] 1.7 `Dockerfile` multietapa (`node:24-slim`) y el script `deploy` con `gcloud run deploy luz --source . --region southamerica-west1`. Verificar con `docker build` si hay Docker local; si no, con el primer despliegue.
+- [x] 1.8 CI: `.github/workflows/servicios.yml` (`npm ci`, `typecheck` y `test --coverage`, con la cobertura como artefacto) y `check_servicios` en `.githooks/pre-push`. Verificar con `sh -n` y con el primer push de Alina.
 
 ## 2. Contratos de la plataforma (`tecnologia/app/src/platform`)
 
-- [ ] 2.1 `Session.idToken()`: `getIdToken()` en `session.firebase.ts` y un token sintético en `session.memory.ts`. Verificar con un test del doble y `npm run verify`.
-- [ ] 2.2 `shared/domain/light.ts`: el tipo `LightReading`, `LIGHT_TYPES`, `roundToCell` y la escala de niveles. Verificar con tests de la escala (2 → bajo, 3 → moderado, 6 → alto) y del redondeo.
-- [ ] 2.3 Contrato `Location`, adaptador `location.expo.ts` (precisión `Lowest`, solo ubicación aproximada, `reverseGeocodeAsync` sobre la celda) y doble `location.memory.ts` (Lima, `denied` y `off`). Instalar con `npx expo install expo-location` y agregar su plugin a `app.config.ts` con el texto del permiso y sin `ACCESS_FINE_LOCATION`. Verificar con `npx expo prebuild --platform android` que el manifiesto solo pide `ACCESS_COARSE_LOCATION`.
-- [ ] 2.4 Contrato `LightSource`, adaptador `light-source.http.ts` (token, tiempo máximo de 8 s) y doble `light-source.memory.ts` (lectura fija, `low` y `fails`). Agregar `extra.servicesUrl` (`PORPHY_SERVICES_URL`) a `app.config.ts` y registrar los servicios en `services.tsx` y `services.memory.ts`. Verificar con un test del adaptador con `fetch` simulado (200, 401 y tiempo agotado) y `npm run verify`.
+- [x] 2.1 `Session.idToken()`: `getIdToken()` en `session.firebase.ts` y un token sintético en `session.memory.ts`. Verificar con un test del doble y `npm run verify`.
+- [x] 2.2 `shared/domain/light.ts`: el tipo `LightReading`, `LIGHT_TYPES`, `roundToCell` y la escala de niveles. Verificar con tests de la escala (2 → bajo, 3 → moderado, 6 → alto) y del redondeo.
+- [x] 2.3 Contrato `Location`, adaptador `location.expo.ts` (precisión `Lowest`, solo ubicación aproximada, `reverseGeocodeAsync` sobre la celda) y doble `location.memory.ts` (Lima, `denied` y `off`). Instalar con `npx expo install expo-location` y agregar su plugin a `app.config.ts` con el texto del permiso y sin `ACCESS_FINE_LOCATION`. Verificar con `npx expo prebuild --platform android` que el manifiesto solo pide `ACCESS_COARSE_LOCATION`.
+- [x] 2.4 Contrato `LightSource`, adaptador `light-source.http.ts` (token, tiempo máximo de 8 s) y doble `light-source.memory.ts` (lectura fija, `low` y `fails`). Agregar `extra.servicesUrl` (`PORPHY_SERVICES_URL`) a `app.config.ts` y registrar los servicios en `services.tsx` y `services.memory.ts`. Verificar con un test del adaptador con `fetch` simulado (200, 401 y tiempo agotado) y `npm run verify`.
 
 ## 3. Pestañas y pantallas mínimas
 
-- [ ] 3.1 `src/app/(app)/_layout.tsx` con `Tabs` (Inicio, Registro, Cuidados y Perfil), con el aspecto de `.tab-bar` del prototipo usando los tokens de `theme.ts`. Mover el registro a la pestaña y hacer que `src/app/index.tsx` redirija a `/(app)`. Actualizar `root-navigation.test.tsx` y `app-shell.test.tsx`: con sesión y alta hechas se ve el Inicio y la barra con las cuatro pestañas.
-- [ ] 3.2 Pestaña Cuidados (`features/care`, pantalla mínima) y pestaña Perfil (`features/profile`: nombre, tipo o familia y «Cerrar sesión»). Verificar con tests de pantalla: el nombre y el tipo se ven, y «Cerrar sesión» lleva al acceso.
+- [x] 3.1 `src/app/(app)/_layout.tsx` con `Tabs` (Inicio, Registro, Cuidados y Perfil), con el aspecto de `.tab-bar` del prototipo usando los tokens de `theme.ts`. Mover el registro a la pestaña y hacer que `src/app/index.tsx` redirija a `/(app)`. Actualizar `root-navigation.test.tsx` y `app-shell.test.tsx`: con sesión y alta hechas se ve el Inicio y la barra con las cuatro pestañas.
+- [x] 3.2 Pestaña Cuidados (`features/care`, pantalla mínima) y pestaña Perfil (`features/profile`: nombre, tipo o familia y «Cerrar sesión»). Verificar con tests de pantalla: el nombre y el tipo se ven, y «Cerrar sesión» lleva al acceso.
 
 ## 4. Inicio (`features/home`)
 
-- [ ] 4.1 `observeLoggedCount()` en `day-store.ts` y `useLoggedCount()` exportado por `daily-log/index.ts`, que exporta también `useDailyLog`. Verificar con tests: cuenta los días guardados, incluidos los sin síntomas, y baja al deshacer.
-- [ ] 4.2 Reglas puras `greeting.ts` (saludo y fecha en español) y `today-fact.ts` (el dato de la tarjeta por familia). Verificar con tests de las tres franjas de hora y de los once perfiles: PCT con UV, EPP y XLP sin número, AIP con el texto del registro.
-- [ ] 4.3 `use-home.ts` y `home-screen.tsx`: saludo, tarjeta «Hoy» con Porphy y «N días registrados», «Registrar», «Sin síntomas», «Registrado hoy.» con «Deshacer», y los accesos rápidos según el tipo, copiando `home` del prototipo. Verificar con tests de pantalla que cubren los escenarios de la spec `home`.
+- [x] 4.1 `observeLoggedCount()` en `day-store.ts` y `useLoggedCount()` exportado por `daily-log/index.ts`, que exporta también `useDailyLog`. Verificar con tests: cuenta los días guardados, incluidos los sin síntomas, y baja al deshacer.
+- [x] 4.2 Reglas puras `greeting.ts` (saludo y fecha en español) y `today-fact.ts` (el dato de la tarjeta por familia). Verificar con tests de las tres franjas de hora y de los once perfiles: PCT con UV, EPP y XLP sin número, AIP con el texto del registro.
+- [x] 4.3 `use-home.ts` y `home-screen.tsx`: saludo, tarjeta «Hoy» con Porphy y «N días registrados», «Registrar», «Sin síntomas», «Registrado hoy.» con «Deshacer», y los accesos rápidos según el tipo, copiando `home` del prototipo. Verificar con tests de pantalla que cubren los escenarios de la spec `home`.
 
 ## 5. Luz del día (`features/light`)
 
-- [ ] 5.1 `light-level.ts`: el tramo alto («Alto de 10:00 a 15:00» o «Bajo todo el día») y si la lectura es de hoy. Verificar con tests.
-- [ ] 5.2 `use-todays-light.ts`: los estados `needs-permission`, `loading`, `fresh`, `stale` y `unavailable`, con la última lectura en `KeyValue` y sin consultar para los tipos hepáticos. Verificar con tests del ViewModel con los dobles: sin permiso, sin conexión con la lectura de ayer, falla sin lectura guardada y vuelta de la red.
-- [ ] 5.3 `todays-light-screen.tsx` y la ruta `src/app/light.tsx` (protegida, con «Volver»): título, pastillas de tramo y lugar, franja de 24 horas con la marca de «ahora», nota de fuente, hora del dato, la versión EPP/XLP sin nivel y el aviso de permiso, copiando `light` del prototipo y sumando a `theme.ts` solo los tokens `uvLow`, `uvMid` y `uvHigh`. Verificar con tests de pantalla que cubren los escenarios de la spec `todays-light`, y `npm run verify` en verde.
+- [x] 5.1 `light-level.ts`: el tramo alto («Alto de 10:00 a 15:00» o «Bajo todo el día») y si la lectura es de hoy. Verificar con tests.
+- [x] 5.2 `use-todays-light.ts`: los estados `needs-permission`, `loading`, `fresh`, `stale` y `unavailable`, con la última lectura en `KeyValue` y sin consultar para los tipos hepáticos. Verificar con tests del ViewModel con los dobles: sin permiso, sin conexión con la lectura de ayer, falla sin lectura guardada y vuelta de la red.
+- [x] 5.3 `todays-light-screen.tsx` y la ruta `src/app/light.tsx` (protegida, con «Volver»): título, pastillas de tramo y lugar, franja de 24 horas con la marca de «ahora», nota de fuente, hora del dato, la versión EPP/XLP sin nivel y el aviso de permiso, copiando `light` del prototipo y sumando a `theme.ts` solo los tokens `uvLow`, `uvMid` y `uvHigh`. Verificar con tests de pantalla que cubren los escenarios de la spec `todays-light`, y `npm run verify` en verde.
 
 ## 6. Despliegue y prueba en el celular
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useProfile } from '@/features/access-profile'; // another feature, only through its index
 import { useServices } from '@/platform/use-services'; // contracts, never adapters
-import { emptyDay, markNoSymptoms, withMood, withValue, type DailyEntry, type FieldValue, type LocalDate } from './daily-entry';
+import { emptyDay, isLogged, markNoSymptoms, withMood, withValue, type DailyEntry, type FieldValue, type LocalDate } from './daily-entry';
 import { dayLevel } from './day-level';
 import { createDayStore } from './day-store';
 import { createDraftStore } from './draft-store';
@@ -73,6 +73,7 @@ export function useDailyLog(date: LocalDate) {
     level: dayLevel(saved, layout.painCode),
     status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
+    logged: saved !== null && isLogged(saved), // the day is saved with an answer (the home's «Registrado hoy.»)
     canUndoNoSymptoms: beforeNoSymptoms !== undefined,
     setValue: (code: string, value: FieldValue | null) => edit(withValue(current, code, value)),
     setMood: (mood: number | null) => edit(withMood(current, mood)),

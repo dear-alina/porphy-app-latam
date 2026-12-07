@@ -1,7 +1,8 @@
-import { act, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
+import AppTabs from '@/app/(app)/_layout';
 import { RootNavigator } from '@/app/_layout';
 import Index from '@/app/index';
 import OnboardingIndex from '@/app/onboarding/index';
@@ -27,7 +28,12 @@ function routes(services: MemoryServices, overrides: Record<string, () => React.
       );
     },
     index: Index,
+    '(app)/_layout': AppTabs,
+    '(app)/home': label('Pantalla de inicio'),
     '(app)/log': label('Registro del día'),
+    '(app)/care': label('Pantalla de cuidados'),
+    '(app)/profile': label('Pantalla de perfil'),
+    light: label('Pantalla de la luz'),
     'onboarding/index': OnboardingIndex,
     'onboarding/about-you': label('Sobre ti'),
     'onboarding/your-porphyria': label('Tu porfiria'),
@@ -58,10 +64,19 @@ describe('root navigation', () => {
     expect(screen.getByText('Tu porfiria')).toBeTruthy();
   });
 
-  it('with a profile, the app opens; a session ending sends back to sign-in', async () => {
+  it('with a profile, the home opens with the four tabs; a session ending sends back to sign-in', async () => {
     const services = createMemoryServices({ type: 'AIP' });
     await renderRouter(routes(services), { initialUrl: '/' });
+    expect(screen.getByText('Pantalla de inicio')).toBeTruthy();
+    // The tabs are the buttons with a selected state.
+    const tabs = () => screen.getAllByRole('button').filter((b) => b.props.accessibilityState?.selected !== undefined);
+    expect(tabs().map((tab) => within(tab).getByText(/^[A-Z][a-z]+$/).props.children)).toEqual(['Inicio', 'Registro', 'Cuidados', 'Perfil']);
+    expect(screen.getByRole('button', { selected: true, name: /Inicio/ })).toBeTruthy();
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Registro/ })));
     expect(screen.getByText('Registro del día')).toBeTruthy();
+    expect(screen.getByRole('button', { selected: true, name: /Registro/ })).toBeTruthy();
+    expect(tabs()).toHaveLength(4); // the bar stays
 
     await act(() => services.session.signOut());
     expect(screen.getByText('Entrar a PorphyApp')).toBeTruthy();

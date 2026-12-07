@@ -23,6 +23,11 @@ export const colors = {
   // Lines
   line: '#E7E5F0', // cards and dividers
   border: '#8F8AA0', // outlines of controls you can tap
+  // Today's light (D189): the UV scale of the strip and its legend, and the caution of an old reading.
+  uvLow: '#8FAE7E',
+  uvMid: '#E2B33C',
+  uvHigh: '#B8442F',
+  caution: '#8A5A00',
   // Daily log legend (RF-19): kept as it was until the log gets its own pass.
   clear: '#CFE8D5',
   l0: '#F1EDF5',

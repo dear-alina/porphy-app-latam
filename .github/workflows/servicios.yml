@@ -1,0 +1,48 @@
+# Comprueba los servicios REST (tecnologia/servicios) en una máquina limpia cada vez que cambian en main.
+# El hook .githooks/pre-push ya bloquea en local; esto deja además el reporte de cobertura como artefacto.
+name: Servicios
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tecnologia/servicios/**'
+      - '.github/workflows/servicios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: servicios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tecnologia/servicios
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tecnologia/servicios/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Tests con cobertura
+        run: npm test -- --coverage
+
+      - name: Subir la cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-servicios
+          path: tecnologia/servicios/coverage/
+          if-no-files-found: ignore

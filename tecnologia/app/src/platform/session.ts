@@ -22,6 +22,9 @@ export type Session = {
   sendEmailLink(email: string): Promise<SendLinkOutcome>;
   pendingEmail(): string | null;
   completeEmailLink(url: string, email?: string): Promise<SignInOutcome>;
+  // The Identity Platform token of the active session, for our own REST services. The SDK renews it when
+  // it is about to expire; without network and an expired token, it rejects.
+  idToken(): Promise<string>;
   signOut(): Promise<void>;
 };
 

@@ -12,6 +12,7 @@ const STORAGE = [
   'firebase/*',
   'expo-notifications',
   'expo-crypto',
+  'expo-location',
 ];
 const UI = ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@expo/*'];
 // Adapters and the composition root are named `<contract>.<technology>` or `services`; contracts have no dot.

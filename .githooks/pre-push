@@ -1,14 +1,17 @@
 #!/bin/sh
 # Antes de cada push: si lo que se sube toca tecnologia/app, corre `npm run verify` (tipos, lint y tests);
-# si toca tecnologia/firebase, corre los tests de reglas en el emulador. Cancela el push si algo falla.
+# si toca tecnologia/firebase, corre los tests de reglas en el emulador; si toca tecnologia/servicios, corre sus
+# tipos y tests. Cancela el push si algo falla.
 # Se activa una vez por clon con: git config core.hooksPath .githooks
 # Para saltarlo en un caso excepcional: git push --no-verify
 
 APP_DIR="tecnologia/app"
 FIREBASE_DIR="tecnologia/firebase"
+SERVICES_DIR="tecnologia/servicios"
 ZERO="0000000000000000000000000000000000000000"
 touches_app=0
 touches_firebase=0
+touches_services=0
 
 # Git pasa una línea por cada rama que se empuja: <ref local> <sha local> <ref remota> <sha remota>
 while read -r local_ref local_sha remote_ref remote_sha; do
@@ -17,6 +20,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   changed=$(git log --name-only --format= "$local_sha" --not --remotes)
   echo "$changed" | grep -q "^$APP_DIR/" && touches_app=1
   echo "$changed" | grep -q "^$FIREBASE_DIR/" && touches_firebase=1
+  echo "$changed" | grep -q "^$SERVICES_DIR/" && touches_services=1
 done
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -54,6 +58,22 @@ check_firebase() {
   echo "pre-push: las reglas pasaron."
 }
 
+check_servicios() {
+  echo "pre-push: el push toca $SERVICES_DIR; corriendo tipos y tests..."
+  cd "$ROOT/$SERVICES_DIR" || return 1
+  if [ ! -d node_modules ]; then
+    echo "pre-push: falta node_modules en $SERVICES_DIR. Ejecuta 'npm ci' ahí y vuelve a intentar." >&2
+    return 1
+  fi
+  if ! npm run typecheck || ! npm test; then
+    echo "" >&2
+    echo "pre-push: los tipos o los tests de los servicios fallaron; el push se canceló." >&2
+    return 1
+  fi
+  echo "pre-push: los servicios pasaron."
+}
+
 if [ "$touches_app" -eq 1 ]; then (check_app) || exit 1; fi
 if [ "$touches_firebase" -eq 1 ]; then (check_firebase) || exit 1; fi
+if [ "$touches_services" -eq 1 ]; then (check_servicios) || exit 1; fi
 exit 0

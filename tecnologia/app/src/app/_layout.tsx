@@ -34,7 +34,8 @@ export function RootNavigator() {
     <Stack>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={signedIn && profile.status === 'ready'}>
-        <Stack.Screen name="(app)/log" />
+        <Stack.Screen name="(app)" options={{ headerShown: false }} />
+        <Stack.Screen name="light" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && profile.status === 'missing'}>
         <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />

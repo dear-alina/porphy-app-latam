@@ -65,6 +65,8 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     ...(firebaseConfigured.android && { googleServicesFile }),
+    // Approximate location only (ADR-005): expo-location's library manifest also declares FINE, removed here.
+    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
     // The email sign-in link opens the app, not the browser (App Links; needs the SHA-256 in Firebase).
     ...(auth && {
       intentFilters: [
@@ -86,6 +88,18 @@ const config: ExpoConfig = {
     // («Reenviar el…», 03-12-2026). The family names are the file names, as theme.ts uses them.
     ['expo-font', { fonts: FONT_FILES }],
     'expo-image',
+    // Today's light for the person's zone (RF-24). No background location, motion or precise location.
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission: 'Para mostrar la luz de tu zona. Solo usamos tu ubicación aproximada.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        motionUsagePermission: false,
+        locationFullAccuracyPermission: false,
+        isIosReducedAccuracyByDefault: true,
+      },
+    ],
     // React Native Firebase needs static frameworks on iOS. On Android, Kotlin 2.3 instead of SDK 58's 2.2:
     // the Firebase BoM 35 ships firebase-auth 25 compiled with Kotlin 2.4, which a 2.2 compiler cannot read.
     ['expo-build-properties', { ios: { useFrameworks: 'static' }, android: { kotlinVersion: '2.3.21' } }],
@@ -97,8 +111,9 @@ const config: ExpoConfig = {
   // the APK it was built for: a JS-only change reaches the installed APK, a native change needs a build.
   runtimeVersion: { policy: 'fingerprint' },
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
-  // EAS project @alina-devs-team/porphyapp-latam.
-  extra: { firebaseConfigured, auth, eas: { projectId: EAS_PROJECT_ID } },
+  // EAS project @alina-devs-team/porphyapp-latam. servicesUrl: our REST services on Cloud Run (GET /v1/luz),
+  // from the EAS variable PORPHY_SERVICES_URL; without it, the light says it could not get today's reading.
+  extra: { firebaseConfigured, auth, servicesUrl: process.env.PORPHY_SERVICES_URL ?? null, eas: { projectId: EAS_PROJECT_ID } },
 };
 
 export default config;

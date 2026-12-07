@@ -3,6 +3,8 @@ import { systemClock, type Clock } from './clock';
 import { SYNC_ENABLED_KEY } from './cloud-sync';
 import { createMemoryCloudSync } from './cloud-sync.memory';
 import { createMemoryContentSource } from './content-source.memory';
+import { createMemoryLightSource, type MemoryLightSource } from './light-source.memory';
+import { createMemoryLocation, type MemoryLocation } from './location.memory';
 import type { KeyValue } from './key-value';
 import { createMemoryKeyValue } from './key-value.memory';
 import { createMemoryLocalDb, type MemoryLocalDb } from './local-db.memory';
@@ -10,7 +12,7 @@ import { createMemorySession, type MemorySession } from './session.memory';
 import { PROVISIONAL_LEGAL_TEXTS } from './synthetic/country';
 import type { Services } from './use-services';
 
-export type MemoryServices = Services & { localDb: MemoryLocalDb; session: MemorySession };
+export type MemoryServices = Services & { localDb: MemoryLocalDb; session: MemorySession; location: MemoryLocation; light: MemoryLightSource };
 
 const SYNTHETIC_UID = 'synthetic-patient-01';
 
@@ -38,9 +40,20 @@ export function syntheticProfile(type: PorphyriaType): PatientProfile {
 // - type: a person who already finished onboarding with that type; without it, onboarding is pending.
 // - signedIn: the session starts signed in unless false (to test the sign-in screens).
 // - syncEnabled: the copy in the cloud is on unless false (to test that nothing leaves the phone).
+// - location and light: a cell in Lima with permission, and a high day; pass doubles in other modes.
 export function createMemoryServices(
-  opts: { type?: PorphyriaType; localDb?: MemoryLocalDb; keyValue?: KeyValue; clock?: Clock; signedIn?: boolean; syncEnabled?: boolean } = {},
+  opts: {
+    type?: PorphyriaType;
+    localDb?: MemoryLocalDb;
+    keyValue?: KeyValue;
+    clock?: Clock;
+    signedIn?: boolean;
+    syncEnabled?: boolean;
+    location?: MemoryLocation;
+    light?: MemoryLightSource;
+  } = {},
 ): MemoryServices {
+  const clock = opts.clock ?? systemClock;
   const keyValue = opts.keyValue ?? createMemoryKeyValue();
   const localDb = opts.localDb ?? createMemoryLocalDb();
   if (opts.type) {
@@ -55,6 +68,8 @@ export function createMemoryServices(
     keyValue,
     content: createMemoryContentSource(),
     session: createMemorySession({ keyValue, signedIn: opts.signedIn, uid: SYNTHETIC_UID }),
-    clock: opts.clock ?? systemClock,
+    clock,
+    location: opts.location ?? createMemoryLocation(),
+    light: opts.light ?? createMemoryLightSource({ clock }),
   };
 }

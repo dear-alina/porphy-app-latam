@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { systemClock } from './clock';
 import { createMemoryContentSource } from './content-source.memory';
+import { createMemoryLightSource } from './light-source.memory';
 import { createMemoryServices } from './services.memory';
 import type { FirebaseAuthConfig } from './session.firebase';
 import { ServicesContext, type Services } from './use-services';
@@ -22,20 +23,29 @@ function createNativeServices(): Services {
   const { createMmkvKeyValue } = require('./key-value.mmkv') as typeof import('./key-value.mmkv');
   const { createFirebaseSession } = require('./session.firebase') as typeof import('./session.firebase');
   const { createFirestoreCloudSync } = require('./cloud-sync.firestore') as typeof import('./cloud-sync.firestore');
+  const { createExpoLocation } = require('./location.expo') as typeof import('./location.expo');
+  const { createHttpLightSource } = require('./light-source.http') as typeof import('./light-source.http');
   const authConfig = Constants.expoConfig?.extra?.auth as FirebaseAuthConfig | undefined;
   if (!authConfig) throw new Error('app.config.ts did not read the auth settings from google-services.json');
   const keyValue = createMmkvKeyValue();
   const db = getFirestore();
   // First, before anything can write: without authorization Firestore's network stays off (EQ-02).
   const cloudSync = createFirestoreCloudSync(db, keyValue);
+  const session = createFirebaseSession(keyValue, authConfig); // Identity Platform: Google and email link (ADR-006)
+  const servicesUrl = Constants.expoConfig?.extra?.servicesUrl as string | null | undefined;
   return {
     mode: 'native',
     localDb: createFirestoreLocalDb(db), // the persistent cache is on by default (ADR-001)
     cloudSync,
     keyValue,
     content: createMemoryContentSource(), // until the publishing tool produces the signed package (ADR-004)
-    session: createFirebaseSession(keyValue, authConfig), // Identity Platform: Google and email link (ADR-006)
+    session,
     clock: systemClock,
+    location: createExpoLocation(), // approximate only, rounded to a 10 km cell on the phone (ADR-005)
+    // Without the service URL in the build, the light fails visibly and the rest of the app works.
+    light: servicesUrl
+      ? createHttpLightSource({ servicesUrl, idToken: () => session.idToken() })
+      : createMemoryLightSource({ mode: 'fails' }),
   };
 }
 /* eslint-enable @typescript-eslint/no-require-imports */

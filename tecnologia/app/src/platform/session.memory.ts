@@ -70,6 +70,9 @@ export function createMemorySession(
       }
       return outcome;
     },
+    async idToken() {
+      return `synthetic-token-${requireUid(user)}`;
+    },
     async signOut() {
       setUser(null);
     },

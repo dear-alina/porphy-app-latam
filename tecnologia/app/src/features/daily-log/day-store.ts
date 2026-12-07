@@ -1,6 +1,6 @@
 import type { KeyValue } from '@/platform/key-value';
 import type { DocMeta, LocalDb, ServerResult, Unsubscribe } from '@/platform/local-db';
-import type { DailyEntry, LocalDate } from './daily-entry';
+import { isLogged, type DailyEntry, type LocalDate } from './daily-entry';
 
 // The document also says when and on which phone it changed, so the newest phone wins (RNF-14).
 type StoredDay = DailyEntry & { updatedAt: number; deviceId: string };
@@ -12,7 +12,8 @@ function toEntry({ entryDate, symptoms, values, mood, erVisit, hospitalStay }: S
 }
 
 export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId: string, now: () => number) {
-  const path = (date: LocalDate) => `patients/${uid}/days/${date}`;
+  const days = `patients/${uid}/days`;
+  const path = (date: LocalDate) => `${days}/${date}`;
   const journal = (date: LocalDate) => `journal.days.${date}`;
 
   // After a restart the write's promise is lost: the journal tells whether the server kept what was written.
@@ -31,6 +32,15 @@ export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId:
       onError: (error: Error) => void,
     ): Unsubscribe {
       return db.observeDoc<StoredDay>(path(date), (stored, meta) => listener(stored ? toEntry(stored) : null, meta, reconcile(date, stored, meta)), onError);
+    },
+    // How many days have something saved, «Sin síntomas» included. Never a count of days without symptoms
+    // or a streak (RNF-20): only the total of days logged.
+    observeLoggedCount(listener: (count: number) => void, onError: (error: Error) => void): Unsubscribe {
+      return db.observeCollection<StoredDay>(
+        days,
+        (docs) => listener([...docs.values()].filter((day) => isLogged(toEntry(day))).length),
+        onError,
+      );
     },
     // The date is the id: saving the same day twice leaves one day (ADR-001).
     save(day: DailyEntry): Promise<ServerResult> {

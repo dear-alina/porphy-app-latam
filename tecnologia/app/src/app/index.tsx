@@ -13,5 +13,5 @@ export default function Index() {
   if (profile.status === 'loading') return null;
   if (profile.status === 'missing') return <Redirect href="/onboarding" />;
   if (profile.status === 'terms-outdated') return <Redirect href="/renew-terms" />;
-  return <Redirect href="/log" />;
+  return <Redirect href="/home" />;
 }

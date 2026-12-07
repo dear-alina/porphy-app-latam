@@ -1,0 +1,174 @@
+openapi: 3.1.0
+info:
+  title: Servicios de PorphyApp LATAM
+  version: 1.0.0
+  description: |
+    Servicios REST propios de PorphyApp LATAM en Cloud Run (ADR-005). Hoy, la luz de hoy para una zona.
+    Cada llamada exige el token de Identity Platform de la sesión de la app. El servicio no guarda el uid,
+    la IP ni la posición de quien llama.
+  license:
+    name: Uso académico, curso IS-488
+    identifier: UNLICENSED
+servers:
+  - url: https://luz-85337706571.southamerica-west1.run.app
+    description: Cloud Run (southamerica-west1). La app la recibe en la variable PORPHY_SERVICES_URL de EAS.
+  - url: http://localhost:8080
+    description: Local (`npm start`).
+security:
+  - bearerAuth: []
+tags:
+  - name: luz
+    description: La luz de hoy para una zona (RF-24, HU06).
+paths:
+  /v1/luz:
+    get:
+      operationId: getLuzDeHoy
+      tags: [luz]
+      summary: La luz de hoy para una zona
+      description: |
+        Redondea `lat` y `lon` a una celda de 0,1° (unos 10 km) antes de cualquier otro uso y devuelve la luz de
+        hoy de esa celda. Las respuestas se guardan en caché por celda y por fecha local durante una hora, así que
+        muchas personas de la misma zona generan una sola consulta al proveedor.
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Latitud, de -90 a 90.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+          example: -12.12
+        - name: lon
+          in: query
+          required: true
+          description: Longitud, de -180 a 180.
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+          example: -77.03
+      responses:
+        '200':
+          description: La luz de hoy de la celda.
+          headers:
+            Cache-Control:
+              description: Cuánto puede reutilizarse la respuesta.
+              schema:
+                type: string
+                example: private, max-age=900
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LightReading'
+        '400':
+          description: Falta `lat` o `lon`, o está fuera de rango.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: invalid_coordinates
+                message: «lat» tiene que ser un número entre -90 y 90.
+        '401':
+          description: Sin token, o con uno vencido, de otro proyecto o no válido. No se consulta al proveedor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: unauthenticated
+                message: Falta el token de la sesión.
+        '503':
+          description: El proveedor falló o tardó más de 5 segundos. No se inventan datos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: provider_unavailable
+                message: No pudimos traer la luz de hoy. Intenta otra vez en un rato.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token de Identity Platform del proyecto porphyapp-latam (`getIdToken()` en la app).
+  schemas:
+    UvLevel:
+      type: string
+      enum: [low, moderate, high]
+      description: Bajo de 0 a 2, moderado de 3 a 5 y alto de 6 o más.
+    LightReading:
+      type: object
+      required: [cell, date, timezone, uvMax, level, hourly, peak, source, fetchedAt]
+      properties:
+        cell:
+          type: object
+          description: La celda de 0,1° a la que se redondeó la posición.
+          required: [lat, lon]
+          properties:
+            lat:
+              type: number
+              example: -12.1
+            lon:
+              type: number
+              example: -77
+        date:
+          type: string
+          format: date
+          description: Fecha local de la zona.
+          example: '2026-12-04'
+        timezone:
+          type: string
+          description: Zona horaria IANA de la zona.
+          example: America/Lima
+        uvMax:
+          type: integer
+          minimum: 0
+          description: Índice UV máximo del día, redondeado.
+          example: 9
+        level:
+          $ref: '#/components/schemas/UvLevel'
+        hourly:
+          type: array
+          description: Índice UV de cada hora local, de 00:00 a 23:00.
+          minItems: 24
+          maxItems: 24
+          items:
+            type: number
+            minimum: 0
+        peak:
+          type: object
+          description: Tramo del nivel más alto del día, en horas locales.
+          required: [level, from, to]
+          properties:
+            level:
+              $ref: '#/components/schemas/UvLevel'
+            from:
+              type: string
+              pattern: '^\d{2}:00$'
+              example: '10:00'
+            to:
+              type: string
+              pattern: '^\d{2}:00$'
+              example: '15:00'
+        source:
+          type: string
+          example: Open-Meteo
+        fetchedAt:
+          type: string
+          format: date-time
+          description: Cuándo se obtuvo del proveedor, en UTC.
+          example: '2026-12-04T14:12:00.000Z'
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Código del error.
+        message:
+          type: string
+          description: Mensaje en español.

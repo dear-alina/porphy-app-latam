@@ -28,6 +28,7 @@ it('a cold start from the email link completes the sign-in even while the fonts 
     {
       _layout: () => <AppShell services={services} />,
       index: Index,
+      '(app)/home': label('Pantalla de inicio'),
       '(app)/log': label('Registro del día'),
       'onboarding/index': OnboardingIndex,
       'onboarding/about-you': label('Sobre ti'),
