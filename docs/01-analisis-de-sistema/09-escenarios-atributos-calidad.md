@@ -87,7 +87,7 @@
 | **Estímulo** | Hay que cambiar los campos de registro de un tipo de porfiria o una regla de negocio. |
 | **Condición** | El código está organizado por funcionalidades, con las reglas separadas de las pantallas, y tiene pruebas automáticas en los once perfiles. |
 | **Respuesta esperada** | El cambio de un tipo se publica como contenido; el de una regla se concentra en las reglas de su funcionalidad o en `shared/`, sin afectar a las demás. |
-| **Medida** | Pasan las pruebas de los nueve tipos y las de funcionamiento sin conexión; el linter no encuentra ninguna dependencia prohibida: ninguna pantalla importa más que su ViewModel y los componentes, ninguna funcionalidad entra en otra salvo por su `index.ts`, y solo `platform/` importa los SDK nativos. |
+| **Medida** | Pasan las pruebas de los once perfiles (nueve tipos y dos familias) y las de funcionamiento sin conexión; el linter no encuentra ninguna dependencia prohibida: ninguna pantalla importa más que su ViewModel y los componentes, ninguna funcionalidad entra en otra salvo por su `index.ts`, y solo `platform/` importa los SDK nativos. |
 | **Verificación** | Ejecutar las pruebas automáticas y el linter en cada cambio. |
 | **Estado** | `npm run verify` (tipos, linter y pruebas) es obligatorio antes de cada push y se repite en GitHub Actions. |
 
