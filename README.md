@@ -44,11 +44,14 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
   partida.
 - [`docs/01-analisis-de-sistema/`](docs/01-analisis-de-sistema/): quién usa la app, sus historias, los requisitos y las decisiones.
 - [`docs/02-arquitectura-software/`](docs/02-arquitectura-software/): cómo se organiza el sistema a grandes rasgos.
-- [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla.
+- [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla, y la verificación de calidad.
 - [`docs/04-modelo-c4/`](docs/04-modelo-c4/): los diagramas de arquitectura, del más general al más detallado.
-- [`tecnologia/app/`](tecnologia/app/): el proyecto de la app, organizado con MVVM por funcionalidades y con el registro diario como ejemplo.
+- [`tecnologia/app/`](tecnologia/app/): el proyecto de la app, organizado con MVVM por funcionalidades. Ya tiene el acceso, el alta y el registro diario.
+- [`tecnologia/firebase/`](tecnologia/firebase/): las reglas de Firestore con sus pruebas en el emulador, y el sitio que abre el enlace de acceso por correo.
+- [`openspec/`](openspec/): las especificaciones vigentes de lo implementado y los cambios ya archivados.
+- [`.github/workflows/`](.github/workflows/): la verificación de la app y de las reglas en GitHub Actions.
+- [`.githooks/`](.githooks/): la misma verificación en local, antes de cada push.
 - [`img/`](img/fuentes-svg/): los diagramas, con sus archivos editables en `img/fuentes-svg/`, y los logos.
-- `entregables/`: el documento Word que reúne todo.
 
 Las carpetas aparecen a medida que se escriben.
 
