@@ -50,7 +50,8 @@ Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
 
 | Contenedor | Tecnología | Responsabilidad | Datos que maneja |
 |---|---|---|---|
-| **Base de datos del paciente** | Firestore, con reglas de seguridad | Guardar el registro de cada persona; las reglas deciden quién lee y escribe qué | Datos de salud, cifrados en el servidor |
+| **Base de datos del paciente** | Firestore `(default)`, edición Standard, en `southamerica-west1`, con reglas de seguridad | Guardar los datos de cada persona que activó la copia en la nube: el perfil en `patients/{uid}` y cada día en `patients/{uid}/days/{fecha}`; las reglas deciden quién lee y escribe qué | Datos de salud, cifrados en el servidor |
+| **Sitio del enlace** | Firebase Hosting | Publicar `/.well-known/assetlinks.json`, para que Android abra en la app el enlace para entrar, y una página de respaldo si se abre en el navegador | Ninguno |
 | **Almacén de fotos** | Cloud Storage, con reglas de seguridad | Guardar las fotos de la piel, solo con consentimiento | Fotos cifradas en el teléfono antes de subir |
 | **Servicio de datos del paciente** | Cloud Functions | Borrar la cuenta, cerrar el teléfono anterior e inscribir en eventos | Ninguno propio |
 | **Servicio de avisos y correo** | Cloud Run | Enviar la invitación de un evento, el aviso de borrado y el aviso silencioso de una corrección | Correo de la persona, solo para el envío |
@@ -73,7 +74,8 @@ Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
 | Origen | Destino | Descripción | Protocolo |
 |---|---|---|---|
 | Aplicación móvil | Caché de Firestore | Lee y escribe al instante, sin esperar a la red | SDK de Firestore |
-| Caché de Firestore | Base de datos del paciente | Sincroniza directo cuando vuelve la red | SDK de Firestore (HTTPS) |
+| Caché de Firestore | Base de datos del paciente | Sincroniza directo cuando vuelve la red, solo con la copia en la nube activa | SDK de Firestore (HTTPS) |
+| Aplicación móvil | Sitio del enlace | Android comprueba en el sitio que el enlace para entrar es de la app | HTTPS (App Links) |
 | Aplicación móvil | Almacén local | Guarda borradores y la copia de la tarjeta | API de MMKV |
 | Aplicación móvil | Archivos del paquete | Guarda y lee el paquete verificado | Sistema de archivos |
 | Aplicación móvil | Almacén compartido del widget | Escribe si hoy ya se registró | API nativa |
@@ -103,7 +105,7 @@ Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
 
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
-| El teléfono es la fuente de verdad y sincroniza directo con Firestore (ADR-001) | Un servidor propio por el que pase cada escritura | En una emergencia no se puede depender de la red, y el registro tiene que guardarse al instante |
+| El teléfono es la fuente de verdad y, con la copia en la nube activa, sincroniza directo con Firestore (ADR-001) | Un servidor propio por el que pase cada escritura | En una emergencia no se puede depender de la red, y el registro tiene que guardarse al instante |
 | App con MVVM por funcionalidades e inyección de dependencias (ADR-002) | Pantallas que llaman al almacén por su cuenta | Solo `platform/` habla con los almacenes, y las reglas se prueban sin teléfono |
 | Dos proyectos de Google Cloud: personas y contenido (ADR-003) | Un solo proyecto con todo | Quien prepara el contenido no puede llegar a los datos de nadie |
 | El contenido viaja como un paquete firmado que publica el equipo técnico (ADR-004) | El teléfono lee el contenido en vivo, o se publica con cada versión de la app | Funciona sin conexión y una corrección llega sin pasar por las tiendas |
@@ -120,7 +122,7 @@ Qué dato sale de cada sitio, para qué y con qué autorización se ve en
 
 | Comunicación | Medida |
 |---|---|
-| Teléfono → base de datos del paciente | Reglas de Firestore: cada persona solo lee y escribe lo suyo, y se rechaza una escritura más antigua que la guardada; todo viaja cifrado (RNF-02) |
+| Teléfono → base de datos del paciente | Reglas de Firestore: cada persona solo lee y escribe lo suyo, y un día debe tener la fecha de su id, `updatedAt` y `deviceId`; si dos teléfonos cambian el mismo día, gana la última escritura; todo viaja cifrado (RNF-02) |
 | Teléfono → almacén de fotos | Solo con el consentimiento registrado; las fotos se cifran antes de subir (RF-47) |
 | Teléfono → paquete de contenido | Solo lectura; la app comprueba la firma antes de usarlo |
 | Teléfono → intermediario de luz | La ubicación va redondeada y el proveedor nunca ve la IP del teléfono (RNF-05) |

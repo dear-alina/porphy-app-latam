@@ -48,11 +48,11 @@ equipo técnico. Las etiquetas dicen qué se hace; los protocolos y los servicio
 | Sistema | Tipo | Responsabilidad | Quién lo construye |
 |---|---|---|---|
 | **PorphyApp** | Sistema en alcance | Registro diario, tarjeta de urgencias, tratamientos e información del tipo, sin conexión cuando hace falta, y la publicación del paquete de contenido | El equipo técnico |
-| **Servicio de identidad** | Sistema externo · Identity Platform | Verificar quién entra con Google, con Apple o con un enlace por correo | Google |
+| **Servicio de identidad** | Sistema externo · Identity Platform | Verificar quién entra con Google, con Apple o con un enlace por correo, y enviar ese enlace. En la primera versión, para Android, Google y el enlace; el acceso con Apple se implementa en una versión posterior | Google |
 | **Sistema operativo del teléfono** | Sistema externo · iOS y Android | Cámara, llamada de emergencia, avisos programados y widget | Apple y Google |
 | **Tiendas de aplicaciones** | Sistema externo · App Store y Google Play | Distribuir la app y revisar cada versión | Apple y Google |
 | **Servicio de notificaciones** | Sistema externo · Firebase Cloud Messaging | Entregar al teléfono el aviso de una corrección de contenido | Google |
-| **Correo y calendario del paciente** | Sistema externo | Recibir la invitación de un evento y el aviso de borrado de la cuenta | El proveedor que use la persona |
+| **Correo y calendario del paciente** | Sistema externo | Recibir el enlace para entrar, la invitación de un evento y el aviso de borrado de la cuenta | El proveedor que use la persona |
 | **Proveedor de datos de luz** | Sistema externo | Dar las condiciones de luz del día | Un proveedor reemplazable |
 | **Porphyria Drug List** | Sistema externo · porphyriadrugs.com | Publicar la lista de medicamentos en las porfirias agudas, la misma para todas las regiones; el equipo técnico incluye una copia autorizada en el paquete | Sus autores |
 | **porphyria.lat** | Sistema externo · sitio de UPA Latinoamérica | Mantener la información ampliada, la biblioteca y los especialistas | UPA Latinoamérica |
@@ -68,6 +68,7 @@ equipo técnico. Las etiquetas dicen qué se hace; los protocolos y los servicio
 | Equipo técnico | PorphyApp | Arma, firma y publica el paquete de contenido con la herramienta de publicación |
 | Equipo de UPA Latinoamérica y comité | Equipo técnico | Entregan los textos aprobados fuera del sistema |
 | PorphyApp | Servicio de identidad | Verifica quién entra |
+| Servicio de identidad | Correo y calendario del paciente | Envía el enlace para entrar |
 | PorphyApp | Sistema operativo del teléfono | Usa la cámara, la llamada de emergencia, los avisos programados y el widget |
 | Tiendas de aplicaciones | PorphyApp | Instalan y actualizan la app |
 | PorphyApp | Servicio de notificaciones | Solicita distribuir el aviso de corrección |
@@ -88,13 +89,12 @@ equipo técnico. Las etiquetas dicen qué se hace; los protocolos y los servicio
 | 3 | La identidad la verifica un servicio externo | La app no guarda contraseñas ni cuentas propias (ADR-006) |
 | 4 | Cada fuente externa se usa a través de su propia interfaz | La fuente de luz puede cambiar y la lista de fármacos publica versiones nuevas (ADR-005) |
 | 5 | Lo que cambia por país es configuración, no código | Abrir un país nuevo sin una versión nueva de la app (ADR-007) |
+| 6 | El primer país es Perú, y los datos de las personas se alojan en `southamerica-west1` (Santiago) | Es la región de Google Cloud más cercana a Perú |
 
 ### Pendientes por definir
 
 | Tema | Detalle |
 |---|---|
-| Países y orden de lanzamiento | Qué país va primero y cuáles después |
-| Región de los datos | Dónde se alojan los datos de cada país, según su ley |
 | Proveedor de correo | Con qué servicio se envían las invitaciones y los avisos |
 
 ---

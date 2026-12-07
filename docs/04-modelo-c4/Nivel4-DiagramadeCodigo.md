@@ -37,7 +37,7 @@ Las piezas son las de MVVM por funcionalidades con inyección de dependencias (A
 | **ViewModel** | `useDailyLog` | Usa las reglas y los stores de su funcionalidad y pide los contratos con `useServices()` |
 | **Reglas** | `daily-entry`, `day-level`, `log-layout`, `save-status` | Funciones puras; no importan React ni Firebase |
 | **Stores** | `DayStore`, `DraftStore` | Funciones concretas sobre los contratos de la plataforma |
-| **Plataforma** | `LocalDb`, `KeyValue`, `ContentSource` y sus adaptadores y dobles | Lo único que importa los SDK nativos |
+| **Plataforma** | `LocalDb`, `CloudSync`, `KeyValue`, `ContentSource` y sus adaptadores y dobles | Lo único que importa los SDK nativos |
 | **Composición** | `ServicesProvider` | Crea los adaptadores una vez y los inyecta |
 
 ### 2.2 Clases del módulo Registro diario
@@ -49,11 +49,12 @@ Las piezas son las de MVVM por funcionalidades con inyección de dependencias (A
 | `daily-entry` | Módulo de funciones puras | Reglas | Crea y cambia el día sin mutarlo |
 | `day-level` | Módulo de funciones puras | Reglas | Da el color y el número del día (RF-19) |
 | `log-layout` | Módulo de funciones puras | Reglas | Arma los campos del tipo (RF-16, RF-17) |
-| `save-status` | Módulo de funciones puras | Reglas | Da uno de los cuatro estados del guardado (RNF-14) |
+| `save-status` | Módulo de funciones puras | Reglas | Da uno de los seis estados del guardado (RNF-14) |
 | `DailyEntry` | Tipo | Reglas | El día registrado |
 | `DayStore` | Módulo | Store | Guarda el día como documento, con su fecha de cambio, y anota lo pendiente de subir |
 | `DraftStore` | Módulo | Store | Guarda el borrador mientras se escribe |
 | `LocalDb` | Interfaz | Plataforma | Observar y escribir documentos, con el estado de subida y la respuesta del servidor |
+| `CloudSync` | Interfaz | Plataforma | Saber si la copia en la nube está activa, y activarla o desactivarla |
 | `KeyValue` | Interfaz | Plataforma | Guardar valores sueltos en el teléfono |
 | `ContentSource` | Interfaz | Plataforma | Leer el paquete de contenido |
 | `FirestoreLocalDb` | Implementación | Plataforma | Cumple `LocalDb` con la caché de Firestore |
@@ -79,10 +80,11 @@ Las piezas son las de MVVM por funcionalidades con inyección de dependencias (A
 
 > Archivo editable: `img/fuentes-svg/secuencia-guardar-dia.drawio`
 
-La secuencia parte de una precondición: la persona ya autorizó la sincronización. La misma secuencia
+La secuencia parte de una precondición: la persona activó la copia en la nube. Sin ella, la red de
+Firestore está apagada, el día queda «Guardado en el celular» y la parte B no ocurre. La misma secuencia
 se puede leer en dos partes, que se enlazan entre sí con un marco `ref`:
 
-- [A · Guardar localmente (pasos 1–7)](../../img/secuencia-guardar-dia-a-guardar-localmente.png): el día queda «Guardado en el teléfono».
+- [A · Guardar localmente (pasos 1–7)](../../img/secuencia-guardar-dia-a-guardar-localmente.png): el día queda «Guardado en el celular · se sube con conexión».
 - [B · Sincronizar y resolver la respuesta (pasos 8–12)](../../img/secuencia-guardar-dia-b-sincronizar.png): el servidor acepta o rechaza el día.
 
 El paso 8 va en un marco `opt` porque solo ocurre si la app se cierra antes de subir. La aceptación y el
@@ -94,12 +96,12 @@ rechazo van en un `alt` porque ocurre uno de los dos.
 | 3 | `useDailyLog` → `ContentSource`, `log-layout` | Lee los campos del tipo del paquete descargado y arma la lista |
 | 4 | `useDailyLog` → `DayStore` → `LocalDb` | Se suscribe al día; la caché responde sin red y nunca pisa el borrador |
 | 5 | Paciente → `LogScreen` → `useDailyLog` → `daily-entry`, `DraftStore` | Anota sus valores; cada cambio crea un día nuevo y guarda el borrador |
-| 6–7 | `useDailyLog` → `DayStore` → `LocalDb` → caché | Guarda sin esperar al servidor: «Guardado en el teléfono» |
-| 8 | Alternativa: la app se cierra | La escritura queda en la caché y el diario la recuerda al reabrir (por comprobar en el teléfono) |
+| 6–7 | `useDailyLog` → `DayStore` → `LocalDb` → caché | Guarda sin esperar al servidor: «Guardado en el celular · se sube con conexión» |
+| 8 | Alternativa: la app se cierra | La escritura queda en la caché y el diario la recuerda al reabrir |
 | 9 | Caché → Firestore en la nube | Al volver la red, el SDK sube la escritura |
 | 10 | Alternativa: el servidor acepta | «Subido» |
-| 11 | Alternativa: el servidor rechaza | «No aceptado por el servidor»; el día vuelve al borrador para reintentar |
-| 12 | Proyecciones | La tarjeta y el widget se recalculan al observar el cambio |
+| 11 | Alternativa: el servidor rechaza | «No se pudo subir»; el botón pasa a «Intentar otra vez» y el día vuelve al borrador |
+| 12 | Proyecciones (previstas) | La tarjeta y el widget se recalcularán al observar el cambio |
 
 El detalle completo, con el código de cada pieza, está en `03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md`.
 

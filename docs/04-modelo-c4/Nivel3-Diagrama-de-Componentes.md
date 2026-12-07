@@ -44,7 +44,7 @@ datos del paciente: qué hace cada uno, con qué se comunica y en qué carpeta d
 
 | Componente | Responsabilidad | Funcionalidades principales | Carpeta en el código |
 |---|---|---|---|
-| **Acceso y perfil** | Entrar, registrarse y mantener los datos | Acceso con Google, Apple o enlace; tipo o familia; paciente o cuidador; datos personales y médicos; cambiar de teléfono; borrar la cuenta; claro u oscuro; aceptar la política (RF-01 a RF-10, RF-37, RF-48) | `features/access-profile` |
+| **Acceso y perfil** | Entrar, registrarse y mantener los datos | Acceso con Google, Apple o enlace (en la primera versión, Google y el enlace); alta en dos pasos con tipo o familia, paciente o cuidador y datos personales; aceptar la política y los términos y autorizar la copia en la nube; cambiar de teléfono; borrar la cuenta; claro u oscuro (RF-01 a RF-10, RF-37, RF-48) | `features/sign-in`, `features/onboarding`, `features/legal` y `features/access-profile` |
 | **Inicio** | Dar el dato útil del día | Tarjeta «Hoy» y total de días registrados (RF-12) | `features/home` |
 | **Registro diario** | Anotar el día | Síntomas, ánimo, campos propios, días pasados, calendario, urgencias u hospital (RF-14 a RF-19) | `features/daily-log` |
 | **Registro de piel** | Seguir una lesión | Zona, causa, palabras del tipo, fotos fuera de la galería y su consentimiento (RF-22, RF-23, RF-47) | `features/skin-log` |
@@ -72,12 +72,13 @@ datos del paciente: qué hace cada uno, con qué se comunica y en qué carpeta d
 | **Perfiles y país** | Los once perfiles, los campos de cada tipo, el número de emergencias, la división territorial y las fechas (RF-02, RF-03, RF-16, ADR-007) | `shared/domain` |
 | **Componentes accesibles** | Botones, campos y textos que respetan la letra del sistema y no dependen del color (RNF-19) | `shared/ui` |
 | **Almacén de documentos** | Leer y escribir los datos de la persona en la caché de Firestore, con su estado de subida | `platform/local-db` |
+| **Copia en la nube** | Encender o apagar la red de Firestore según la autorización de la persona; sin ella, nada sale del teléfono | `platform/cloud-sync` |
 | **Clave-valor** | Borradores, historial del ciclo, copia de la tarjeta y preferencias en MMKV | `platform/key-value` |
 | **Fuente del paquete** | Descargar el paquete, comprobar su firma y guardarlo | `platform/content-source` |
 | **Avisos del teléfono** | Programar los recordatorios y recibir el aviso de corrección | `platform/notifications` |
 | **Puente del widget** | Pasar a la extensión del widget el estado de hoy | `platform/widget-bridge` |
 | **Fuente de luz** | Pedir la luz al intermediario | `platform/light-source` |
-| **Sesión** | Entrar y verificar la sesión con Identity Platform | `platform/session` |
+| **Sesión** | Entrar y verificar la sesión con Identity Platform, con Google o con el enlace por correo | `platform/session` y `platform/email-link` |
 | **Raíz de composición** | Crear los adaptadores una vez y entregarlos por React Context | `platform/services.tsx` |
 
 ### 3.2 Servicio de datos del paciente
@@ -91,7 +92,8 @@ datos del paciente: qué hace cada uno, con qué se comunica y en qué carpeta d
 
 Las reglas de seguridad no son código de este servicio: se despliegan con Firestore y con Cloud
 Storage, y validan cada lectura y escritura del teléfono. Las de Firestore dejan a cada persona leer y
-escribir solo lo suyo y rechazan una escritura más antigua que la guardada; las de Storage solo
+escribir solo lo suyo, y exigen que un día tenga la fecha de su id, `updatedAt` y `deviceId`; si dos
+teléfonos cambian el mismo día, gana la última escritura. Las de Storage solo
 admiten fotos con el consentimiento registrado.
 
 ---
@@ -120,7 +122,8 @@ admiten fotos con el consentimiento registrado.
 | Almacén de documentos | Servicio de datos del paciente, almacén de fotos | Pide borrar la cuenta o cerrar el teléfono anterior; sube fotos cifradas | HTTPS | Adapter |
 | Clave-valor | Almacén local | Guarda valores sueltos | API de MMKV | Adapter |
 | Fuente del paquete | Paquete de contenido, archivos del paquete | Descarga el paquete, comprueba la firma y guarda la versión verificada | HTTPS, sistema de archivos | Adapter |
-| Sesión | Servicio de identidad | Entra con Google, Apple o enlace | HTTPS | Adapter |
+| Sesión | Servicio de identidad | Entra con Google, Apple o enlace (en la primera versión, Google y el enlace) | HTTPS | Adapter |
+| Copia en la nube | Caché de Firestore | Enciende o apaga su red | SDK de Firestore | Adapter |
 | Fuente de luz | Intermediario de luz | Pide la luz del día | HTTPS | Adapter |
 | Avisos del teléfono | Sistema operativo del teléfono | Programa los recordatorios | API nativa | Adapter |
 | Servicio de notificaciones | Avisos del teléfono | Entrega el aviso de corrección | FCM | Observer |
