@@ -1,29 +1,98 @@
-import type { LogField, PorphyriaType } from '@/shared/domain/profile';
+import type { LogField, PorphyriaType, TypeLog } from '@/shared/domain/profile';
 
-// Synthetic content, shaped like the signed package. Never real clinical text (RNF-10).
-const ACUTE: readonly LogField[] = [
-  { code: 'abdominal-pain', label: 'Dolor abdominal', kind: 'scale', isPain: true },
-  { code: 'fatigue', label: 'Cansancio', kind: 'scale' },
-  { code: 'nausea', label: 'Náuseas', kind: 'yes-no' },
-];
+// Synthetic content, shaped like the signed package. Never real clinical text (RNF-10). The fields follow
+// RF-16 and the prototype's log (LOG-V2); the codes are stable, because the days store them.
+const ABDOMINAL_PAIN: LogField = { code: 'abdominal-pain', label: 'Dolor abdominal', kind: 'scale' };
+const URINE_COLOR: LogField = { code: 'urine-color', label: 'Color de la orina', kind: 'urine' };
+const FATIGUE: LogField = { code: 'fatigue', label: 'Cansancio', kind: 'yes-no' };
+const BURN: LogField = { code: 'burn-intensity', label: 'Intensidad del ardor', kind: 'scale' };
+const WARNING_SIGNS: LogField = {
+  code: 'warning-signs',
+  label: 'Señales de aviso',
+  caption: 'Tiempo en la luz antes del hormigueo, el ardor o el picor',
+  kind: 'pick',
+  options: [
+    { code: 'lt5', label: 'Menos de 5 min' },
+    { code: '5-15', label: '5 a 15 min' },
+    { code: '15-30', label: '15 a 30 min' },
+    { code: 'gt30', label: 'Más de 30 min' },
+  ],
+};
+const SKIN_PAIN: LogField = { code: 'skin-pain', label: 'Dolor en la piel', kind: 'scale' };
 
-const CUTANEOUS: readonly LogField[] = [
-  { code: 'skin-pain', label: 'Dolor en la piel', kind: 'scale', isPain: true },
-  { code: 'light-hours', label: 'Horas al sol', kind: 'scale' },
-  { code: 'notes', label: 'Notas', kind: 'text' },
-];
-
-export const SYNTHETIC_FIELDS: Record<PorphyriaType, readonly LogField[]> = {
-  AIP: ACUTE,
-  VP: ACUTE,
-  HCP: ACUTE,
-  ADP: ACUTE,
-  'hepatic-general': ACUTE,
-  PCT: CUTANEOUS,
-  CEP: CUTANEOUS,
-  HEP: CUTANEOUS,
-  EPP: CUTANEOUS,
-  XLP: CUTANEOUS,
-  'cutaneous-general': CUTANEOUS,
+// «Luz de hoy»: the minutes are the option's code; «Otro» takes her own number.
+const LIGHT_MINUTES: LogField = {
+  code: 'light-minutes',
+  label: 'Tiempo en la luz',
+  kind: 'minutes',
+  options: [
+    { code: '0', label: 'Nada' },
+    { code: '15', label: '15 min' },
+    { code: '30', label: '30 min' },
+    { code: '60', label: '1 h' },
+    { code: '120', label: '2 h' },
+  ],
+};
+const PROTECTION: LogField = { code: 'light-protection', label: 'Protección', kind: 'yes-no' };
+const LIGHT_WHERE: LogField = {
+  code: 'light-where',
+  label: '¿Dónde fue la luz?',
+  caption: 'Las ventanas dejan pasar la luz',
+  kind: 'pick',
+  options: [
+    { code: 'direct', label: 'Directa' },
+    { code: 'glass', label: 'Por un vidrio' },
+    { code: 'both', label: 'Las dos' },
+  ],
 };
 
+const ANXIETY: LogField = { code: 'anxiety', label: 'Ansiedad', kind: 'scale' };
+
+const ACUTE: TypeLog = {
+  light: null,
+  skin: [],
+  symptoms: [ABDOMINAL_PAIN, URINE_COLOR, FATIGUE],
+  suggestions: [],
+  mood: [ANXIETY],
+  pain: { code: ABDOMINAL_PAIN.code, label: ABDOMINAL_PAIN.label },
+};
+
+const ACUTE_WITH_SKIN: TypeLog = {
+  ...ACUTE,
+  suggestions: [
+    { code: 'limb-pain', label: 'Dolor de espalda, brazos o piernas', kind: 'scale' },
+    { code: 'headache', label: 'Dolor de cabeza', kind: 'scale' },
+  ],
+};
+
+const PROTOPORPHYRIA: TypeLog = {
+  light: [LIGHT_MINUTES, PROTECTION, LIGHT_WHERE],
+  skin: [BURN, WARNING_SIGNS],
+  symptoms: [],
+  suggestions: [{ code: 'itch', label: 'Picor', kind: 'yes-no' }],
+  mood: [ANXIETY],
+  pain: { code: BURN.code, label: BURN.label },
+};
+
+const BLISTERING: TypeLog = {
+  light: [LIGHT_MINUTES, PROTECTION],
+  skin: [SKIN_PAIN],
+  symptoms: [],
+  suggestions: [URINE_COLOR, { code: 'itch-burn', label: 'Picor o ardor', kind: 'yes-no' }, FATIGUE],
+  mood: [ANXIETY],
+  pain: { code: SKIN_PAIN.code, label: SKIN_PAIN.label },
+};
+
+export const SYNTHETIC_LOGS: Record<PorphyriaType, TypeLog> = {
+  AIP: ACUTE,
+  ADP: ACUTE,
+  'hepatic-general': ACUTE,
+  VP: ACUTE_WITH_SKIN,
+  HCP: ACUTE_WITH_SKIN,
+  EPP: PROTOPORPHYRIA,
+  XLP: PROTOPORPHYRIA,
+  CEP: BLISTERING,
+  PCT: BLISTERING,
+  HEP: BLISTERING,
+  'cutaneous-general': BLISTERING,
+};

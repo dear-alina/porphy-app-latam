@@ -1,5 +1,6 @@
 import { ALL_PROFILES, type PorphyriaType } from '@/shared/domain/profile';
-import { greeting, todayLabel } from './greeting';
+import { todayLabel } from '@/shared/domain/date-label';
+import { greeting } from './greeting';
 import { todayFact } from './today-fact';
 
 describe('greeting', () => {

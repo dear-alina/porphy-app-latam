@@ -1,6 +1,6 @@
-import { LogScreen, todayLocal } from '@/features/daily-log';
+import { LogScreen } from '@/features/daily-log';
 
-// Route only: the «Registro» tab mounts today's log.
+// Route only: the «Registro» tab opens on today; the day is chosen inside the screen.
 export default function LogRoute() {
-  return <LogScreen date={todayLocal()} />;
+  return <LogScreen />;
 }

@@ -36,12 +36,27 @@ export const colors = {
   uvMidInk: '#74550A',
   uvHighInk: '#9A3422',
   caution: '#8A5A00',
-  // Daily log legend (RF-19): kept as it was until the log gets its own pass.
-  clear: '#CFE8D5',
-  l0: '#F1EDF5',
-  l1: '#F6D9A8',
-  l2: '#F0A35E',
-  l3: '#C62828',
+  // The calendar of the log (RF-19, D201 of the prototype): each level a soft tint with its own ink, Medium and
+  // High with an edge too, so no level depends on the fill alone. «Otros síntomas» lavender, «Sin síntomas»
+  // a white circle with a grey edge, a day with no entry a dashed edge.
+  calLow: '#FFEAB4',
+  calLowInk: '#6B4E00',
+  calMid: '#FFD78A',
+  calMidInk: '#6B3D00',
+  calMidEdge: '#A87400',
+  calHigh: '#F8DCE1',
+  calHighInk: '#9C172D',
+  calHighEdge: '#9C172D',
+  calOther: '#E6E3F2',
+  calClearEdge: '#8C86A0',
+  lineStrong: '#D9D6E2',
+  // The 0–10 scale fills up to the chosen number with the step of its level.
+  scaleLow: '#FFEAB4',
+  scaleMid: '#FFA505',
+  scaleHigh: '#9C172D',
+  crimson: '#9C172D', // ER, hospital and the period mark; «Borrar»
+  dangerSoft: '#FBE6E9',
+  toast: '#221B47',
 };
 
 export const fonts = {

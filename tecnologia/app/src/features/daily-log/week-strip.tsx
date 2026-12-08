@@ -1,39 +1,104 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/shared/ui/theme';
-import type { DailyLogViewModel as LogViewModel } from './use-daily-log';
+import { Feather } from '@expo/vector-icons';
+import { useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { colors, fonts, sizes } from '@/shared/ui/theme';
+import { DayCircle } from './day-circle';
+import { WEEK_PAGES, daysOfPage, pageOf, type DaySummary, type LocalDate } from './use-log-screen';
 
-const LEVEL_COLOR: Record<LogViewModel['level'], string> = {
-  none: colors.surface,
-  clear: colors.clear,
-  l0: colors.l0,
-  l1: colors.l1,
-  l2: colors.l2,
-  l3: colors.l3,
-};
+const ARROW = 36;
+const PAGES = Array.from({ length: WEEK_PAGES }, (_, i) => i);
 
-// The day's level in words too, so nothing depends only on colour (RNF-19).
-const LEVEL_TEXT: Record<LogViewModel['level'], string> = {
-  none: 'sin registrar',
-  clear: 'sin síntomas',
-  l0: 'dolor 0',
-  l1: 'dolor 1–2',
-  l2: 'dolor 3–5',
-  l3: 'dolor 6–10',
-};
+// The prototype's week strip: 53 pages of seven days, the last one ending today, swiped with the finger or
+// moved with the arrows. Choosing a day on another page (the month, «Volver a hoy») brings its page.
+export function WeekStrip({
+  today,
+  selected,
+  summaryOf,
+  onSelect,
+}: {
+  today: LocalDate;
+  selected: LocalDate;
+  summaryOf: (date: LocalDate) => DaySummary;
+  onSelect: (date: LocalDate) => void;
+}) {
+  const { width } = useWindowDimensions();
+  const pageWidth = Math.max(1, width - sizes.screenPadding * 2 - ARROW * 2 + 12);
+  const list = useRef<FlatList<number>>(null);
+  // The page of the chosen day. When the choice moves to another page (the month, «Volver a hoy») the list
+  // opens again on it; swiping and the arrows only move `page`, so a swipe is never fought.
+  const target = pageOf(selected, today);
+  const [shown, setShown] = useState({ target, page: target });
+  const page = shown.target === target ? shown.page : target;
+  const setPage = (p: number) => setShown({ target, page: p });
 
-export function WeekStrip({ date, level }: { date: string; level: LogViewModel['level'] }) {
+  const go = (next: number) => {
+    const to = Math.max(0, Math.min(WEEK_PAGES - 1, next));
+    setPage(to);
+    list.current?.scrollToIndex({ index: to, animated: true });
+  };
+
+  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageWidth));
+
   return (
-    <View style={styles.row} accessibilityLabel={`Día ${date}`}>
-      <View testID="day-dot" style={[styles.dot, { backgroundColor: LEVEL_COLOR[level] }]} />
-      <Text style={styles.date}>
-        {date} · {LEVEL_TEXT[level]}
-      </Text>
+    <View style={styles.week}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Semana anterior" accessibilityState={{ disabled: page <= 0 }} disabled={page <= 0} onPress={() => go(page - 1)} style={[styles.arrow, page <= 0 && styles.arrowOff]}>
+        <Feather name="chevron-left" size={18} color={colors.primary} />
+      </Pressable>
+      <FlatList
+        key={`${today}:${target}`}
+        ref={list}
+        data={PAGES}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(p) => String(p)}
+        getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
+        initialScrollIndex={target}
+        initialNumToRender={1}
+        windowSize={3}
+        onMomentumScrollEnd={onScrollEnd}
+        style={{ width: pageWidth }}
+        renderItem={({ item: p }) => (
+          <View style={[styles.page, { width: pageWidth }]}>
+            {daysOfPage(p, today).map(({ date, day, initial, today: isToday }) => {
+              const s = summaryOf(date);
+              const on = date === selected;
+              return (
+                <Pressable
+                  key={date}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.spoken}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => onSelect(date)}
+                  style={styles.day}
+                >
+                  <Text style={styles.dow}>{initial}</Text>
+                  <DayCircle day={day} level={s.level} er={s.er} hospital={s.hospital} selected={on} bold={isToday} />
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Semana siguiente"
+        accessibilityState={{ disabled: page >= WEEK_PAGES - 1 }}
+        disabled={page >= WEEK_PAGES - 1}
+        onPress={() => go(page + 1)}
+        style={[styles.arrow, page >= WEEK_PAGES - 1 && styles.arrowOff]}
+      >
+        <Feather name="chevron-right" size={18} color={colors.primary} />
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
-  date: { fontSize: 16, color: colors.text },
+  week: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -6 },
+  arrow: { width: ARROW, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  arrowOff: { opacity: 0.25 },
+  page: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 2 },
+  day: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, paddingBottom: 8, minHeight: 44 },
+  dow: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 14, color: colors.muted },
 });

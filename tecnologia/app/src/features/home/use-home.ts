@@ -3,7 +3,8 @@ import { todayLocal, useDailyLog, useLoggedCount } from '@/features/daily-log';
 import { lightFact, useTodaysLight } from '@/features/light';
 import { useServices } from '@/platform/use-services';
 import { isLightType } from '@/shared/domain/light';
-import { greeting, todayLabel } from './greeting';
+import { todayLabel } from '@/shared/domain/date-label';
+import { greeting } from './greeting';
 import { todayFact } from './today-fact';
 
 // The home screen (RF-12): the greeting, the «Hoy» card with its one fact, Porphy with the total of days

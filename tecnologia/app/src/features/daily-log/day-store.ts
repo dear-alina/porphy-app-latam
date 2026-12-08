@@ -1,14 +1,15 @@
 import type { KeyValue } from '@/platform/key-value';
 import type { DocMeta, LocalDb, ServerResult, Unsubscribe } from '@/platform/local-db';
-import { isLogged, type DailyEntry, type LocalDate } from './daily-entry';
+import { isLogged, normalizeDay, type DailyEntry, type LocalDate } from './daily-entry';
 
 // The document also says when and on which phone it changed, so the newest phone wins (RNF-14).
-type StoredDay = DailyEntry & { updatedAt: number; deviceId: string };
+type StoredDay = Omit<DailyEntry, 'period'> & { period?: boolean; updatedAt: number; deviceId: string };
 
 export type Reconciled = 'none' | 'accepted' | 'rejected';
 
-function toEntry({ entryDate, symptoms, values, mood, erVisit, hospitalStay }: StoredDay): DailyEntry {
-  return { entryDate, symptoms, values, mood, erVisit, hospitalStay };
+// `period` arrived with the full log: a day saved before it reads as false.
+function toEntry(stored: StoredDay): DailyEntry {
+  return normalizeDay(stored);
 }
 
 export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId: string, now: () => number) {
@@ -23,6 +24,13 @@ export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId:
     kv.remove(journal(date));
     const kept = stored !== null && stored.updatedAt === written.updatedAt && stored.deviceId === written.deviceId;
     return { result: kept ? 'accepted' : 'rejected', written: toEntry(written) };
+  };
+
+  // The date is the id: saving the same day twice leaves one day (ADR-001).
+  const save = (day: DailyEntry): Promise<ServerResult> => {
+    const stored: StoredDay = { ...day, updatedAt: now(), deviceId };
+    kv.set(journal(day.entryDate), stored); // in case the app closes before uploading
+    return db.set(path(day.entryDate), stored).server;
   };
 
   return {
@@ -42,12 +50,46 @@ export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId:
         onError,
       );
     },
-    // The date is the id: saving the same day twice leaves one day (ADR-001).
-    save(day: DailyEntry): Promise<ServerResult> {
-      const stored: StoredDay = { ...day, updatedAt: now(), deviceId };
-      kv.set(journal(day.entryDate), stored); // in case the app closes before uploading
-      return db.set(path(day.entryDate), stored).server;
+    // Every saved day, for the calendar, the chosen day's line and a field's history. A year is about 365
+    // small documents in the cache, so it is observed whole.
+    observeAll(listener: (days: readonly DailyEntry[]) => void, onError: (error: Error) => void): Unsubscribe {
+      return db.observeCollection<StoredDay>(days, (docs) => listener([...docs.values()].map(toEntry)), onError);
     },
+    // «Borrar con todo su historial»: every saved day that has the code is saved again without it. Reads the
+    // collection once; works without network, the writes upload with the copy in the cloud.
+    removeValueEverywhere(code: string): Promise<number> {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        let unsubscribe: Unsubscribe | null = null;
+        const stop = () => {
+          if (unsubscribe) unsubscribe();
+        };
+        unsubscribe = db.observeCollection<StoredDay>(
+          days,
+          (docs) => {
+            if (done) return;
+            done = true;
+            let changed = 0;
+            for (const stored of docs.values()) {
+              if (!(code in stored.values)) continue;
+              const values = { ...stored.values };
+              delete values[code];
+              void save({ ...toEntry(stored), values });
+              changed += 1;
+            }
+            setTimeout(stop, 0); // the first snapshot can arrive before observeCollection returns
+            resolve(changed);
+          },
+          (error) => {
+            done = true;
+            setTimeout(stop, 0);
+            reject(error);
+          },
+        );
+        if (done) stop();
+      });
+    },
+    save,
     clear(date: LocalDate): Promise<ServerResult> {
       kv.remove(journal(date));
       return db.remove(path(date)).server; // "Undo" on a day that did not exist

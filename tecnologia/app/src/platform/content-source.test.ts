@@ -34,4 +34,44 @@ describe('memory content source', () => {
   it('gives the person a readable version, not the identifier', () => {
     expect(content.legalTexts().versionLabel).toBe('provisional · diciembre de 2026');
   });
+
+  it('gives the acute types their three fields, no light and no skin (RF-16)', () => {
+    const aip = content.logFor('AIP');
+    expect(aip.symptoms.map((f) => f.label)).toEqual(['Dolor abdominal', 'Color de la orina', 'Cansancio']);
+    expect(aip.light).toBeNull();
+    expect(aip.skin).toEqual([]);
+    expect(aip.pain?.code).toBe('abdominal-pain');
+    expect(aip.suggestions).toEqual([]);
+    expect(content.logFor('hepatic-general')).toEqual(aip);
+  });
+
+  it('suggests pain beyond the belly and headache in VP', () => {
+    expect(content.logFor('VP').suggestions.map((f) => f.label)).toEqual(['Dolor de espalda, brazos o piernas', 'Dolor de cabeza']);
+  });
+
+  it('asks EPP the burn, the warning signs and where the light was', () => {
+    const epp = content.logFor('EPP');
+    expect(epp.skin.map((f) => f.code)).toEqual(['burn-intensity', 'warning-signs']);
+    expect(epp.skin[1].options?.[0].label).toBe('Menos de 5 min');
+    expect(epp.light?.map((f) => f.code)).toEqual(['light-minutes', 'light-protection', 'light-where']);
+    expect(epp.pain?.code).toBe('burn-intensity');
+    expect(epp.suggestions.map((f) => f.label)).toEqual(['Picor']);
+    expect(content.logFor('XLP')).toEqual(epp);
+  });
+
+  it('asks PCT and the cutaneous family the skin pain and the light, without the glass', () => {
+    for (const type of ['PCT', 'cutaneous-general'] as const) {
+      const log = content.logFor(type);
+      expect(log.skin.map((f) => f.code)).toEqual(['skin-pain']);
+      expect(log.light?.map((f) => f.code)).toEqual(['light-minutes', 'light-protection']);
+      expect(log.suggestions.map((f) => f.label)).toEqual(['Color de la orina', 'Picor o ardor', 'Cansancio']);
+    }
+  });
+
+  it('knows the codes of every type, so a type change keeps what was logged', () => {
+    const codes = content.allLogCodes();
+    for (const code of ['abdominal-pain', 'burn-intensity', 'skin-pain', 'light-where', 'anxiety']) expect(codes.has(code)).toBe(true);
+    expect(codes.has('headache')).toBe(false); // a suggestion becomes a field only when she adds it
+  });
 });
+

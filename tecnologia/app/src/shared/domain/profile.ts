@@ -3,20 +3,46 @@ export type PorphyriaType = 'AIP' | 'VP' | 'HCP' | 'ADP' | 'PCT' | 'CEP' | 'HEP'
 
 export const ALL_PROFILES: readonly PorphyriaType[] = ['AIP', 'VP', 'HCP', 'ADP', 'PCT', 'CEP', 'HEP', 'EPP', 'XLP', 'hepatic-general', 'cutaneous-general'];
 
-export type FieldKind = 'scale' | 'yes-no' | 'text';
+// How a field is logged: 0 to 10, yes or no, one option out of a few, a urine color (0–19, see urine.ts)
+// or minutes in the light (a few options and «Otro», which takes her own number).
+export type FieldKind = 'scale' | 'yes-no' | 'pick' | 'urine' | 'minutes';
 
-// A log field as the content package sends it.
+export type FieldOption = { readonly code: string; readonly label: string };
+
+// A log field as the content package sends it. `pick` and `minutes` carry their options: a pick's code,
+// or the minutes as text ('0', '15', ...), is what the day stores.
 export type LogField = {
   readonly code: string;
   readonly label: string;
   readonly kind: FieldKind;
-  readonly isPain?: boolean;
+  readonly caption?: string; // a short line under the name
+  readonly options?: readonly FieldOption[];
 };
 
-// A field the person created (RF-17).
-export type OwnField = { readonly code: string; readonly label: string; readonly kind: FieldKind; readonly archived: boolean };
+// A field the person created (RF-17), kept with the account in patients/{uid}/fields/{code}. `onlyDay`:
+// shown only that day; `archived`: no longer asked, what was logged stays.
+export type OwnField = {
+  readonly code: string;
+  readonly label: string;
+  readonly kind: FieldKind;
+  readonly block: 'symptoms' | 'mood';
+  readonly onlyDay: string | null; // YYYY-MM-DD
+  readonly archived: boolean;
+  readonly createdAt: number;
+};
 
-export type Profile = { readonly type: PorphyriaType; readonly ownFields: readonly OwnField[] };
+// What the log asks a type, as the content package sends it (RF-16, RNF-17). `light` is null for the types
+// without «Luz de hoy»; `pain` is the field that gives the day its color (RF-19).
+export type TypeLog = {
+  readonly light: readonly LogField[] | null;
+  readonly skin: readonly LogField[]; // the «Piel» section; empty in the acute types
+  readonly symptoms: readonly LogField[];
+  readonly suggestions: readonly LogField[]; // «Sugeridos» in «Añadir un síntoma»
+  readonly mood: readonly LogField[]; // under the faces, behind «Más»
+  readonly pain: { readonly code: string; readonly label: string } | null;
+};
+
+export type Profile = { readonly type: PorphyriaType };
 
 // The nine types and the two families a person without a diagnosis can choose (RF-02, RF-03).
 export type DiagnosedType = Exclude<PorphyriaType, 'hepatic-general' | 'cutaneous-general'>;
