@@ -126,7 +126,7 @@ describe('home', () => {
     await openHome(person('VP').services);
     expect(screen.getByText('Accesos rápidos')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Luz del día/ })));
-    expect(await screen.findByText('Índice UV 7 · Alto hoy')).toBeTruthy();
+    expect(await screen.findByText('Hoy · cerca de Lima')).toBeTruthy();
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Volver' })));
     expect(await screen.findByText('Buenos días, Ana.')).toBeTruthy();

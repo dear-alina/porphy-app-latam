@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useProfile } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
-import { isLightType, showsUvIndex, type LightReading } from '@/shared/domain/light';
+import { isLightType, showsUvIndex, UV_LEVEL_LABEL, uvLevel, type LightReading, type UvLevel } from '@/shared/domain/light';
+import { colors } from '@/shared/ui/theme';
 import {
+  agoText,
   dayFraction,
+  hourDetail,
   hourLevels,
   isTodays,
-  lastReadingText,
-  lightTitle,
-  peakText,
+  levelInfo,
+  LOW_NOTE,
   placeText,
+  refreshWaitMinutes,
+  summaryLine,
   updatedText,
+  UV_LEVELS,
+  type HourDetail,
   type HourLevel,
 } from './light-level';
 
@@ -71,6 +77,7 @@ export function useTodaysLight() {
   let state: TodaysLight;
   if (!applies) state = { status: 'hidden' };
   else if (result?.attempt === attempt) state = result.state;
+  else if (result?.state.status === 'fresh') state = result.state; // «Actualizar» keeps today's reading in view
   else {
     const last = attempt === 0 ? keyValue.get<Stored>(LAST_LIGHT_KEY) : null;
     state = last && isTodays(last.reading, new Date(clock.now())) ? { status: 'fresh', ...last } : { status: 'loading' };
@@ -85,59 +92,119 @@ export function useTodaysLight() {
   return { state, showsIndex: showsUvIndex(type), retry, activate };
 }
 
+const LEVEL_SWATCH: Record<UvLevel, string> = { low: colors.uvLow, moderate: colors.uvMid, high: colors.uvHigh };
+
+// The clock, read on every render and at least every 30 s, so «hace N min» and the wait of «Actualizar»
+// move on their own.
+function useNow(clock: { now: () => number }): number {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return clock.now();
+}
+
 export type LightScreenViewModel = {
   status: TodaysLight['status'];
   showsIndex: boolean;
-  title: string;
-  peak: { text: string; level: LightReading['level'] } | null;
+  // «Hoy · cerca de Lima», or «Última lectura · cerca de Lima» when it could not be updated.
   place: string | null;
-  hours: HourLevel[] | null;
-  now: number;
-  notes: string[];
-  updated: string | null;
-  stale: string | null;
+  main: { uvMax: number; level: UvLevel; levelText: string } | null;
+  summary: string | null; // the maximum and the high stretch, or the old reading's time
+  lowNote: string | null;
+  visibleLightNote: string | null; // EPP and XLP
+  ago: string | null;
+  refresh: { label: string; disabled: boolean } | null;
+  hours: HourLevel[] | null; // the strip; null without today's reading or for EPP and XLP
+  now: number; // where the «now» mark goes, from 0 to 1
+  hour: number;
+  detail: HourDetail | null;
+  levels: { value: UvLevel; label: string; swatch: string }[];
+  level: UvLevel;
+  levelInfo: { title: string; body: string; extra: string | null } | null;
+  setHour: (hour: number) => void;
+  previousHour: () => void;
+  nextHour: () => void;
+  setLevel: (level: UvLevel) => void;
+  onRefresh: () => void;
   retry: () => void;
   activate: () => Promise<void>;
 };
 
-// The «Luz del día» screen: what to show for each state and type. EPP and XLP never get a number or a level.
+// The «Luz del día» screen: what to show for each state and type. EPP and XLP never get a number, a level,
+// the strip or the levels of today. Nothing ever says an hour is safe.
 export function useTodaysLightScreen(): LightScreenViewModel {
   const { clock } = useServices();
   const { state, showsIndex, retry, activate } = useTodaysLight();
-  const now = new Date(clock.now());
-  const base = { status: state.status, showsIndex, peak: null, place: null, hours: null, now: dayFraction(now), notes: [], updated: null, stale: null, retry, activate };
+  const nowMs = useNow(clock);
+  const now = new Date(nowMs);
+  const nowHour = now.getHours();
+  const [hour, setHourState] = useState(nowHour); // starts at the current hour
+  const [chosenLevel, setLevel] = useState<UvLevel | null>(null); // starts at the current hour's level
 
-  if (state.status === 'fresh') {
-    const { reading } = state;
-    if (!showsIndex) {
-      return {
-        ...base,
-        title: 'Luz de hoy',
-        place: placeText(state.place),
-        notes: ['Ningún pronóstico mide la luz visible que afecta en la EPP y la XLP, así que aquí no le ponemos un nivel.'],
-        updated: updatedText(reading.fetchedAt, now),
-      };
-    }
-    const low = reading.level === 'low';
+  const reading = state.status === 'fresh' || state.status === 'stale' ? state.reading : null;
+  const today = state.status === 'fresh' && reading !== null;
+  const level = chosenLevel ?? (reading ? uvLevel(reading.hourly[nowHour] ?? 0) : 'low');
+  const wait = reading ? refreshWaitMinutes(reading.fetchedAt, nowMs) : 0;
+  const setHour = (next: number) => setHourState(Math.min(23, Math.max(0, Math.round(next))));
+
+  const base: LightScreenViewModel = {
+    status: state.status,
+    showsIndex,
+    place: null,
+    main: null,
+    summary: null,
+    lowNote: null,
+    visibleLightNote: null,
+    ago: null,
+    refresh: null,
+    hours: null,
+    now: dayFraction(now),
+    hour,
+    detail: null,
+    levels: UV_LEVELS.map((value) => ({ value, label: UV_LEVEL_LABEL[value], swatch: LEVEL_SWATCH[value] })),
+    level,
+    levelInfo: null,
+    setHour,
+    previousHour: () => setHourState((h) => Math.max(0, h - 1)),
+    nextHour: () => setHourState((h) => Math.min(23, h + 1)),
+    setLevel,
+    // Asks for the light again, without the saved reading, once 15 minutes passed since the data.
+    onRefresh: () => {
+      if (today && wait === 0) retry();
+    },
+    retry,
+    activate,
+  };
+  if (!reading || (state.status !== 'fresh' && state.status !== 'stale')) return base;
+
+  const place = `${today ? 'Hoy' : 'Última lectura'} · ${placeText(state.place)}`;
+  const main = showsIndex ? { uvMax: reading.uvMax, level: reading.level, levelText: UV_LEVEL_LABEL[reading.level] } : null;
+  const lowNote = showsIndex && reading.level === 'low' ? LOW_NOTE : null;
+  const visibleLightNote = showsIndex ? null : 'Ningún pronóstico mide la luz visible que afecta en la EPP y la XLP, así que aquí no le ponemos un nivel.';
+
+  if (!today) {
     return {
       ...base,
-      title: lightTitle(reading),
-      peak: { text: peakText(reading), level: reading.peak.level },
-      place: placeText(state.place),
-      hours: hourLevels(reading.hourly),
-      notes: [low ? 'Un índice UV bajo no es lo mismo que no reaccionar. Pronóstico de Open-Meteo.' : 'Pronóstico de Open-Meteo.'],
-      updated: updatedText(reading.fetchedAt, now),
+      place,
+      main,
+      lowNote,
+      visibleLightNote,
+      summary: `Sin conexión. ${updatedText(reading.fetchedAt, now)} · puede haber cambiado.`,
     };
   }
-  if (state.status === 'stale') {
-    const last = showsIndex ? `Sin conexión. Última lectura: ${lastReadingText(state.reading)}.` : 'Sin conexión.';
-    return {
-      ...base,
-      title: 'Luz sin actualizar hoy',
-      place: placeText(state.place),
-      stale: last,
-      updated: `${updatedText(state.reading.fetchedAt, now)} · puede haber cambiado`,
-    };
-  }
-  return { ...base, title: 'Luz de hoy' };
+  return {
+    ...base,
+    place,
+    main,
+    lowNote,
+    visibleLightNote,
+    summary: showsIndex ? summaryLine(reading) : null,
+    ago: agoText(reading.fetchedAt, now),
+    refresh: showsIndex ? { label: wait === 0 ? 'Actualizar' : `Actualizar en ${wait} min`, disabled: wait > 0 } : null,
+    hours: showsIndex ? hourLevels(reading.hourly) : null,
+    detail: showsIndex ? hourDetail(reading, hour, nowHour) : null,
+    levelInfo: showsIndex ? levelInfo(reading, level) : null,
+  };
 }

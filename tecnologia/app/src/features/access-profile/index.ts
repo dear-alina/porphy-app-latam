@@ -5,6 +5,7 @@ import { createPatientProfileStore } from './patient-profile-store';
 import { createProfileStore } from './profile-store';
 
 export { createPatientProfileStore } from './patient-profile-store';
+export { createProfileStore } from './profile-store';
 
 // What other features may use from access-profile. A type change (RF-04) re-renders whoever uses it.
 export function useProfile(): Profile {

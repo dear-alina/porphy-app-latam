@@ -3,13 +3,17 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import AppTabs from '@/app/(app)/_layout';
 import CareRoute from '@/app/(app)/care';
+import HomeRoute from '@/app/(app)/home';
 import ProfileRoute from '@/app/(app)/profile';
 import { RootNavigator } from '@/app/_layout';
 import Index from '@/app/index';
+import { createMemoryLocation } from '@/platform/location.memory';
 import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices, syntheticProfile, type MemoryServices } from '@/platform/services.memory';
+import type { PatientProfile, PorphyriaType } from '@/shared/domain/profile';
 
 const UID = 'synthetic-patient-01';
+const clock = { now: () => new Date(2026, 11, 4, 9, 0).getTime() };
 
 function routes(services: MemoryServices) {
   const label = (text: string) =>
@@ -26,7 +30,7 @@ function routes(services: MemoryServices) {
     },
     index: Index,
     '(app)/_layout': AppTabs,
-    '(app)/home': label('Pantalla de inicio'),
+    '(app)/home': HomeRoute,
     '(app)/log': label('Registro del día'),
     '(app)/care': CareRoute,
     '(app)/profile': ProfileRoute,
@@ -40,38 +44,112 @@ async function openTab(services: MemoryServices, name: RegExp) {
   await act(async () => fireEvent.press(await screen.findByRole('button', { name })));
 }
 
-function ana() {
-  const services = createMemoryServices({ type: 'cutaneous-general' });
-  services.localDb.seed(`patients/${UID}`, { ...syntheticProfile('cutaneous-general'), givenNames: 'Ana', familyNames: 'Quispe' });
-  return services;
+// Ana, with `days` days logged in November.
+function ana(type: PorphyriaType = 'cutaneous-general', days = 0) {
+  const location = createMemoryLocation();
+  const services = createMemoryServices({ type, clock, location });
+  services.localDb.seed(`patients/${UID}`, { ...syntheticProfile(type), givenNames: 'Ana', familyNames: 'Quispe' });
+  for (let i = 1; i <= days; i++) {
+    const date = new Date(2026, 10, i).toISOString().slice(0, 10);
+    services.localDb.seed(`patients/${UID}/days/${date}`, { entryDate: date, symptoms: 'none', values: {}, mood: null, erVisit: false, hospitalStay: false, updatedAt: 1, deviceId: 'd' });
+  }
+  return { services, location };
+}
+
+function savedProfile(services: MemoryServices): PatientProfile | null {
+  let profile: PatientProfile | null = null;
+  services.localDb.observeDoc<PatientProfile>(`patients/${UID}`, (p) => (profile = p), () => {})();
+  return profile;
+}
+
+async function changeTo(label: string) {
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cambiar' })));
+  await act(async () => fireEvent.press(screen.getByRole('radio', { name: label })));
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Guardar' })));
 }
 
 describe('profile and care tabs', () => {
-  it('Perfil shows the name and the family without a diagnosis', async () => {
-    await openTab(ana(), /Perfil/);
+  it('Perfil shows the name and, in the type card, the family without a diagnosis with «Cambiar»', async () => {
+    await openTab(ana().services, /Perfil/);
     expect(screen.getByText('Ana Quispe')).toBeTruthy();
+    expect(screen.getByText('Tu tipo de porfiria')).toBeTruthy();
     expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cambiar' })).toBeTruthy();
   });
 
   it('a diagnosed type shows its code and name', async () => {
-    await openTab(createMemoryServices({ type: 'PCT' }), /Perfil/);
+    await openTab(createMemoryServices({ type: 'PCT', clock }), /Perfil/);
     expect(screen.getByText('PCT · Porfiria cutánea tarda')).toBeTruthy();
   });
 
   it('«Cerrar sesión» goes back to sign-in and the tabs are out of reach; the data stays', async () => {
-    const services = ana();
+    const { services } = ana();
     await openTab(services, /Perfil/);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' })));
     expect(screen.getByText('Entrar a PorphyApp')).toBeTruthy();
     expect(screen.queryByText('Ana Quispe')).toBeNull();
 
     await act(() => services.session.signInWithGoogle());
-    expect(await screen.findByText('Pantalla de inicio')).toBeTruthy();
+    expect(await screen.findByText('Buenos días, Ana.')).toBeTruthy();
   });
 
   it('Cuidados says what it is for', async () => {
-    await openTab(ana(), /Cuidados/);
+    await openTab(ana().services, /Cuidados/);
     expect(screen.getByRole('header', { name: 'Cuidados' })).toBeTruthy();
     expect(screen.getByText('Aquí vas a tener tus tratamientos y recordatorios.')).toBeTruthy();
+  });
+});
+
+describe('changing the type from Perfil', () => {
+  it('the list has the groups, the warning and the current type marked; «Guardar» waits for another type', async () => {
+    await openTab(ana().services, /Perfil/);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cambiar' })));
+    expect(screen.getByText('Cambiar tu tipo')).toBeTruthy();
+    expect(screen.getByText('Cambiar el tipo cambia lo que ves en el Registro y en la Luz del día. Tus días registrados no se borran.')).toBeTruthy();
+    for (const group of ['Con diagnóstico · agudas', 'Con diagnóstico · cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(11);
+    expect(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('button', { name: 'Guardar' }).props.accessibilityState.disabled).toBe(true);
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cancelar' })));
+    expect(screen.queryByText('Cambiar tu tipo')).toBeNull();
+    expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
+    expect(screen.queryByText('Listo, guardamos tu tipo.')).toBeNull();
+  });
+
+  it('Ana passes to PCT: the card, the saved profile and the type change; the light and her 12 days stay', async () => {
+    const { services } = ana('cutaneous-general', 12);
+    await openTab(services, /Perfil/);
+    await changeTo('PCT · Porfiria cutánea tarda');
+
+    expect(screen.getByText('PCT · Porfiria cutánea tarda')).toBeTruthy();
+    expect(screen.getByText('Listo, guardamos tu tipo.')).toBeTruthy();
+    expect(screen.getByText('La Luz del día aparece en el Inicio, con el índice UV de tu zona.')).toBeTruthy();
+    expect(savedProfile(services)?.porphyria).toEqual({ diagnosed: true, type: 'PCT', year: null, tests: [] });
+    expect(savedProfile(services)?.givenNames).toBe('Ana');
+    expect(services.keyValue.get('profile.type')).toBe('PCT');
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
+    expect(await screen.findByText('12 días registrados')).toBeTruthy();
+    expect(screen.getByText('Luz del día')).toBeTruthy();
+  });
+
+  it('a person with PCT passes to AIP: the light leaves home and the location is not asked again', async () => {
+    const { services, location } = ana('PCT');
+    await openTab(services, /Perfil/);
+    await changeTo('AIP · Porfiria aguda intermitente');
+    expect(screen.getByText('En el Inicio ya no aparece la Luz del día, y la app no pide tu ubicación.')).toBeTruthy();
+    const calls = location.calls;
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
+    expect(await screen.findByText('Tu registro está aquí cuando lo necesites.')).toBeTruthy();
+    expect(screen.queryByText('Luz del día')).toBeNull();
+    expect(location.calls).toBe(calls);
+  });
+
+  it('passing to EPP says the light shows without an index', async () => {
+    await openTab(ana('PCT').services, /Perfil/);
+    await changeTo('EPP · Protoporfiria eritropoyética');
+    expect(screen.getByText('La Luz del día aparece, sin índice ni nivel: explica por qué.')).toBeTruthy();
   });
 });

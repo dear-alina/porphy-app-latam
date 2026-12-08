@@ -44,7 +44,8 @@ export function TextField({ label, style, inputRef, onFocus, onBlur, editable = 
   );
 }
 
-type Option<T extends string> = { value: T; label: string };
+// `swatch`: a color square before the label, always with its name (never the color alone).
+type Option<T extends string> = { value: T; label: string; swatch?: string };
 
 // One answer out of a few: a lavender track, the chosen segment in indigo with its check.
 export function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: readonly Option<T>[]; value: T | null; onChange: (v: T) => void }) {
@@ -60,6 +61,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             onPress={() => onChange(o.value)}
             style={[styles.segment, i > 0 && styles.segmentDivider, on && styles.segmentOn]}>
             {on && <Feather name="check" size={14} color={colors.onPrimary} />}
+            {o.swatch && <View style={[styles.swatch, { backgroundColor: o.swatch }]} />}
             <Text style={[type.control, styles.segmentText, on && styles.segmentTextOn]}>{o.label}</Text>
           </Pressable>
         );
@@ -233,6 +235,7 @@ const styles = StyleSheet.create({
   segment: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 10 },
   segmentDivider: { borderLeftWidth: 1, borderLeftColor: colors.line },
   segmentOn: { backgroundColor: colors.primary },
+  swatch: { width: 10, height: 10, borderRadius: 3 },
   segmentText: { textAlign: 'center', color: colors.text },
   segmentTextOn: { color: colors.onPrimary },
   chip: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

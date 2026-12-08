@@ -12,6 +12,12 @@ export type LightReading = {
   readonly uvMax: number;
   readonly level: UvLevel;
   readonly hourly: readonly number[]; // 24 local hours, 00:00 to 23:00
+  // The hourly detail, parallel to `hourly`. Optional: a reading saved before it existed still shows,
+  // without the detail.
+  readonly hourlyClearSky?: readonly number[]; // the index with a clear sky
+  readonly hourlyCloudCover?: readonly number[]; // %
+  readonly hourlyTemperature?: readonly number[]; // °C
+  readonly hourlyIsDay?: readonly boolean[];
   readonly peak: { readonly level: UvLevel; readonly from: string; readonly to: string };
   readonly source: string;
   readonly fetchedAt: string; // ISO 8601, UTC

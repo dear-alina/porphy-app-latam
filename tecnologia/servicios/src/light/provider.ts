@@ -14,6 +14,14 @@ export type LightReading = {
   level: UvLevel;
   /** Index for each local hour, 00:00 to 23:00, with one decimal. */
   hourly: number[];
+  /** For each hour, the index with a clear sky, with one decimal. */
+  hourlyClearSky: number[];
+  /** For each hour, the cloud cover in %. */
+  hourlyCloudCover: number[];
+  /** For each hour, the temperature at 2 m in °C, with one decimal. */
+  hourlyTemperature: number[];
+  /** For each hour, whether it is day. */
+  hourlyIsDay: boolean[];
   /** Stretch of the day's highest level, in local hours ("10:00" to "15:00"). */
   peak: { level: UvLevel; from: string; to: string };
   source: string;
@@ -52,17 +60,28 @@ export function peakOf(hourly: number[]): LightReading['peak'] {
   return { level: top, from: hour(first), to: hour(last + 1) };
 }
 
+/** The hourly detail besides the index: four lists of 24 values, parallel to `hourly`. */
+export type HourlyDetail = {
+  clearSky: number[];
+  cloudCover: number[];
+  temperature: number[];
+  isDay: boolean[];
+};
+
+const oneDecimal = (value: number) => Math.round(value * 10) / 10;
+
 /** Builds the reading from the 24 hours, so every provider computes it the same way. */
 export function buildReading(input: {
   cell: Cell;
   date: string;
   timezone: string;
   hourly: number[];
+  detail: HourlyDetail;
   uvMax?: number;
   source: string;
   fetchedAt: Date;
 }): LightReading {
-  const hourly = input.hourly.map((value) => Math.round(value * 10) / 10);
+  const hourly = input.hourly.map(oneDecimal);
   const uvMax = Math.round(input.uvMax ?? Math.max(...hourly));
   return {
     cell: input.cell,
@@ -71,6 +90,10 @@ export function buildReading(input: {
     uvMax,
     level: uvLevel(uvMax),
     hourly,
+    hourlyClearSky: input.detail.clearSky.map(oneDecimal),
+    hourlyCloudCover: input.detail.cloudCover.map(Math.round),
+    hourlyTemperature: input.detail.temperature.map(oneDecimal),
+    hourlyIsDay: input.detail.isDay,
     peak: peakOf(hourly),
     source: input.source,
     fetchedAt: input.fetchedAt.toISOString(),

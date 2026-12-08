@@ -2,12 +2,13 @@ import { cellKey, type Cell } from './cell';
 import { localDate } from './local-date';
 import type { LightProvider, LightReading } from './provider';
 
-export const CACHE_TTL_MS = 60 * 60 * 1000;
+// 15 min, the same wait as the app's «Actualizar» button.
+export const CACHE_TTL_MS = 15 * 60 * 1000;
 
 type Entry = { expiresAt: number; reading: Promise<LightReading> };
 
 /**
- * In-memory cache by `cell|date`, with a 1 h TTL. It keeps the in-flight promise, so requests that arrive at the
+ * In-memory cache by `cell|date`, with a 15 min TTL. It keeps the in-flight promise, so requests that arrive at the
  * same time share a single provider query. A failed query is forgotten at once and the next request tries again.
  */
 export function createCachedProvider(

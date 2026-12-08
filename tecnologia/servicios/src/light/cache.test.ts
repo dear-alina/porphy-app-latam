@@ -14,7 +14,23 @@ describe('cache by cell and day', () => {
     expect(new Set(readings).size).toBe(1);
   });
 
-  it('within the hour it answers from the cache, then queries again', async () => {
+  it('the TTL is 15 minutes', () => {
+    expect(CACHE_TTL_MS).toBe(15 * 60 * 1000);
+  });
+
+  it('after 16 minutes it queries the provider again', async () => {
+    let at = new Date('2026-12-04T14:00:00Z');
+    const fake = createFakeProvider({ now: () => at });
+    const cached = createCachedProvider(fake, { now: () => at });
+
+    await cached.today(lima);
+    at = new Date(at.getTime() + 16 * 60 * 1000);
+    const reading = await cached.today(lima);
+    expect(fake.calls).toBe(2);
+    expect(reading.fetchedAt).toBe(at.toISOString());
+  });
+
+  it('within the TTL it answers from the cache, then queries again', async () => {
     let at = new Date('2026-12-04T14:00:00Z');
     const fake = createFakeProvider({ now: () => at });
     const cached = createCachedProvider(fake, { now: () => at });

@@ -27,7 +27,7 @@ paths:
       summary: La luz de hoy para una zona
       description: |
         Redondea `lat` y `lon` a una celda de 0,1° (unos 10 km) antes de cualquier otro uso y devuelve la luz de
-        hoy de esa celda. Las respuestas se guardan en caché por celda y por fecha local durante una hora, así que
+        hoy de esa celda. Las respuestas se guardan en caché por celda y por fecha local durante 15 minutos, así que
         muchas personas de la misma zona generan una sola consulta al proveedor.
       parameters:
         - name: lat
@@ -102,7 +102,7 @@ components:
       description: Bajo de 0 a 2, moderado de 3 a 5 y alto de 6 o más.
     LightReading:
       type: object
-      required: [cell, date, timezone, uvMax, level, hourly, peak, source, fetchedAt]
+      required: [cell, date, timezone, uvMax, level, hourly, hourlyClearSky, hourlyCloudCover, hourlyTemperature, hourlyIsDay, peak, source, fetchedAt]
       properties:
         cell:
           type: object
@@ -139,6 +139,37 @@ components:
           items:
             type: number
             minimum: 0
+        hourlyClearSky:
+          type: array
+          description: Índice UV de cada hora con cielo despejado, paralelo a `hourly`.
+          minItems: 24
+          maxItems: 24
+          items:
+            type: number
+            minimum: 0
+        hourlyCloudCover:
+          type: array
+          description: Nubes de cada hora, en %, paralelo a `hourly`.
+          minItems: 24
+          maxItems: 24
+          items:
+            type: integer
+            minimum: 0
+            maximum: 100
+        hourlyTemperature:
+          type: array
+          description: Temperatura de cada hora a 2 m, en °C, paralelo a `hourly`.
+          minItems: 24
+          maxItems: 24
+          items:
+            type: number
+        hourlyIsDay:
+          type: array
+          description: Si cada hora es de día, paralelo a `hourly`.
+          minItems: 24
+          maxItems: 24
+          items:
+            type: boolean
         peak:
           type: object
           description: Tramo del nivel más alto del día, en horas locales.

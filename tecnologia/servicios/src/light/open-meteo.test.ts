@@ -31,7 +31,30 @@ describe('Open-Meteo provider', () => {
       fetchedAt: '2026-12-04T14:12:00.000Z',
     });
     expect(reading.hourly).toHaveLength(24);
-    expect(reading.hourly[12]).toBe(8.5);
+    expect(reading.hourly[12]).toBe(9.3);
+  });
+
+  it('adds the hourly detail as four lists of 24, and `hourly` stays a list of indexes', async () => {
+    const fetch = respondWith(lima);
+    const reading = await createOpenMeteoProvider({ fetch: fetch as unknown as typeof globalThis.fetch, now: () => fetchedAt }).today(cell);
+
+    for (const list of [reading.hourly, reading.hourlyClearSky, reading.hourlyCloudCover, reading.hourlyTemperature, reading.hourlyIsDay]) {
+      expect(list).toHaveLength(24);
+    }
+    expect(reading.hourly.every((value) => typeof value === 'number')).toBe(true);
+    expect(reading.hourlyClearSky[12]).toBe(9.8);
+    expect(reading.hourlyCloudCover[12]).toBe(100);
+    expect(reading.hourlyTemperature[12]).toBe(27.8);
+    expect(reading.hourlyIsDay[12]).toBe(true);
+    expect(reading.hourlyIsDay[22]).toBe(false);
+  });
+
+  it('a response without the hourly detail is a ProviderError', async () => {
+    const withoutDetail = { ...lima, hourly: { time: lima.hourly.time, uv_index: lima.hourly.uv_index } };
+    const fetch = respondWith(withoutDetail);
+    await expect(
+      createOpenMeteoProvider({ fetch: fetch as unknown as typeof globalThis.fetch }).today(cell),
+    ).rejects.toThrow('incompleta');
   });
 
   it('asks only for the rounded cell, with hourly UV and automatic time zone', async () => {
@@ -41,7 +64,7 @@ describe('Open-Meteo provider', () => {
     const url = new URL(String(fetch.mock.calls[0][0]));
     expect(url.searchParams.get('latitude')).toBe('-12.1');
     expect(url.searchParams.get('longitude')).toBe('-77.0');
-    expect(url.searchParams.get('hourly')).toBe('uv_index');
+    expect(url.searchParams.get('hourly')).toBe('uv_index,uv_index_clear_sky,cloud_cover,temperature_2m,is_day');
     expect(url.searchParams.get('daily')).toBe('uv_index_max');
     expect(url.searchParams.get('timezone')).toBe('auto');
     expect(fetch.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
@@ -90,6 +113,9 @@ describe('scale and double', () => {
     const fake = createFakeProvider({ now: () => fetchedAt });
     const reading = await fake.today(cell);
     expect(reading).toMatchObject({ date: '2026-12-04', uvMax: 9, level: 'high' });
+    for (const list of [reading.hourlyClearSky, reading.hourlyCloudCover, reading.hourlyTemperature, reading.hourlyIsDay]) {
+      expect(list).toHaveLength(24);
+    }
     expect(fake.calls).toBe(1);
   });
 
