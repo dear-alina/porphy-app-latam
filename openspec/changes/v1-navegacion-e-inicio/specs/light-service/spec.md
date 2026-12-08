@@ -26,12 +26,24 @@ SHALL traer:
 - la celda;
 - la fecha local de la zona y su zona horaria;
 - el índice UV máximo del día y su nivel (`low` de 0 a 2, `moderate` de 3 a 5, `high` de 6 o más);
-- el índice de cada una de las 24 horas;
+- el índice de cada una de las 24 horas (`hourly`);
+- para cada una de las 24 horas, el índice con cielo despejado (`hourlyClearSky`), las nubes en % (`hourlyCloudCover`),
+  la temperatura en °C (`hourlyTemperature`) y si es de día (`hourlyIsDay`);
 - el tramo del nivel más alto;
 - la fuente;
 - la hora en que se obtuvo del proveedor.
 
-El contrato SHALL estar descrito en `openapi.yaml`.
+Los campos por hora nuevos SHALL sumarse sin cambiar los que ya existen, para que una versión anterior de la app siga
+funcionando. El contrato SHALL estar descrito en `openapi.yaml`.
+
+#### Scenario: Detalle por hora
+- **WHEN** alguien con sesión pide la luz de una celda de Lima
+- **THEN** la respuesta trae `hourly` y además `hourlyClearSky`, `hourlyCloudCover`, `hourlyTemperature` y `hourlyIsDay`, cada uno con 24 valores
+
+#### Scenario: Una app anterior
+- **GIVEN** una versión de la app que solo lee `hourly`
+- **WHEN** pide la luz
+- **THEN** recibe `hourly` igual que antes y sigue mostrando la franja
 
 #### Scenario: Coordenadas fuera de rango
 - **WHEN** alguien con sesión llama con `lat=120`
@@ -42,14 +54,20 @@ El contrato SHALL estar descrito en `openapi.yaml`.
 - **THEN** las dos respuestas traen la misma celda (-12.1, -77.0) y los mismos datos
 
 ### Requirement: Caché por celda y por día
-El servicio SHALL guardar la respuesta del proveedor por celda y por fecha local, y responder desde la caché durante al
-menos una hora. Muchas personas de la misma celda SHALL generar una sola consulta al proveedor por hora, también si llegan
-al mismo tiempo. La respuesta SHALL decir con `Cache-Control` cuánto tiempo puede reutilizarse.
+El servicio SHALL guardar la respuesta del proveedor por celda y por fecha local, y responder desde la caché durante 15
+minutos, el mismo tiempo que espera el botón «Actualizar» de la app. Muchas personas de la misma celda SHALL generar una
+sola consulta al proveedor cada 15 minutos, también si llegan al mismo tiempo. La respuesta SHALL decir con
+`Cache-Control` cuánto tiempo puede reutilizarse.
 
 #### Scenario: Mil personas en la misma zona
 - **GIVEN** una caché vacía
 - **WHEN** llegan 1 000 pedidos de la misma celda en un minuto
 - **THEN** el proveedor recibe una sola consulta y los 1 000 reciben los mismos datos
+
+#### Scenario: Pasaron 15 minutos
+- **GIVEN** una celda guardada en la caché hace 16 minutos
+- **WHEN** llega un pedido de esa celda
+- **THEN** el servicio vuelve a consultar al proveedor y responde con el dato nuevo
 
 ### Requirement: Proveedor intercambiable y fallas
 El proveedor SHALL quedar detrás de una interfaz, con dos implementaciones que se eligen por configuración, sin tocar el

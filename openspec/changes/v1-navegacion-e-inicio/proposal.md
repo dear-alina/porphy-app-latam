@@ -10,7 +10,9 @@ pide con OpenAPI y caché.
 - **Pestañas Inicio · Registro · Cuidados · Perfil**, con el aspecto de la barra del prototipo. Al entrar, la app abre el
   Inicio y ya no el registro.
   - **Cuidados** muestra por ahora solo su título y para qué sirve. Sus tratamientos llegan con el grupo G8.
-  - **Perfil** muestra el nombre, el tipo y «Cerrar sesión». La edición llega con el grupo G5.
+  - **Perfil** muestra el nombre, la tarjeta «Tu tipo de porfiria» con «Cambiar» y «Cerrar sesión». Cambiar el tipo
+    ajusta el Inicio, el Registro y la Luz sin borrar los días registrados, y permite probar la app con varios tipos. El
+    resto de la edición llega con el grupo G5.
 - **Inicio (RF-12):**
   - el saludo con el nombre y la fecha de hoy;
   - la tarjeta «Hoy», con el dato útil del día según la familia;
@@ -18,8 +20,11 @@ pide con OpenAPI y caché.
     «Deshacer»;
   - para los tipos sensibles a la luz, un acceso rápido a la Luz del día.
 - **Luz del día (RF-24, RF-13, CU-08):**
-  - Para CEP, PCT, HEP, VP, HCP y la familia cutánea sin diagnóstico: el índice UV máximo de hoy con su nivel, el tramo
-    alto, la franja de las 24 horas, el lugar aproximado, la fuente y la hora en que se obtuvo.
+  - Para CEP, PCT, HEP, VP, HCP y la familia cutánea sin diagnóstico: el índice UV máximo de hoy con su nivel, su hora y
+    el tramo alto, el lugar aproximado, la fuente y hace cuánto se obtuvo, con «Actualizar» cada 15 minutos.
+  - **Por hora:** la franja de las 24 horas, que se desliza o se recorre con botones, y el detalle de cada hora: índice UV,
+    índice con cielo despejado, nubes y temperatura.
+  - **Niveles de hoy:** Bajo, Moderado y Alto, con las horas en que hubo cada uno y, para Alto, el máximo.
   - Para EPP y XLP: sin índice UV ni nivel, y la pantalla dice por qué.
   - Sin conexión: el último dato, con su hora y un aviso de que puede haber cambiado.
   - Nunca dice que sea seguro salir.
@@ -28,7 +33,10 @@ pide con OpenAPI y caché.
 - **Servicio REST nuevo, `tecnologia/servicios` (ADR-005):**
   - `GET /v1/luz?lat=&lon=` en Cloud Run (`southamerica-west1`), que exige el token de Identity Platform;
   - el proveedor (Open-Meteo) va detrás de un adaptador, con un doble que se elige por variable de entorno;
-  - caché por celda y por día, así que muchas personas de la misma zona hacen una sola consulta al proveedor;
+  - caché por celda y por día durante 15 minutos, así que muchas personas de la misma zona hacen una sola consulta al
+    proveedor;
+  - además del índice por hora, el índice con cielo despejado, las nubes, la temperatura y si es de día, sumados sin
+    romper la respuesta que lee la APK anterior;
   - `openapi.yaml`, tests con cobertura, y su CI y su pre-push.
 - **Una APK nueva**, por el módulo nativo de ubicación (`expo-location`).
 
@@ -49,8 +57,8 @@ pide con OpenAPI y caché.
 ## Impact
 
 - **App (`tecnologia/app`):**
-  - rutas nuevas en `src/app/(app)/` con pestañas (`_layout.tsx`, `index`, `log`, `care` y `profile`);
-  - funcionalidades nuevas `src/features/home` y `src/features/light`;
+  - rutas nuevas en `src/app/(app)/` con pestañas (`_layout.tsx`, `home`, `log`, `care` y `profile`);
+  - funcionalidades nuevas `src/features/home`, `src/features/light`, `src/features/care` y `src/features/profile`;
   - el total de días registrados en `src/features/daily-log` (`day-store.ts` y su `index.ts`).
 - **Plataforma (`src/platform`):** contratos nuevos `LightSource` y `Location`, con su adaptador HTTP o de Expo y sus
   dobles en memoria. `Session` gana `idToken()`.

@@ -41,6 +41,26 @@
   - «Sin síntomas» y «Deshacer»;
   - la luz con y sin permiso, y en modo avión;
   - la persona aguda no ve la luz;
-  - revisión con la letra al máximo (EQ-05).
+  - revisión con la letra al máximo (EQ-05);
+  - después de las secciones 7 y 8, con una actualización OTA del workflow `preview` (no hay cambios nativos): cambiar el
+    tipo desde Perfil entre una cutánea, EPP y AIP; deslizar la franja y usar «Hora anterior» y «Hora siguiente»; los
+    tres niveles de hoy; y «Actualizar» con su espera.
 
   Anotar el resultado.
+
+## 7. Tipo desde Perfil (`features/profile`)
+
+- [x] 7.1 Regla pura que arma el `Porphyria` nuevo a partir de un tipo o una familia (año `null` y pruebas `[]`) y dice qué cambia con la Luz del día («aparece», «aparece sin índice» o «ya no aparece»). Verificar con tests de los once perfiles.
+- [x] 7.2 `use-profile-screen.ts`: abrir y cerrar la lista, el tipo elegido, `canSave` solo si cambió, y guardar con `createPatientProfileStore(localDb, uid).save` y `profile.type`. Verificar con tests del ViewModel con los dobles: guarda, conserva los días registrados y el Inicio deja de mostrar la Luz al pasar a AIP.
+- [x] 7.3 `profile-screen.tsx`: tarjeta «Tu tipo de porfiria» con «Cambiar», hoja con los grupos, aviso, «Guardar» y «Cancelar», y la confirmación, copiando la maqueta aprobada. Verificar con tests de pantalla que cubren los escenarios de «Cambiar el tipo desde Perfil» y `npm run verify` en verde.
+
+## 8. Luz del día detallada
+
+- [x] 8.1 Servicio: `open-meteo.ts` pide además `uv_index_clear_sky`, `cloud_cover`, `temperature_2m` e `is_day`, y `LightReading` suma `hourlyClearSky`, `hourlyCloudCover`, `hourlyTemperature` y `hourlyIsDay`, sin cambiar `hourly`. Lo mismo en `fake-provider.ts`. Volver a grabar `__fixtures__/open-meteo-lima.json` con esos campos. Verificar con tests: las cuatro listas tienen 24 valores y `hourly` no cambia.
+- [x] 8.2 `cache.ts`: TTL de 15 min. Verificar con un test: a los 16 minutos vuelve a consultar al proveedor, y los 1 000 pedidos simultáneos siguen dando una sola consulta.
+- [x] 8.3 `openapi.yaml` con los campos nuevos. Verificar con `npx @redocly/cli lint openapi.yaml` sin errores, `npm run typecheck` y `npm test`.
+- [x] 8.4 Con el permiso de Alina, volver a desplegar con `npm run deploy` y comprobar con `curl` que sin token sigue dando 401.
+- [x] 8.5 App: `LightReading` en `shared/domain/light.ts` suma los campos por hora como opcionales, para que una lectura guardada antes siga sirviendo. Ajustar `light-source.memory.ts` y el test del adaptador HTTP. Verificar con tests.
+- [x] 8.6 Reglas puras en `light-level.ts`: la hora del máximo, el bloque principal, los tramos de cada nivel, el texto de cada nivel («Hoy no llegó a este nivel.» incluido), el detalle de una hora con su nota y los minutos de espera de «Actualizar». Verificar con tests de los escenarios de la spec `todays-light`.
+- [x] 8.7 `use-todays-light.ts`: hora elegida (empieza en la actual), nivel elegido (empieza en el actual), anterior y siguiente, y `refresh()` que pide la luz sin usar la lectura guardada cuando pasaron 15 minutos. Verificar con tests del ViewModel con los dobles y un reloj falso.
+- [x] 8.8 `todays-light-screen.tsx`: bloque principal, «Actualizado hace N min» con «Actualizar», «Por hora» con la franja que se desliza (props de gesto de `View`, `accessibilityRole="adjustable"`) y los botones, el detalle, «Niveles de hoy» con `Segmented`, «Fuente: Open-Meteo», y la última lectura sin franja ni niveles, copiando la maqueta aprobada. Verificar con tests de pantalla y `npm run verify` en verde.

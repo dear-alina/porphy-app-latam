@@ -93,8 +93,8 @@ familia hepática sin diagnóstico SHALL NOT incluirla, porque la luz no les afe
 
 ### Requirement: Cuidados y Perfil mínimos
 La pestaña «Cuidados» SHALL mostrar su título y una línea que dice para qué sirve. La pestaña «Perfil» SHALL mostrar el
-nombre de la persona, su tipo o familia, y «Cerrar sesión», que cierra la sesión en este celular y vuelve a la pantalla de
-acceso. Los datos guardados en el celular SHALL seguir ahí al volver a entrar con la misma cuenta.
+nombre de la persona, la tarjeta «Tu tipo de porfiria» y «Cerrar sesión», que cierra la sesión en este celular y vuelve a
+la pantalla de acceso. Los datos guardados en el celular SHALL seguir ahí al volver a entrar con la misma cuenta.
 
 #### Scenario: Cierra sesión
 - **GIVEN** una persona con sesión en la pestaña «Perfil»
@@ -104,4 +104,33 @@ acceso. Los datos guardados en el celular SHALL seguir ahí al volver a entrar c
 #### Scenario: Ve su perfil
 - **GIVEN** Ana, con porfiria cutánea sin diagnóstico
 - **WHEN** abre «Perfil»
-- **THEN** ve «Ana» y «Porfiria cutánea, sin diagnóstico»
+- **THEN** ve «Ana» y, en la tarjeta «Tu tipo de porfiria», «Porfiria cutánea, sin diagnóstico» con «Cambiar»
+
+### Requirement: Cambiar el tipo desde Perfil
+La tarjeta «Tu tipo de porfiria» SHALL mostrar el tipo o la familia actual y un botón «Cambiar». «Cambiar» SHALL abrir una
+lista con los nueve tipos con diagnóstico, agrupados en agudas y cutáneas, y las dos familias sin diagnóstico, con el
+actual marcado y el aviso «Cambiar el tipo cambia lo que ves en el Registro y en la Luz del día. Tus días registrados no se
+borran.». «Guardar» SHALL estar activo solo si se eligió otro tipo, y «Cancelar» SHALL cerrar la lista sin cambios.
+
+Al guardar, la app SHALL:
+- guardar el nuevo tipo en el perfil de la persona;
+- ajustar al nuevo tipo el Inicio, el Registro y la Luz del día;
+- conservar los días ya registrados;
+- confirmar con «Listo, guardamos tu tipo.» y una línea que dice qué cambia con la Luz del día.
+
+El resto de la edición del perfil llega con el grupo G5.
+
+#### Scenario: Pasa a PCT
+- **GIVEN** Ana, con porfiria cutánea sin diagnóstico y 12 días registrados
+- **WHEN** toca «Cambiar», elige «PCT · Porfiria cutánea tarda» y toca «Guardar»
+- **THEN** la tarjeta dice «PCT · Porfiria cutánea tarda», el Inicio sigue mostrando «Luz del día» y «12 días registrados»
+
+#### Scenario: Pasa a AIP
+- **GIVEN** una persona con PCT
+- **WHEN** cambia su tipo a AIP
+- **THEN** ve que en el Inicio ya no aparece la Luz del día, y la app no vuelve a pedir la ubicación
+
+#### Scenario: No cambia nada
+- **GIVEN** la lista abierta con el tipo actual marcado
+- **WHEN** la persona no elige otro
+- **THEN** «Guardar» está desactivado, y «Cancelar» cierra la lista sin cambios
