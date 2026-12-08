@@ -1,0 +1,160 @@
+## Context
+
+- **Registro de hoy (`features/daily-log`):**
+  - `LogScreen({ date })` recibe la fecha desde la ruta `src/app/(app)/log.tsx`, que siempre pasa `todayLocal()`;
+  - `useDailyLog(date)` une el día guardado (`observeDoc`), el borrador por fecha en `KeyValue` (`draft.days.{fecha}`), el
+    diario de escrituras y el estado del guardado de G2. Su `noSymptoms()` guarda al momento y lo usa también el Inicio,
+    con `undoNoSymptoms()`;
+  - `DailyEntry` tiene `symptoms` (`'none' | 'some' | null`), `values`, `mood`, `erVisit` y `hospitalStay`;
+    `withValue` ya pone `symptoms: 'some'`;
+  - `dayLevel` devuelve `none | clear | l0 | l1 | l2 | l3`, y `week-strip.tsx` pinta un solo punto con la fecha;
+  - `observeLoggedCount` ya observa toda la colección `patients/{uid}/days`.
+- **Campos:** `ContentSource.fieldsFor(type)` devuelve una lista plana (`scale | yes-no | text`). El contenido sintético
+  tiene tres campos por familia que no siguen RF-16 («Horas al sol», «Notas»).
+- **Campos propios:** `Profile.ownFields` se lee de `KeyValue` (`profile.ownFields`), pero nada lo escribe. No viajan a otro
+  celular.
+- **Perfil:** `useProfileState(uid)` da el `PatientProfile`, con `sex` (`female | male | undisclosed`).
+- **Cambio de tipo (G3):** desde Perfil, `use-profile-screen.ts` guarda la nueva porfiria y llama a
+  `createProfileStore(keyValue).setType(tipo)`; `useProfile()` vuelve a pintar a quien lo usa. La spec `home` promete que
+  los días registrados no se borran.
+- **Reglas de Firestore:** `patients/{uid}/{colección}/{doc}` ya acepta cualquier colección de la persona dueña. Los días
+  piden `entryDate`, `updatedAt` y `deviceId`.
+- **Prototipo:** el componente `LOG-V2` de `concept-narrative.html` (desde la línea ~11446): `TYPES` (campos, sugerencias,
+  `skin`, `cal`), `renderWeek()` (53 páginas de 7 días que terminan hoy), `openMonth()`, `renderQuick()` (marcas),
+  `renderMoods()`/`renderMind()`, `renderLight()`, `renderSymptoms()`, `openAddSymptom()`, `openMineSheet()` y los tonos del
+  calendario (`--sev-1-tint` `#FFEAB4`/`#6B4E00`, `--sev-2-tint` `#FFD78A`/`#6B3D00` con borde `#A87400`, `--sev-3-tint`
+  `#F8DCE1`/`#9C172D` con borde `#9C172D`).
+- **Depende de** `v1-navegacion-e-inicio`: las pestañas, `(app)/home.tsx` y el Inicio que usa `useDailyLog`.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Que el registro sea una sola pantalla que se abre al instante y sin red, también para días pasados (ADR-001).
+- Que los campos de cada tipo vengan del contenido, no del código (RNF-17), con la forma de RF-16.
+- Que los campos propios sobrevivan a un cambio de celular sin un mecanismo de sincronización nuevo.
+
+**Non-Goals:**
+- Cambiar el guardado, el diario de escrituras o los estados de la barra (`daily-log-sync`).
+- Cambiar las reglas de Firestore.
+- Una pantalla aparte para el calendario o para los campos propios.
+
+## Decisions
+
+1. **El día elegido vive en la pantalla, no en la ruta.**
+   - `useLogScreen()` guarda `selected: LocalDate` (al abrir, `todayLocal(clock.now())`) y llama a `useDailyLog(selected)`.
+   - La ruta `log.tsx` monta `<LogScreen />` sin fecha.
+   - El borrador ya es por fecha, así que cambiar de día no pierde nada (spec «Cambia de día sin guardar»).
+   - *Alternativa:* `log/[date].tsx`. Se descarta: cada cambio de día apilaría una pantalla y «Volver» recorrería días.
+2. **El modelo del día crece sin romper lo guardado.**
+   - `DailyEntry` suma `period: boolean`. `toEntry` lo lee con `?? false`, así que los días guardados antes siguen
+     valiendo.
+   - Urgencias y hospital siguen siendo dos booleanos (RF-14 los pide separados). La pantalla los hace excluyentes con
+     `withErOrHospital(day, er, hospital)`, que ya existe.
+   - Valores nuevos en `values`, sin campos nuevos en el documento:
+     - el color de la orina, como un número de 0 a 19 (`4 × familia + tono`, como el prototipo);
+     - una opción, como su código (`'lt5'`, `'direct'`);
+     - el tiempo en la luz, como minutos (número).
+   - Las reglas de Firestore no cambian: siguen pidiendo solo `entryDate`, `updatedAt` y `deviceId`.
+3. **La respuesta a los síntomas es parte del borrador en el registro.**
+   - `useDailyLog` suma `setSymptoms('none' | 'some')`, que edita el borrador como cualquier otro valor.
+   - `noSymptoms()` y `undoNoSymptoms()` quedan iguales para el toque único del Inicio.
+   - El botón «Sin síntomas» y el «Deshacer» de la pantalla actual se reemplazan por la pregunta.
+4. **El contenido describe el registro de cada tipo.**
+   - `ContentSource.fieldsFor(type)` se reemplaza por `logFor(type): TypeLog`:
+     ```ts
+     type TypeLog = {
+       light: readonly LogField[] | null;   // null: el tipo no tiene «Luz de hoy»
+       skin: readonly LogField[];           // vacío en las agudas
+       symptoms: readonly LogField[];
+       suggestions: readonly LogField[];
+       mood: readonly LogField[];           // «Ansiedad»
+       pain: { code: string; label: string } | null; // el campo del color del día
+     };
+     ```
+   - `FieldKind` pasa a `scale | yes-no | pick | urine | minutes`. `pick` y `minutes` traen `options` (código y texto). Se
+     quita `text`, que ya no usa ningún campo.
+   - Los datos sintéticos de `platform/synthetic/content.ts` siguen la spec «Campos según el tipo», con códigos estables
+     (`abdominal-pain`, `urine-color`, `fatigue`, `burn-intensity`, `warning-signs`, `skin-pain`, `light-minutes`,
+     `light-protection`, `light-where`, `limb-pain`, `headache`, `itch`, `itch-burn`, `anxiety`).
+   - *Alternativa:* dejar los campos en el código de la pantalla. Se descarta por RNF-17 y porque el paquete firmado
+     (ADR-004) los mandará así.
+5. **Los campos propios son documentos de la persona en Firestore.**
+   - Colección `patients/{uid}/fields/{code}`, con `{ code, label, kind, block: 'symptoms' | 'mood', onlyDay:
+     LocalDate | null, archived: boolean, createdAt: number }`.
+   - `createOwnFieldStore(db, uid, now)` en `features/daily-log`: `observe`, `add`, `rename` y `archive`. Va por `LocalDb`,
+     así que hereda la caché, el modo sin red y el interruptor de la copia en la nube: sin la copia, no sale del celular.
+   - El código de un campo propio es `own-{createdAt}`. Una sugerencia elegida usa el código de la sugerencia, así que se
+     reconoce como ya añadida.
+   - `Profile.ownFields` y la clave `profile.ownFields` se quitan de `access-profile`: el registro ya no los lee de ahí.
+   - *Alternativa:* un arreglo dentro de `patients/{uid}`. Se descarta: el documento del perfil lo escribe el alta, y dos
+     celulares que añaden campos a la vez se pisarían el arreglo.
+6. **Borrar con todo su historial.**
+   - `dayStore.removeValueEverywhere(code)` toma una vez la colección de días (la primera instantánea de
+     `observeCollection`, y se da de baja), y vuelve a guardar con `save()` cada día que tenía ese código. Después se
+     borra el documento del campo.
+   - Los borradores de otros días no se recorren: al guardar, `persist` quita de `values` solo los códigos que no son
+     campo de ningún tipo (`allLogCodes()` del contenido) ni campo propio existente (archivados incluidos). Así, lo
+     anotado con un tipo anterior se conserva al volver a guardar el día.
+   - Funciona sin red: las escrituras quedan en la caché y suben con la copia activa.
+7. **Una sola observación de la colección para el calendario y el historial.**
+   - `useDaySummaries()` observa `patients/{uid}/days` y devuelve un mapa `fecha → { level, er, hospital, summary }`.
+     Lo usan la tira, la hoja del mes y la línea del día elegido.
+   - `fieldHistory(days, code)` es una regla pura: los días con valor, del más nuevo al más viejo.
+   - `dayLevel(day)` pasa a `none | clear | other | low | mid | high`. Mira los tres campos de dolor (`PAIN_CODES` en el
+     dominio: `abdominal-pain`, `burn-intensity`, `skin-pain`) y toma el más alto que tenga el día, así que un día no
+     cambia de color si la persona cambia de tipo. La línea del día nombra ese campo. El dolor 0 cuenta como «Otros
+     síntomas», igual que en el prototipo.
+   - Un año son unos 365 documentos pequeños en la caché: se observa entero.
+8. **La tira y el mes.**
+   - `week-strip.tsx` es una `FlatList` horizontal con `pagingEnabled`, 53 páginas de siete días que terminan hoy,
+     `getItemLayout` e `initialScrollIndex` en la última página. Las flechas llaman a `scrollToIndex`.
+   - Cada día es un botón con `accessibilityLabel` («3 de diciembre, dolor 7 de 10, urgencias»).
+   - `month-sheet.tsx` es una hoja inferior con la cuadrícula del mes, de domingo a sábado como el prototipo.
+9. **Hojas y avisos en `shared/ui`.**
+   - `BottomSheet`: un `Modal` con el aspecto de las hojas del prototipo (radio 16, título `sheet-title`, botones de 48 px).
+     Lo usan el mes, «Añadir un síntoma» y la hoja del campo propio.
+   - `Toast`: un aviso corto abajo, que además se anuncia con `AccessibilityInfo.announceForAccessibility`.
+   - `theme.ts` cambia `l0`–`l3` y `clear` por los tonos del calendario del prototipo (`calLow`, `calMid`, `calHigh`, sus
+     tintas y bordes, `calOther` y `calClear`) y suma los 20 colores de la orina con sus nombres en
+     `shared/domain/urine.ts`.
+   - Los íconos de urgencias (sirena) y hospital (H) se copian del prototipo como archivos SVG en `assets/icons/` y se
+     muestran con `expo-image`, igual que Porphy. Así no entra `react-native-svg`, que es un módulo nativo y pediría una
+     APK nueva.
+10. **Las fechas en español salen de un solo lugar.**
+    - `todayLabel` de `features/home/greeting.ts` y las nuevas etiquetas del registro («Miércoles 3 de diciembre», «3 de
+      diciembre») pasan a `shared/domain/date-label.ts`, con los nombres de días y meses escritos en el código, sin
+      depender de `Intl` en Hermes.
+11. **Las pantallas importan solo su ViewModel.**
+    - Las fechas de la tira y del mes salen de la regla pura `calendar.ts` (`pageOf`, `daysOfPage`, `monthOf`), y los
+      textos de los valores y del historial salen de `field-view.ts`. `use-log-screen.ts` los reexporta junto con los
+      tipos que dibujan las piezas, así que ningún `.tsx` importa `shared/domain` ni el modelo del día (regla 1 del
+      linter).
+    - Las hojas del mes, de «Añadir un síntoma» y del campo propio se vuelven a montar con una `key` cada vez que se
+      abren, en lugar de reiniciar su estado dentro de un efecto.
+    - La tira vuelve a montar su `FlatList` en la página del día elegido cuando esa página cambia (el mes, «Volver a
+      hoy»); deslizar y las flechas solo mueven la página visible.
+    - Los cuatro tonos de cada familia de la orina se llaman «claro», «medio», «intenso» y «muy intenso».
+12. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
+    «Periodo» no se muestra.
+
+## Risks / Trade-offs
+
+- [Borrar un campo con mucho historial hace muchas escrituras] → Son documentos pequeños y quedan en la caché. Se prueba con
+  365 días en el doble de memoria.
+- [Valores viejos con otro tipo, por ejemplo `fatigue` guardado como número] → Un valor que no coincide con el tipo del
+  campo se muestra vacío y se reemplaza cuando la persona responde. Son datos de prueba de desarrollo.
+- [Cambio de tipo con días ya anotados] → El color y la línea del día no dependen del tipo actual, y `persist` no
+  quita valores de campos de otros tipos. Lo anotado con el tipo anterior no se muestra en los campos, pero sigue en
+  el día y en el color.
+- [53 páginas en la tira] → `FlatList` con `getItemLayout` y `windowSize` corto solo monta las páginas cercanas.
+- [RF-19 habla de «un color y un número» por día] → Por D201 del prototipo, el círculo lleva la fecha y su tono; el número
+  del dolor está en la línea del día elegido y en lo que lee el lector de pantalla.
+- [La tira y el mes con la letra del sistema al máximo (EQ-05)] → Los días se ajustan al ancho y se revisan en el celular
+  con la letra al máximo antes de cerrar el grupo.
+
+## Migration Plan
+
+- Sin APK nueva: no hay módulos nativos nuevos. Se publica con la actualización OTA del workflow `preview` al hacer push.
+- Los días guardados siguen valiendo (`period` por defecto en `false`). Los campos propios empiezan vacíos, porque nada los
+  escribía.
+- Para volver atrás basta con publicar la OTA anterior: la colección `fields` queda sin usar.
