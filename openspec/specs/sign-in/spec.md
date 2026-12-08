@@ -8,7 +8,8 @@ sin códigos ni contraseñas (RF-01, RC03, ADR-006), y que la app solo muestre s
 ### Requirement: Pantalla de acceso con el aspecto del prototipo
 El sistema SHALL mostrar la pantalla de acceso con el orden y la estética de la pantalla `auth` del prototipo:
 - arriba, Porphy (la mascota), «PorphyApp», «de UPA Latinoamérica» y el subtítulo;
-- después, el campo «Tu correo» con «Enviarme el enlace»;
+- después, el campo «Correo electrónico», con la ayuda «Te enviaremos un enlace para acceder a tu cuenta.» y
+  «Enviarme el enlace». El nombre accesible del campo SHALL ser el mismo texto visible, «Correo electrónico»;
 - luego, el divisor «o continúa con» y «Continuar con Google», un botón blanco con borde y la «G» de Google;
 - al pie, el aviso de la política y los términos.
 
@@ -17,7 +18,7 @@ sistema.
 
 #### Scenario: Orden de la pantalla
 - **WHEN** se muestra la pantalla de acceso
-- **THEN** de arriba abajo se ven Porphy, «PorphyApp», «Tu correo», «Enviarme el enlace», «o continúa con», «Continuar con Google» y el aviso de la política
+- **THEN** de arriba abajo se ven Porphy, «PorphyApp», «Correo electrónico», «Enviarme el enlace», «o continúa con», «Continuar con Google» y el aviso de la política
 
 #### Scenario: Letra grande del teléfono
 - **GIVEN** un teléfono con la letra del sistema al máximo
@@ -26,7 +27,8 @@ sistema.
 
 ### Requirement: Entrar con Google
 El sistema SHALL permitir entrar con la cuenta de Google del teléfono, pidiendo a Google solo el correo, y SHALL mostrar
-bajo el botón la línea «Solo vemos tu correo de Google.»
+bajo el botón, con un ícono de escudo, la línea «Solo utilizamos tu correo electrónico de Google.», que pasa a otra línea
+en pantallas angostas sin salirse.
 
 #### Scenario: Entrada con Google
 - **GIVEN** una persona sin sesión en la pantalla de acceso
@@ -40,7 +42,7 @@ bajo el botón la línea «Solo vemos tu correo de Google.»
 
 #### Scenario: Aviso a la vista
 - **WHEN** se muestra la pantalla de acceso
-- **THEN** bajo «Continuar con Google» se lee «Solo vemos tu correo de Google.»
+- **THEN** bajo «Continuar con Google» se lee «Solo utilizamos tu correo electrónico de Google.», con el escudo
 
 ### Requirement: Entrar con un enlace por correo
 El sistema SHALL enviar un enlace de un solo uso al correo que la persona escriba, SHALL recordar en el teléfono a qué
@@ -129,7 +131,7 @@ guardada, SHALL entrar sin pedir red.
 #### Scenario: Reabre la app con sesión y alta hechas
 - **GIVEN** una persona que ya entró y terminó el alta
 - **WHEN** abre la app en modo avión
-- **THEN** ve el registro del día sin pasar por el acceso
+- **THEN** ve el Inicio sin pasar por el acceso
 
 #### Scenario: Sesión sin alta
 - **GIVEN** una persona que entró pero cerró la app antes de terminar el alta
