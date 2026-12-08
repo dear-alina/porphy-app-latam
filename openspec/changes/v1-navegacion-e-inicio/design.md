@@ -69,15 +69,29 @@
      4. devuelve uno de estos estados: `needs-permission`, `loading`, `fresh`, `stale` o `unavailable`.
    - Reglas puras en `light-level.ts`: la escala, el tramo alto, la hora del máximo, si la lectura es de hoy, los tramos
      de cada nivel («De 9:00 a 10:00 y de 15:00 a 17:00.»), la nota de las nubes de cada hora y la espera del botón.
-   - **Por hora y niveles de hoy:** el ViewModel guarda la hora elegida (empieza en la actual) y el nivel elegido
-     (empieza en el de la hora actual). El control para deslizar es la misma franja, con las props de gesto de `View`
-     (`onResponderGrant` y `onResponderMove`): la hora sale de la posición del dedo. No suma módulos nativos, así
-     que alcanza con una actualización OTA. Para los lectores de pantalla es
-     `accessibilityRole="adjustable"`, con las acciones `increment` y `decrement`. Los botones «Hora anterior» y «Hora
-     siguiente» son la alternativa a arrastrar. Los niveles usan `Segmented` de `shared/ui/form.tsx`, que suma un cuadrito de
-     color opcional junto al nombre de cada opción.
-   - **Actualizar:** el botón es un `Button` con `kind="text"`. El ViewModel lo activa cuando pasaron 15 minutos desde
-     `fetchedAt`, y mientras tanto da los minutos que faltan. Al tocarlo, pide la luz sin usar la lectura guardada.
+   - **Por hora:** el ViewModel guarda la hora elegida (empieza en la actual). El control para deslizar es la misma
+     franja, con las props de gesto de `View` (`onResponderGrant`, `onResponderMove` y `onResponderRelease`):
+     - la marca se mueve con un `Animated.Value` de React Native (core, `translateX` con driver nativo), que sigue al
+       dedo sin volver a dibujar la pantalla;
+     - la hora del ViewModel cambia solo cuando el dedo pasa a otra hora;
+     - al soltar, `Animated.spring` lleva la marca al centro de la hora;
+     - mientras se arrastra, una burbuja muestra la hora.
+
+     El `Animated.Value` se crea con `useState(() => new Animated.Value(…))`, para que el lint del React Compiler no lo
+     tome como un ref leído en el render. No suma módulos nativos (sin Reanimated), así que alcanza con una
+     actualización OTA. Para los lectores de pantalla, la franja es `accessibilityRole="adjustable"`, con las acciones
+     `increment` y `decrement`. Los botones «Hora anterior» y «Hora siguiente» son la alternativa a arrastrar.
+   - **Horas:** `hourText` en `light-level.ts` es el único lugar que escribe una hora: «10 a. m.», «12 del mediodía»,
+     «4 p. m.» y «12 a. m.». La escala de la franja usa la forma corta «12 m.».
+   - **Niveles de hoy:** una hoja (`Modal` transparente, como la de Perfil) que abre el botón ⓘ de «Por hora». Una fila
+     por nivel con sus tramos de 6 a. m. a 7 p. m., más «De noche (0)». `Segmented` conserva el cuadrito de color
+     opcional, aunque la Luz ya no lo usa.
+   - **Detalle de la hora:** la temperatura sigue llegando del servicio y queda en `LightReading`, pero la pantalla no
+     la muestra.
+   - **Actualizar:** un `Pressable` de 44×44 con solo el ícono y `accessibilityLabel` «Actualizar», al pie, junto a
+     «Fuente: Open-Meteo · actualizado hace N min». El ViewModel lo deja pedir la luz cuando pasaron 15 minutos desde
+     `fetchedAt`. Antes de eso, tocarlo solo muestra «Podrás actualizar en N min». Al pedirla, no usa la lectura
+     guardada.
    - Una última lectura guardada antes de este cambio, sin los campos por hora nuevos, se sigue mostrando, sin el
      detalle por hora.
    - El Inicio lee la misma lectura sin pedir permiso. Si no hay permiso, la tarjeta dice «Luz de hoy» sin número.
@@ -158,20 +172,25 @@
    - «Inicio», «Registro», «Cuidados», «Perfil»;
    - «Hoy», «N días registrados», «Registrar», «Sin síntomas», «Registrado hoy.», «Deshacer»;
    - «Accesos rápidos», «Luz del día»;
-   - «Hoy · cerca de Lima», «Hoy · tu zona», «Alto», «Moderado», «Bajo»;
-   - «Más alto a las 12:00 · alto de 10:00 a 15:00», «Bajo todo el día», «Fuente: Open-Meteo»;
-   - «Por hora», «Desliza para ver cada hora», «Hora anterior», «Hora siguiente», «· ahora», «De noche»;
-   - «Índice UV», «Con cielo despejado», «Nubes», «Temperatura», «Las nubes lo bajaron N puntos.», «Las nubes casi no
-     lo cambian.», «De noche el índice UV es 0.»;
-   - «Niveles de hoy», «Alto: 6 o más», «Moderado: de 3 a 5», «Bajo: de 0 a 2», «Hoy no llegó a este nivel.»;
-   - «Actualizado hace 18 min», «Actualizado hace un momento», «Actualizar», «Actualizar en 11 min»;
+   - «Índice UV máximo de hoy», «Hoy · cerca de Lima», «Hoy · tu zona», «Alto», «Moderado», «Bajo»;
+   - «Alto de 10 a. m. a 3 p. m. · pico al mediodía»;
+   - «Con índice bajo tu piel también puede reaccionar a la luz.»;
+   - «Por hora», «Ver niveles de hoy», «Hora anterior», «Hora siguiente», «· ahora», «De noche»;
+   - «Índice UV a esta hora», «Nubes 35 % · sin nubes sería 8», «Nubes 35 % · casi no cambian el índice», «De noche el
+     índice UV es 0.»;
+   - «Niveles de hoy», «Índice UV Alto (6 o más):», «Índice UV Moderado (3 a 5):», «Índice UV Bajo (0 a 2):», «De noche
+     (0):», «Ahora», «Hoy no llega a este nivel», «Cerrar»;
+   - «Fuente: Open-Meteo · actualizado hace 18 min», «actualizado hace un momento», «Actualizar», «Podrás actualizar en
+     11 min»;
    - «Última lectura · cerca de Lima», «Sin conexión. Actualizado ayer, 9:12 · puede haber cambiado.»;
    - «Activa la ubicación aproximada para ver la luz de tu zona.», «Activar ubicación»;
    - «No pudimos traer la luz de hoy.», «Intentar otra vez»;
    - «Cuidados» con «Aquí vas a tener tus tratamientos y recordatorios.»;
-   - «Tu tipo de porfiria», «Cambiar», «Cambiar tu tipo», «Guardar», «Cancelar», «Listo, guardamos tu tipo.»;
+   - «Tu tipo de porfiria», «Cambiar», «Cambiar tu tipo», «Guardar», «Cancelar», «Listo, actualizamos tu tipo.»;
    - «Cerrar sesión».
-   - Las horas, en 24 h («15:00»).
+   - Las horas de la Luz, con a. m. y p. m. («10 a. m.», «12 del mediodía»). El Inicio y el Registro no muestran horas.
+   - En el acceso: «Correo electrónico», «Te enviaremos un enlace para acceder a tu cuenta.», «Solo utilizamos tu
+     correo electrónico de Google.».
 
 ## Risks / Trade-offs
 

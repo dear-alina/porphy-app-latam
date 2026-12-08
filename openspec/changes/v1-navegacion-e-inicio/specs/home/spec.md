@@ -116,19 +116,21 @@ Al guardar, la app SHALL:
 - guardar el nuevo tipo en el perfil de la persona;
 - ajustar al nuevo tipo el Inicio, el Registro y la Luz del día;
 - conservar los días ya registrados;
-- confirmar con «Listo, guardamos tu tipo.» y una línea que dice qué cambia con la Luz del día.
+- confirmar en la tarjeta solo con «Listo, actualizamos tu tipo.», sin explicar qué cambia en la Luz del día.
 
 El resto de la edición del perfil llega con el grupo G5.
 
 #### Scenario: Pasa a PCT
 - **GIVEN** Ana, con porfiria cutánea sin diagnóstico y 12 días registrados
 - **WHEN** toca «Cambiar», elige «PCT · Porfiria cutánea tarda» y toca «Guardar»
-- **THEN** la tarjeta dice «PCT · Porfiria cutánea tarda», el Inicio sigue mostrando «Luz del día» y «12 días registrados»
+- **THEN** la tarjeta dice «PCT · Porfiria cutánea tarda» y «Listo, actualizamos tu tipo.», y el Inicio sigue mostrando
+  «Luz del día» y «12 días registrados»
 
 #### Scenario: Pasa a AIP
 - **GIVEN** una persona con PCT
 - **WHEN** cambia su tipo a AIP
-- **THEN** ve que en el Inicio ya no aparece la Luz del día, y la app no vuelve a pedir la ubicación
+- **THEN** ve «Listo, actualizamos tu tipo.», en el Inicio ya no aparece la Luz del día y la app no vuelve a pedir la
+  ubicación
 
 #### Scenario: No cambia nada
 - **GIVEN** la lista abierta con el tipo actual marcado

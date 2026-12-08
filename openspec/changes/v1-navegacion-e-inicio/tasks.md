@@ -35,8 +35,8 @@
 
 ## 6. Despliegue y prueba en el celular
 
-- [ ] 6.1 Con el permiso de Alina, desplegar el servicio en Cloud Run (`southamerica-west1`) y comprobar con `curl` que sin token da 401 y con un token da 200. Guardar la URL como variable `PORPHY_SERVICES_URL` del entorno `preview` de EAS.
-- [ ] 6.2 Con el permiso de Alina, una APK nueva con el workflow de EAS (cambió el código nativo por `expo-location`). Prueba en el celular con dos cuentas, una cutánea y una aguda:
+- [x] 6.1 Con el permiso de Alina, desplegar el servicio en Cloud Run (`southamerica-west1`) y comprobar con `curl` que sin token da 401 y con un token da 200. Guardar la URL como variable `PORPHY_SERVICES_URL` del entorno `preview` de EAS.
+- [x] 6.2 Con el permiso de Alina, una APK nueva con el workflow de EAS (cambió el código nativo por `expo-location`). Prueba en el celular con dos cuentas, una cutánea y una aguda:
   - pestañas, saludo y total de días;
   - «Sin síntomas» y «Deshacer»;
   - la luz con y sin permiso, y en modo avión;
@@ -64,3 +64,29 @@
 - [x] 8.6 Reglas puras en `light-level.ts`: la hora del máximo, el bloque principal, los tramos de cada nivel, el texto de cada nivel («Hoy no llegó a este nivel.» incluido), el detalle de una hora con su nota y los minutos de espera de «Actualizar». Verificar con tests de los escenarios de la spec `todays-light`.
 - [x] 8.7 `use-todays-light.ts`: hora elegida (empieza en la actual), nivel elegido (empieza en el actual), anterior y siguiente, y `refresh()` que pide la luz sin usar la lectura guardada cuando pasaron 15 minutos. Verificar con tests del ViewModel con los dobles y un reloj falso.
 - [x] 8.8 `todays-light-screen.tsx`: bloque principal, «Actualizado hace N min» con «Actualizar», «Por hora» con la franja que se desliza (props de gesto de `View`, `accessibilityRole="adjustable"`) y los botones, el detalle, «Niveles de hoy» con `Segmented`, «Fuente: Open-Meteo», y la última lectura sin franja ni niveles, copiando la maqueta aprobada. Verificar con tests de pantalla y `npm run verify` en verde.
+
+## 9. Ajustes después de la prueba en el celular
+
+- [x] 9.1 `light-level.ts`:
+  - `hourText` con a. m. y p. m. («12 a. m.», «10 a. m.», «12 del mediodía», «4 p. m.»; 24 es «12 a. m.»), más la forma corta de la escala («12 m.») y los tramos «de 9 a 10 a. m.»;
+  - la línea bajo la tarjeta («Alto de 10 a. m. a 3 p. m. · pico al mediodía»);
+  - las filas de los niveles, con tramos de 6 a. m. a 7 p. m., «De noche (0)» y «Hoy no llega a este nivel»;
+  - la línea de nubes del detalle («Nubes 35 % · sin nubes sería 8»);
+  - el pie «Fuente: Open-Meteo · actualizado hace N min» y «Podrás actualizar en N min»;
+  - quitar los textos viejos de los niveles y la nota de bajo.
+
+  Verificar con tests de los escenarios de la spec `todays-light`.
+- [x] 9.2 `use-todays-light.ts`: quitar el nivel elegido y sumar la hoja de niveles abierta o cerrada. `refresh` pasa a `{ waiting, waitText, shown }`: tocar antes de los 15 minutos solo muestra el aviso, y después pide la luz. Verificar con tests del ViewModel con el reloj falso.
+- [x] 9.3 `todays-light-screen.tsx`, copiando la opción A del lienzo aprobado:
+  - la tarjeta teñida con el índice, el lugar y la píldora;
+  - la franja con `Animated` (la marca sigue al dedo, la burbuja con la hora y el resorte al soltar);
+  - el detalle con el índice en un recuadro teñido;
+  - el ⓘ que abre la hoja «Niveles de hoy»;
+  - la nota del sol;
+  - el pie con la fuente, el tiempo y el ícono de actualizar.
+
+  Verificar con tests de pantalla, uno de `hour-strip.test.tsx` que suelta y deja la marca en el centro de la hora, y `npm run verify` en verde.
+- [x] 9.4 Perfil: la confirmación pasa a ser solo «Listo, actualizamos tu tipo.». Quitar `lightEffectOf` y `LIGHT_EFFECT_TEXT` de `change-type.ts`. Verificar con tests de `change-type` y de la pantalla de Perfil.
+- [x] 9.5 Acceso (cambios a mano de Alina, revisados): «Correo electrónico» como pregunta y como nombre accesible del campo, la ayuda «Te enviaremos un enlace para acceder a tu cuenta.» y «Solo utilizamos tu correo electrónico de Google.» con el escudo, en una línea que se ajusta sin salirse. Verificado con los tests de `features/sign-in`, el typecheck y el lint.
+- [ ] 9.6 Con el permiso de Alina, después de su commit y push, la actualización OTA del workflow `preview`. Probar en el celular: las horas, deslizar la franja, la hoja de niveles, el ícono de actualizar antes y después de los 15 minutos, el cambio de tipo en Perfil y la pantalla de acceso. Marcar solo cuando Alina confirme que todo pasó.
+
