@@ -2,19 +2,23 @@ import type { LightReading } from '@/shared/domain/light';
 import {
   agoText,
   dayFraction,
+  dayRanges,
+  footText,
+  heroLine,
   hourAt,
   hourDetail,
   hourLevels,
+  hourText,
   isTodays,
-  levelInfo,
   levelRanges,
+  levelRows,
   lightFact,
   peakHour,
   placeText,
   rangesText,
   refreshWaitMinutes,
-  summaryLine,
   updatedText,
+  waitText,
 } from './light-level';
 
 // A summer day in Lima: maximum 7 at 12:00 (8 with a clear sky, 35 % clouds), high from 10:00 to 15:00,
@@ -43,20 +47,38 @@ const reading = (over: Partial<LightReading> = {}): LightReading => ({
 });
 const lowDay = reading({ uvMax: 2, level: 'low', hourly: LOW, hourlyClearSky: LOW, peak: { level: 'low', from: '00:00', to: '24:00' } });
 
+describe('hours', () => {
+  it('with a. m. and p. m., noon by its name and midnight as 12 a. m.', () => {
+    expect([0, 9, 10, 12, 13, 16, 23, 24].map(hourText)).toEqual([
+      '12 a. m.',
+      '9 a. m.',
+      '10 a. m.',
+      '12 del mediodía',
+      '1 p. m.',
+      '4 p. m.',
+      '11 p. m.',
+      '12 a. m.',
+    ]);
+  });
+
+  it('a stretch in one half of the day names the half once', () => {
+    expect(rangesText([[9, 10], [15, 17]])).toBe('de 9 a 10 a. m. y de 3 a 5 p. m.');
+    expect(rangesText([[10, 15]])).toBe('de 10 a. m. a 3 p. m.');
+    expect(rangesText([])).toBe('Hoy no llega a este nivel');
+  });
+});
+
 describe('main block', () => {
-  it('a high day: the fact, the hour of the maximum and the high stretch', () => {
+  it('a high day: the fact, the high stretch and the peak at noon', () => {
     expect(lightFact(reading())).toBe('Índice UV 7 · alto');
     expect(peakHour(HIGH)).toBe(12);
-    expect(summaryLine(reading())).toBe('Más alto a las 12:00 · alto de 10:00 a 15:00');
+    expect(heroLine(reading())).toBe('Alto de 10 a. m. a 3 p. m. · pico al mediodía');
   });
 
-  it('a low day is low all day', () => {
-    expect(summaryLine(lowDay)).toBe('Bajo todo el día');
-  });
-
-  it('a moderate day names its stretch', () => {
-    const moderate = reading({ uvMax: 4, level: 'moderate', hourly: HIGH.map((v) => Math.min(v, 4.2)) });
-    expect(summaryLine(moderate)).toBe('Más alto a las 9:00 · moderado de 9:00 a 17:00');
+  it('a low day is low through the daylight, with its peak', () => {
+    expect(heroLine(lowDay)).toBe('Bajo de 6 a. m. a 7 p. m. · pico al mediodía');
+    const at1pm = reading({ uvMax: 2, level: 'low', hourly: LOW.map((v, h) => (h === 13 ? 2.4 : v)) });
+    expect(heroLine(at1pm)).toBe('Bajo de 6 a. m. a 7 p. m. · pico a la 1 p. m.');
   });
 
   it('hours without sun have no level', () => {
@@ -71,61 +93,48 @@ describe('today’s levels', () => {
       [9, 10],
       [15, 17],
     ]);
-    expect(rangesText(levelRanges(HIGH, 'low'))).toBe('Antes de las 9:00 y desde las 17:00.');
+    expect(dayRanges(HIGH, 'low')).toEqual([
+      [6, 9],
+      [17, 19],
+    ]);
   });
 
-  it('Moderado: its scale and its hours', () => {
-    expect(levelInfo(reading(), 'moderate')).toEqual({ title: 'Moderado: de 3 a 5', body: 'De 9:00 a 10:00 y de 15:00 a 17:00.', extra: null });
+  it('one exact row per level and the night; the current one is marked', () => {
+    expect(levelRows(reading(), 'high')).toEqual([
+      { level: 'high', title: 'Índice UV Alto (6 o más):', hours: 'de 10 a. m. a 3 p. m.', now: true },
+      { level: 'moderate', title: 'Índice UV Moderado (3 a 5):', hours: 'de 9 a 10 a. m. y de 3 a 5 p. m.', now: false },
+      { level: 'low', title: 'Índice UV Bajo (0 a 2):', hours: 'de 6 a 9 a. m. y de 5 a 7 p. m.', now: false },
+      { level: 'night', title: 'De noche (0):', hours: 'de 7 p. m. a 6 a. m.', now: false },
+    ]);
   });
 
-  it('Alto: its hours and the maximum with a clear sky', () => {
-    expect(levelInfo(reading(), 'high')).toEqual({ title: 'Alto: 6 o más', body: 'De 10:00 a 15:00.', extra: 'Máximo 7 a las 12:00; con cielo despejado, 8.' });
-  });
-
-  it('Alto without the hourly detail leaves out the clear sky', () => {
-    expect(levelInfo(reading({ hourlyClearSky: undefined }), 'high').extra).toBe('Máximo 7 a las 12:00.');
-  });
-
-  it('Bajo adds that a low index is not the same as not reacting', () => {
-    expect(levelInfo(lowDay, 'low')).toEqual({ title: 'Bajo: de 0 a 2', body: 'Todo el día.', extra: 'Un índice UV bajo no es lo mismo que no reaccionar.' });
-  });
-
-  it('a level that did not happen today', () => {
-    expect(levelInfo(lowDay, 'high')).toEqual({ title: 'Alto: 6 o más', body: 'Hoy no llegó a este nivel.', extra: null });
+  it('a level that does not happen today', () => {
+    expect(levelRows(lowDay, 'low')[0]).toEqual({ level: 'high', title: 'Índice UV Alto (6 o más):', hours: 'Hoy no llega a este nivel', now: false });
   });
 });
 
 describe('hour detail', () => {
-  it('noon: high, 7, 8 with a clear sky, 35 % clouds and the clouds note', () => {
-    expect(hourDetail(reading(), 12, 11)).toEqual({
-      label: '12:00',
-      level: 'high',
-      levelText: 'Alto',
-      uv: 7,
-      extra: { clearSky: '8', clouds: '35 %', temperature: '25,4 °C', note: 'Las nubes lo bajaron 1 punto.' },
-    });
+  it('noon: high, 7, and what the clouds did', () => {
+    expect(hourDetail(reading(), 12, 11)).toEqual({ label: '12 del mediodía', level: 'high', levelText: 'Alto', uv: 7, cloudLine: 'Nubes 35 % · sin nubes sería 8' });
   });
 
   it('the current hour says «ahora»', () => {
-    expect(hourDetail(reading(), 11, 11).label).toBe('11:00 · ahora');
+    expect(hourDetail(reading(), 11, 11).label).toBe('11 a. m. · ahora');
   });
 
-  it('several points and almost no change', () => {
-    expect(hourDetail(reading(), 14, 11).extra?.note).toBe('Las nubes lo bajaron 1 punto.');
-    expect(hourDetail(reading({ hourlyClearSky: HIGH.map((v, h) => (h === 13 ? 9.4 : v)) }), 13, 11).extra?.note).toBe('Las nubes lo bajaron 2 puntos.');
-    expect(hourDetail(reading(), 8, 11).extra?.note).toBe('Las nubes casi no lo cambian.');
+  it('clouds that almost do not change it', () => {
+    expect(hourDetail(reading(), 8, 11).cloudLine).toBe('Nubes 78 % · casi no cambian el índice');
   });
 
-  it('at night: «De noche», 0 and its note, never «safe»', () => {
+  it('at night: «De noche», 0 and its line, never «safe»', () => {
     const detail = hourDetail(reading(), 22, 11);
-    expect(detail).toMatchObject({ level: 'night', levelText: 'De noche', uv: 0 });
-    expect(detail.extra?.note).toBe('De noche el índice UV es 0.');
+    expect(detail).toEqual({ label: '10 p. m.', level: 'night', levelText: 'De noche', uv: 0, cloudLine: 'De noche el índice UV es 0.' });
     expect(JSON.stringify(detail)).not.toMatch(/segur/i);
   });
 
   it('a reading saved before the detail shows the index alone', () => {
     const earlier = reading({ hourlyClearSky: undefined, hourlyCloudCover: undefined, hourlyTemperature: undefined, hourlyIsDay: undefined });
-    expect(hourDetail(earlier, 12, 11)).toMatchObject({ level: 'high', uv: 7, extra: null });
+    expect(hourDetail(earlier, 12, 11)).toMatchObject({ level: 'high', uv: 7, cloudLine: null });
     expect(hourDetail(earlier, 2, 11).level).toBe('night');
   });
 
@@ -145,6 +154,12 @@ describe('time of the data', () => {
     expect(agoText(fetchedAt, at(0))).toBe('Actualizado hace un momento');
     expect(agoText(fetchedAt, at(18))).toBe('Actualizado hace 18 min');
     expect(agoText(fetchedAt, new Date(2026, 11, 4, 11, 0))).toBe('Actualizado hoy, 9:00');
+  });
+
+  it('the foot says the source and how long ago', () => {
+    expect(footText(fetchedAt, at(18))).toBe('Fuente: Open-Meteo · actualizado hace 18 min');
+    expect(footText(fetchedAt, at(0))).toBe('Fuente: Open-Meteo · actualizado hace un momento');
+    expect(waitText(11)).toBe('Podrás actualizar en 11 min');
   });
 
   it('«Actualizar» waits 15 minutes from the data', () => {

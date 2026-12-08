@@ -27,6 +27,14 @@ export const colors = {
   uvLow: '#8FAE7E',
   uvMid: '#E2B33C',
   uvHigh: '#B8442F',
+  // The soft tint behind an index, and its text color, for each level and for the night.
+  uvLowSoft: '#EAF1E5',
+  uvMidSoft: '#FBF1D6',
+  uvHighSoft: '#F8E4DF',
+  nightSoft: '#F1F0F5',
+  uvLowInk: '#3F5E33',
+  uvMidInk: '#74550A',
+  uvHighInk: '#9A3422',
   caution: '#8A5A00',
   // Daily log legend (RF-19): kept as it was until the log gets its own pass.
   clear: '#CFE8D5',

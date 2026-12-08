@@ -1,4 +1,3 @@
-import { isLightType, showsUvIndex } from '@/shared/domain/light';
 import { ACUTE_TYPES, CUTANEOUS_TYPES, type Porphyria, type PorphyriaType } from '@/shared/domain/profile';
 import { typeLabel } from './type-label';
 
@@ -20,17 +19,3 @@ export function porphyriaFor(choice: PorphyriaType): Porphyria {
 export function choiceLabel(choice: PorphyriaType): string {
   return typeLabel(porphyriaFor(choice));
 }
-
-export type LightEffect = 'shows' | 'shows-without-index' | 'hidden';
-
-// What changes with today's light after the type changes.
-export function lightEffectOf(type: PorphyriaType): LightEffect {
-  if (!isLightType(type)) return 'hidden';
-  return showsUvIndex(type) ? 'shows' : 'shows-without-index';
-}
-
-export const LIGHT_EFFECT_TEXT: Record<LightEffect, string> = {
-  shows: 'La Luz del día aparece en el Inicio, con el índice UV de tu zona.',
-  'shows-without-index': 'La Luz del día aparece, sin índice ni nivel: explica por qué.',
-  hidden: 'En el Inicio ya no aparece la Luz del día, y la app no pide tu ubicación.',
-};

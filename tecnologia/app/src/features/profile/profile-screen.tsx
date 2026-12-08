@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/shared/ui/form';
@@ -27,8 +28,8 @@ export function ProfileScreen() {
             </View>
             {vm.confirmation && (
               <View accessibilityLiveRegion="polite" style={styles.saved}>
-                <Text style={styles.savedTitle}>Listo, guardamos tu tipo.</Text>
-                <Text style={styles.savedText}>{vm.confirmation}</Text>
+                <Feather name="check" size={16} color={colors.primary} />
+                <Text style={styles.savedTitle}>{vm.confirmation}</Text>
               </View>
             )}
           </View>
@@ -95,9 +96,8 @@ const styles = StyleSheet.create({
   value: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: colors.title },
   typeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   typeText: { flex: 1 },
-  saved: { backgroundColor: colors.chosen, borderRadius: radii.control, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
-  savedTitle: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title },
-  savedText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.title },
+  saved: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.chosen, borderRadius: radii.control, paddingVertical: 10, paddingHorizontal: 12, gap: 8 },
+  savedTitle: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title },
   signOut: {
     minHeight: sizes.button,
     borderRadius: radii.control,

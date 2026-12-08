@@ -9,9 +9,21 @@ export function lightFact(reading: LightReading): string {
   return `Índice UV ${reading.uvMax} · ${UV_LEVEL_LABEL[reading.level].toLowerCase()}`;
 }
 
-// «9:00», «15:00»: hours in 24 h, without a leading zero.
+// «12 a. m.», «10 a. m.», «12 del mediodía», «4 p. m.»: the light's hours, without minutes. 24 is midnight.
 export function hourText(hour: number): string {
-  return `${hour}:00`;
+  const h = hour % 24;
+  if (h === 0) return '12 a. m.';
+  if (h === 12) return '12 del mediodía';
+  return h < 12 ? `${h} a. m.` : `${h - 12} p. m.`;
+}
+
+// The strip's scale, in the short form.
+export const SCALE_LABELS = ['12 a. m.', '6 a. m.', '12 m.', '6 p. m.', '12 a. m.'] as const;
+
+// «a las 3 p. m.», «a la 1 p. m.», «al mediodía».
+function atHour(hour: number): string {
+  if (hour % 24 === 12) return 'al mediodía';
+  return `${hour % 12 === 1 ? 'a la' : 'a las'} ${hourText(hour)}`;
 }
 
 // The hour of the day's maximum: the first one, if several tie.
@@ -39,57 +51,70 @@ export function levelRanges(hourly: readonly number[], level: UvLevel): [number,
   return out;
 }
 
-// «De 9:00 a 10:00 y de 15:00 a 17:00.», «Antes de las 9:00 y desde las 17:00.»
+// «Niveles de hoy» counts the levels from 6 a. m. to 7 p. m.; the rest is «De noche».
+export const DAY_FROM = 6;
+export const DAY_TO = 19;
+
+export function dayRanges(hourly: readonly number[], level: UvLevel): [number, number][] {
+  return levelRanges(hourly, level)
+    .map(([from, to]): [number, number] => [Math.max(from, DAY_FROM), Math.min(to, DAY_TO)])
+    .filter(([from, to]) => from < to);
+}
+
+// «de 10 a. m. a 3 p. m.»; «de 9 a 10 a. m.» when both ends are in the same half of the day.
+function spanText(from: number, to: number): string {
+  const sameHalf = from % 12 !== 0 && to % 12 !== 0 && from < 12 === to < 12;
+  return `de ${sameHalf ? String(from % 12) : hourText(from)} a ${hourText(to)}`;
+}
+
+// «de 9 a 10 a. m. y de 3 a 5 p. m.», or «Hoy no llega a este nivel».
 export function rangesText(ranges: readonly [number, number][]): string {
-  const text = ranges
-    .map(([from, to]) => {
-      if (from === 0 && to === 24) return 'todo el día';
-      if (from === 0) return `antes de las ${hourText(to)}`;
-      if (to === 24) return `desde las ${hourText(from)}`;
-      return `de ${hourText(from)} a ${hourText(to)}`;
-    })
-    .join(' y ');
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  if (ranges.length === 0) return 'Hoy no llega a este nivel';
+  return ranges.map(([from, to]) => spanText(from, to)).join(' y ');
 }
 
-export const LOW_NOTE = 'Un índice UV bajo no es lo mismo que no reaccionar.';
+// Shown under «Por hora» to every type that sees the index.
+export const SUN_NOTE = 'Con índice bajo tu piel también puede reaccionar a la luz.';
 
-// The line under the big number: «Más alto a las 12:00 · alto de 10:00 a 15:00», or «Bajo todo el día».
-export function summaryLine(reading: LightReading): string {
+// The line under the card: «Alto de 10 a. m. a 3 p. m. · pico al mediodía».
+export function heroLine(reading: LightReading): string {
   const top = uvLevel(reading.uvMax);
-  if (top === 'low') return 'Bajo todo el día';
-  const stretch = levelRanges(reading.hourly, top)[0];
-  const at = `Más alto a las ${hourText(peakHour(reading.hourly))}`;
-  if (!stretch) return at;
-  return `${at} · ${UV_LEVEL_LABEL[top].toLowerCase()} de ${hourText(stretch[0])} a ${hourText(stretch[1])}`;
+  const peak = peakHour(reading.hourly);
+  const stretch = dayRanges(reading.hourly, top);
+  const label = UV_LEVEL_LABEL[top];
+  return stretch.length === 0 ? `${label} · pico ${atHour(peak)}` : `${label} ${rangesText(stretch)} · pico ${atHour(peak)}`;
 }
 
-const SCALE: Record<UvLevel, string> = { low: 'Bajo: de 0 a 2', moderate: 'Moderado: de 3 a 5', high: 'Alto: 6 o más' };
+const SCALE: Record<UvLevel, string> = {
+  high: 'Índice UV Alto (6 o más):',
+  moderate: 'Índice UV Moderado (3 a 5):',
+  low: 'Índice UV Bajo (0 a 2):',
+};
 
-// What «Niveles de hoy» says for a level: its scale, its hours today, and for high the maximum.
-export function levelInfo(reading: LightReading, level: UvLevel): { title: string; body: string; extra: string | null } {
-  const ranges = levelRanges(reading.hourly, level);
-  if (ranges.length === 0) return { title: SCALE[level], body: 'Hoy no llegó a este nivel.', extra: null };
-  let extra: string | null = null;
-  if (level === 'low') extra = LOW_NOTE;
-  if (level === 'high') {
-    const hour = peakHour(reading.hourly);
-    const clear = reading.hourlyClearSky?.[hour];
-    extra = `Máximo ${reading.uvMax} a las ${hourText(hour)}${clear === undefined ? '.' : `; con cielo despejado, ${Math.round(clear)}.`}`;
-  }
-  return { title: SCALE[level], body: rangesText(ranges), extra };
+export type LevelRow = { level: UvLevel | 'night'; title: string; hours: string; now: boolean };
+
+// The rows of «Niveles de hoy»: each level with its exact hours today, then the night. `nowLevel` marks
+// the current hour's level, or the night.
+export function levelRows(reading: LightReading, nowLevel: UvLevel | 'night'): LevelRow[] {
+  const rows: LevelRow[] = (['high', 'moderate', 'low'] as const).map((level) => ({
+    level,
+    title: SCALE[level],
+    hours: rangesText(dayRanges(reading.hourly, level)),
+    now: nowLevel === level,
+  }));
+  rows.push({ level: 'night', title: 'De noche (0):', hours: spanText(DAY_TO, DAY_FROM), now: nowLevel === 'night' });
+  return rows;
 }
 
 export type HourDetail = {
-  label: string; // «12:00 · ahora»
+  label: string; // «12 del mediodía · ahora»
   level: UvLevel | 'night';
   levelText: string; // «Alto» or «De noche»
   uv: number;
-  // Null when the reading was saved before the hourly detail existed.
-  extra: { clearSky: string; clouds: string; temperature: string; note: string } | null;
+  // «Nubes 35 % · sin nubes sería 8», «De noche el índice UV es 0.»; null for a reading saved before the
+  // hourly detail existed, by day.
+  cloudLine: string | null;
 };
-
-const decimal = (value: number) => value.toFixed(1).replace('.', ',');
 
 // The detail of one hour. Never says an hour is safe.
 export function hourDetail(reading: LightReading, hour: number, nowHour: number): HourDetail {
@@ -97,19 +122,20 @@ export function hourDetail(reading: LightReading, hour: number, nowHour: number)
   const uv = Math.round(value);
   const night = reading.hourlyIsDay ? !reading.hourlyIsDay[hour] : value < 0.05;
   const level = night ? 'night' : uvLevel(value);
-  const { hourlyClearSky: clear, hourlyCloudCover: clouds, hourlyTemperature: temperature } = reading;
-  let extra: HourDetail['extra'] = null;
-  if (clear && clouds && temperature) {
-    const lost = Math.round(clear[hour]) - uv;
-    const note = night ? 'De noche el índice UV es 0.' : lost >= 1 ? `Las nubes lo bajaron ${lost} ${lost === 1 ? 'punto' : 'puntos'}.` : 'Las nubes casi no lo cambian.';
-    extra = { clearSky: String(Math.round(clear[hour])), clouds: `${Math.round(clouds[hour])} %`, temperature: `${decimal(temperature[hour])} °C`, note };
+  const clear = reading.hourlyClearSky?.[hour];
+  const clouds = reading.hourlyCloudCover?.[hour];
+  let cloudLine: string | null = null;
+  if (night) cloudLine = 'De noche el índice UV es 0.';
+  else if (clear !== undefined && clouds !== undefined) {
+    const withoutClouds = Math.round(clear);
+    cloudLine = `Nubes ${Math.round(clouds)} % · ${withoutClouds > uv ? `sin nubes sería ${withoutClouds}` : 'casi no cambian el índice'}`;
   }
   return {
     label: `${hourText(hour)}${hour === nowHour ? ' · ahora' : ''}`,
     level,
     levelText: level === 'night' ? 'De noche' : UV_LEVEL_LABEL[level],
     uv,
-    extra,
+    cloudLine,
   };
 }
 
@@ -125,6 +151,11 @@ export const REFRESH_WAIT_MS = 15 * 60 * 1000;
 export function refreshWaitMinutes(fetchedAt: string, now: number): number {
   const left = Date.parse(fetchedAt) + REFRESH_WAIT_MS - now;
   return left > 0 ? Math.ceil(left / 60000) : 0;
+}
+
+// What a tap on «Actualizar» says before its time.
+export function waitText(minutes: number): string {
+  return `Podrás actualizar en ${minutes} min`;
 }
 
 function localDate(at: Date): string {
@@ -159,6 +190,12 @@ export function agoText(fetchedAt: string, now: Date): string {
   if (minutes < 1) return 'Actualizado hace un momento';
   if (minutes < 60) return `Actualizado hace ${minutes} min`;
   return updatedText(fetchedAt, now);
+}
+
+// The foot: «Fuente: Open-Meteo · actualizado hace 18 min».
+export function footText(fetchedAt: string, now: Date): string {
+  const ago = agoText(fetchedAt, now);
+  return `Fuente: Open-Meteo · ${ago.charAt(0).toLowerCase()}${ago.slice(1)}`;
 }
 
 // Where the «now» mark goes on the 24-hour strip, from 0 to 1.

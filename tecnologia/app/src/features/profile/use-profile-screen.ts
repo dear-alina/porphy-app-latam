@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPatientProfileStore, createProfileStore, useProfileState } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
 import { profileTypeOf, type PorphyriaType } from '@/shared/domain/profile';
-import { LIGHT_EFFECT_TEXT, TYPE_GROUPS, choiceLabel, lightEffectOf, porphyriaFor } from './change-type';
+import { TYPE_GROUPS, choiceLabel, porphyriaFor } from './change-type';
 import { typeLabel } from './type-label';
 
 // The «Perfil» tab: the name, the type card with «Cambiar», and signing out. The rest of the profile
@@ -22,8 +22,8 @@ export function useProfileScreen() {
     name: profile ? `${profile.givenNames} ${profile.familyNames}`.trim() : null,
     type: profile ? typeLabel(profile.porphyria) : null,
     signingOut,
-    // The confirmation after saving, with what changes with today's light.
-    confirmation: saved && saved === current ? LIGHT_EFFECT_TEXT[lightEffectOf(saved)] : null,
+    // The confirmation after saving; what changes is in view on the home and the light.
+    confirmation: saved && saved === current ? 'Listo, actualizamos tu tipo.' : null,
     sheetOpen,
     groups: TYPE_GROUPS.map((g) => ({ title: g.title, items: g.items.map((code) => ({ code, label: choiceLabel(code), on: code === picked })) })),
     canSave: picked !== null && picked !== current,

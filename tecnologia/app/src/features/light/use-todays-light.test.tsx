@@ -109,16 +109,16 @@ describe('useTodaysLightScreen', () => {
     return { ...hook, clock, light };
   }
 
-  it('starts at the current hour and its level, and moves one hour at a time', async () => {
+  it('starts at the current hour, and moves one hour at a time', async () => {
     const { result } = await screenVm();
     expect(result.current.hour).toBe(11);
-    expect(result.current.detail?.label).toBe('11:00 · ahora');
-    expect(result.current.level).toBe('high');
+    expect(result.current.detail?.label).toBe('11 a. m. · ahora');
     expect(result.current.place).toBe('Hoy · cerca de Lima');
-    expect(result.current.summary).toBe('Más alto a las 12:00 · alto de 10:00 a 15:00');
+    expect(result.current.summary).toBe('Alto de 10 a. m. a 3 p. m. · pico al mediodía');
+    expect(result.current.sunNote).toBe('Con índice bajo tu piel también puede reaccionar a la luz.');
 
     await act(async () => result.current.nextHour());
-    expect(result.current.detail).toMatchObject({ label: '12:00', levelText: 'Alto', uv: 7, extra: { clearSky: '8', clouds: '35 %', note: 'Las nubes lo bajaron 1 punto.' } });
+    expect(result.current.detail).toEqual({ label: '12 del mediodía', level: 'high', levelText: 'Alto', uv: 7, cloudLine: 'Nubes 35 % · sin nubes sería 8' });
 
     await act(async () => result.current.nextHour());
     expect(result.current.hour).toBe(13);
@@ -126,7 +126,7 @@ describe('useTodaysLightScreen', () => {
     expect(result.current.hour).toBe(12);
   });
 
-  it('the hour stays between 0:00 and 23:00', async () => {
+  it('the hour stays between 12 a. m. and 11 p. m.', async () => {
     const { result } = await screenVm();
     await act(async () => result.current.setHour(30));
     expect(result.current.hour).toBe(23);
@@ -137,33 +137,43 @@ describe('useTodaysLightScreen', () => {
     expect(result.current.hour).toBe(0);
   });
 
-  it('a chosen level shows its hours today', async () => {
+  it('the levels of today open and close, with the current one marked', async () => {
     const { result } = await screenVm();
-    await act(async () => result.current.setLevel('moderate'));
-    expect(result.current.levelInfo).toEqual({ title: 'Moderado: de 3 a 5', body: 'De 9:00 a 10:00 y de 15:00 a 17:00.', extra: null });
+    expect(result.current.levelsOpen).toBe(false);
+    await act(async () => result.current.openLevels());
+    expect(result.current.levelsOpen).toBe(true);
+    expect(result.current.levelRows?.map((r) => `${r.title} ${r.hours}${r.now ? ' · ahora' : ''}`)).toEqual([
+      'Índice UV Alto (6 o más): de 10 a. m. a 3 p. m. · ahora',
+      'Índice UV Moderado (3 a 5): de 9 a 10 a. m. y de 3 a 5 p. m.',
+      'Índice UV Bajo (0 a 2): de 6 a 9 a. m. y de 5 a 7 p. m.',
+      'De noche (0): de 7 p. m. a 6 a. m.',
+    ]);
+    await act(async () => result.current.closeLevels());
+    expect(result.current.levelsOpen).toBe(false);
   });
 
   it('«Actualizar» waits 15 minutes from the data, then asks again without the saved reading', async () => {
     const { result, clock, light } = await screenVm();
-    expect(result.current.ago).toBe('Actualizado hace un momento');
-    expect(result.current.refresh).toEqual({ label: 'Actualizar en 15 min', disabled: true });
+    expect(result.current.foot).toBe('Fuente: Open-Meteo · actualizado hace un momento');
+    expect(result.current.refresh).toEqual({ waiting: true, wait: null });
     await act(async () => result.current.onRefresh());
     expect(light.calls).toBe(1);
+    expect(result.current.refresh).toEqual({ waiting: true, wait: 'Podrás actualizar en 15 min' });
 
     clock.advance(4);
     await act(async () => result.current.setHour(12)); // any render reads the clock again
-    expect(result.current.refresh).toEqual({ label: 'Actualizar en 11 min', disabled: true });
+    expect(result.current.refresh).toEqual({ waiting: true, wait: 'Podrás actualizar en 11 min' });
 
     clock.advance(14);
     await act(async () => result.current.setHour(11));
-    expect(result.current.ago).toBe('Actualizado hace 18 min');
-    expect(result.current.refresh).toEqual({ label: 'Actualizar', disabled: false });
+    expect(result.current.foot).toBe('Fuente: Open-Meteo · actualizado hace 18 min');
+    expect(result.current.refresh).toEqual({ waiting: false, wait: null });
 
     await act(async () => result.current.onRefresh());
     await waitFor(() => expect(light.calls).toBe(2));
-    await waitFor(() => expect(result.current.ago).toBe('Actualizado hace un momento'));
+    await waitFor(() => expect(result.current.foot).toBe('Fuente: Open-Meteo · actualizado hace un momento'));
     expect(result.current.status).toBe('fresh');
-    expect(result.current.refresh).toEqual({ label: 'Actualizar en 15 min', disabled: true });
+    expect(result.current.refresh).toEqual({ waiting: true, wait: null });
   });
 
   it('EPP has no number, strip, detail or levels', async () => {
@@ -171,7 +181,8 @@ describe('useTodaysLightScreen', () => {
     expect(result.current.main).toBeNull();
     expect(result.current.hours).toBeNull();
     expect(result.current.detail).toBeNull();
-    expect(result.current.levelInfo).toBeNull();
+    expect(result.current.levelRows).toBeNull();
+    expect(result.current.sunNote).toBeNull();
     expect(result.current.refresh).toBeNull();
     expect(result.current.visibleLightNote).toMatch(/Ningún pronóstico mide la luz visible/);
   });

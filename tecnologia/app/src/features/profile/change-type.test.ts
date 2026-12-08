@@ -1,5 +1,5 @@
-import { ALL_PROFILES, profileTypeOf, type PorphyriaType } from '@/shared/domain/profile';
-import { LIGHT_EFFECT_TEXT, TYPE_GROUPS, choiceLabel, lightEffectOf, porphyriaFor } from './change-type';
+import { ALL_PROFILES, profileTypeOf } from '@/shared/domain/profile';
+import { TYPE_GROUPS, choiceLabel, porphyriaFor } from './change-type';
 
 describe('changing the type', () => {
   it('the list holds the eleven profiles once', () => {
@@ -23,23 +23,5 @@ describe('changing the type', () => {
   it('labels use the glossary names', () => {
     expect(choiceLabel('PCT')).toBe('PCT · Porfiria cutánea tarda');
     expect(choiceLabel('cutaneous-general')).toBe('Porfiria cutánea, sin diagnóstico');
-  });
-
-  const effects: [PorphyriaType, string][] = [
-    ['CEP', 'shows'],
-    ['PCT', 'shows'],
-    ['HEP', 'shows'],
-    ['VP', 'shows'],
-    ['HCP', 'shows'],
-    ['cutaneous-general', 'shows'],
-    ['EPP', 'shows-without-index'],
-    ['XLP', 'shows-without-index'],
-    ['AIP', 'hidden'],
-    ['ADP', 'hidden'],
-    ['hepatic-general', 'hidden'],
-  ];
-  it.each(effects)('the light after changing to %s: %s', (type, effect) => {
-    expect(lightEffectOf(type)).toBe(effect);
-    expect(LIGHT_EFFECT_TEXT[lightEffectOf(type)]).toBeTruthy();
   });
 });

@@ -114,7 +114,7 @@ describe('changing the type from Perfil', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cancelar' })));
     expect(screen.queryByText('Cambiar tu tipo')).toBeNull();
     expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
-    expect(screen.queryByText('Listo, guardamos tu tipo.')).toBeNull();
+    expect(screen.queryByText('Listo, actualizamos tu tipo.')).toBeNull();
   });
 
   it('Ana passes to PCT: the card, the saved profile and the type change; the light and her 12 days stay', async () => {
@@ -123,8 +123,8 @@ describe('changing the type from Perfil', () => {
     await changeTo('PCT · Porfiria cutánea tarda');
 
     expect(screen.getByText('PCT · Porfiria cutánea tarda')).toBeTruthy();
-    expect(screen.getByText('Listo, guardamos tu tipo.')).toBeTruthy();
-    expect(screen.getByText('La Luz del día aparece en el Inicio, con el índice UV de tu zona.')).toBeTruthy();
+    expect(screen.getByText('Listo, actualizamos tu tipo.')).toBeTruthy();
+    expect(screen.queryByText(/La Luz del día aparece/)).toBeNull();
     expect(savedProfile(services)?.porphyria).toEqual({ diagnosed: true, type: 'PCT', year: null, tests: [] });
     expect(savedProfile(services)?.givenNames).toBe('Ana');
     expect(services.keyValue.get('profile.type')).toBe('PCT');
@@ -138,7 +138,7 @@ describe('changing the type from Perfil', () => {
     const { services, location } = ana('PCT');
     await openTab(services, /Perfil/);
     await changeTo('AIP · Porfiria aguda intermitente');
-    expect(screen.getByText('En el Inicio ya no aparece la Luz del día, y la app no pide tu ubicación.')).toBeTruthy();
+    expect(screen.getByText('Listo, actualizamos tu tipo.')).toBeTruthy();
     const calls = location.calls;
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
@@ -147,9 +147,11 @@ describe('changing the type from Perfil', () => {
     expect(location.calls).toBe(calls);
   });
 
-  it('passing to EPP says the light shows without an index', async () => {
+  it('passing to EPP confirms only that the type was updated', async () => {
     await openTab(ana('PCT').services, /Perfil/);
     await changeTo('EPP · Protoporfiria eritropoyética');
-    expect(screen.getByText('La Luz del día aparece, sin índice ni nivel: explica por qué.')).toBeTruthy();
+    expect(screen.getByText('EPP · Protoporfiria eritropoyética')).toBeTruthy();
+    expect(screen.getByText('Listo, actualizamos tu tipo.')).toBeTruthy();
+    expect(screen.queryByText(/Luz del día/)).toBeNull();
   });
 });

@@ -66,88 +66,100 @@ async function openLight(services: MemoryServices) {
 
 const hourLabel = () => screen.getByTestId('hour-label').props.children;
 
+const heroLabel = (uv: number, level: string, place = 'Hoy · cerca de Lima') => `Índice UV máximo de hoy, ${place}: ${uv}, ${level}`;
+
 describe('today’s light', () => {
-  it('a high day: place, the maximum with its level, the stretch and the source', async () => {
+  it('a high day: the card with the index, the place and the level, the stretch, the note and the source', async () => {
     await openLight(person('CEP').services);
     expect(await screen.findByText('Hoy · cerca de Lima')).toBeTruthy();
-    expect(screen.getByLabelText('Índice UV máximo 7')).toBeTruthy();
-    expect(screen.getAllByText('Alto').length).toBeGreaterThan(0);
-    expect(screen.getByText('Más alto a las 12:00 · alto de 10:00 a 15:00')).toBeTruthy();
-    expect(screen.getByText('Fuente: Open-Meteo')).toBeTruthy();
+    expect(screen.getByLabelText(heroLabel(7, 'Alto'))).toBeTruthy();
+    expect(screen.getByText('Índice UV máximo de hoy')).toBeTruthy();
+    expect(screen.getByText('Alto de 10 a. m. a 3 p. m. · pico al mediodía')).toBeTruthy();
+    expect(screen.getByText('Con índice bajo tu piel también puede reaccionar a la luz.')).toBeTruthy();
+    expect(screen.getByText('Fuente: Open-Meteo · actualizado hace un momento')).toBeTruthy();
     expect(screen.getByTestId('now-mark')).toBeTruthy();
+    for (const label of ['12 a. m.', '6 a. m.', '12 m.', '6 p. m.']) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     expect(screen.queryByText(/segur|sin riesgo/i)).toBeNull();
   });
 
-  it('a low day: «Bajo todo el día» and a low index is not the same as not reacting', async () => {
+  it('a low day: low through the daylight, with the note', async () => {
     await openLight(person('VP', { light: 'low' }).services);
-    expect(await screen.findByText('Bajo todo el día')).toBeTruthy();
-    expect(screen.getByLabelText('Índice UV máximo 2')).toBeTruthy();
-    expect(screen.getAllByText('Un índice UV bajo no es lo mismo que no reaccionar.').length).toBeGreaterThan(0);
+    expect(await screen.findByText('Bajo de 6 a. m. a 7 p. m. · pico al mediodía')).toBeTruthy();
+    expect(screen.getByLabelText(heroLabel(2, 'Bajo'))).toBeTruthy();
+    expect(screen.getByText('Con índice bajo tu piel también puede reaccionar a la luz.')).toBeTruthy();
   });
 
-  it('slides to noon: 12:00, high, 7, 8 with a clear sky, 35 % clouds, the temperature and the note', async () => {
+  it('slides to noon: 12 del mediodía, high, 7 and what the clouds did', async () => {
     await openLight(person('PCT').services);
-    expect(await screen.findByText('11:00 · ahora')).toBeTruthy();
-    expect(screen.getByText('Desliza para ver cada hora')).toBeTruthy();
+    expect(await screen.findByText('11 a. m. · ahora')).toBeTruthy();
     const strip = screen.getByRole('adjustable', { name: 'Hora' });
     await act(async () => fireEvent(strip, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } }));
-    expect(hourLabel()).toBe('12:00');
-    expect(screen.getByText('8')).toBeTruthy();
-    expect(screen.getByText('35 %')).toBeTruthy();
-    expect(screen.getByText('25,4 °C')).toBeTruthy();
-    expect(screen.getByText('Las nubes lo bajaron 1 punto.')).toBeTruthy();
-    expect(strip.props.accessibilityValue).toEqual({ text: '12:00, índice UV 7, Alto' });
+    expect(hourLabel()).toBe('12 del mediodía');
+    expect(screen.getByLabelText('Índice UV 7')).toBeTruthy();
+    expect(screen.getByText('Índice UV a esta hora')).toBeTruthy();
+    expect(screen.getByText('Nubes 35 % · sin nubes sería 8')).toBeTruthy();
+    expect(strip.props.accessibilityValue).toEqual({ text: '12 del mediodía, índice UV 7, Alto' });
   });
 
-  it('«Hora siguiente» twice from 11:00 shows 13:00; «Hora anterior» goes back', async () => {
+  it('«Hora siguiente» twice from 11 a. m. shows 1 p. m.; «Hora anterior» goes back', async () => {
     await openLight(person('PCT').services);
-    await screen.findByText('11:00 · ahora');
+    await screen.findByText('11 a. m. · ahora');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Hora siguiente' })));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Hora siguiente' })));
-    expect(hourLabel()).toBe('13:00');
+    expect(hourLabel()).toBe('1 p. m.');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Hora anterior' })));
-    expect(hourLabel()).toBe('12:00');
+    expect(hourLabel()).toBe('12 del mediodía');
   });
 
-  it('at night: «De noche», index 0 and its note, never «safe»', async () => {
+  it('at night: «De noche», index 0 and its line, never «safe»', async () => {
     at = new Date(2026, 11, 4, 22, 10).getTime();
     await openLight(person('PCT').services);
-    expect(await screen.findByText('22:00 · ahora')).toBeTruthy();
+    expect(await screen.findByText('10 p. m. · ahora')).toBeTruthy();
     expect(screen.getByText('De noche')).toBeTruthy();
     expect(screen.getByText('De noche el índice UV es 0.')).toBeTruthy();
     expect(screen.queryByText(/segur|sin riesgo/i)).toBeNull();
   });
 
-  it('today’s levels: starts at the current one, «Moderado» shows its hours', async () => {
+  it('ⓘ opens today’s levels with exact hours and the current one marked; «Cerrar» closes them', async () => {
     await openLight(person('PCT').services);
-    expect(await screen.findByText('Niveles de hoy')).toBeTruthy();
-    expect(screen.getByText('Alto: 6 o más')).toBeTruthy();
-    expect(screen.getByText('Máximo 7 a las 12:00; con cielo despejado, 8.')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'Moderado' })));
-    expect(screen.getByText('Moderado: de 3 a 5')).toBeTruthy();
-    expect(screen.getByText('De 9:00 a 10:00 y de 15:00 a 17:00.')).toBeTruthy();
+    await screen.findByText('11 a. m. · ahora');
+    expect(screen.queryByText('Niveles de hoy')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Ver niveles de hoy' })));
+    expect(screen.getByText('Niveles de hoy')).toBeTruthy();
+    expect(screen.getByText('Índice UV Alto (6 o más):')).toBeTruthy();
+    expect(screen.getByText('de 10 a. m. a 3 p. m.')).toBeTruthy();
+    expect(screen.getByText('Ahora')).toBeTruthy();
+    expect(screen.getByText('de 9 a 10 a. m. y de 3 a 5 p. m.')).toBeTruthy();
+    expect(screen.getByText('de 6 a 9 a. m. y de 5 a 7 p. m.')).toBeTruthy();
+    expect(screen.getByText('De noche (0):')).toBeTruthy();
+    expect(screen.getByText('de 7 p. m. a 6 a. m.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cerrar' })));
+    expect(screen.queryByText('Niveles de hoy')).toBeNull();
   });
 
-  it('a level that did not happen today', async () => {
+  it('a level that does not happen today', async () => {
     await openLight(person('VP', { light: 'low' }).services);
-    await screen.findByText('Niveles de hoy');
-    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'Alto' })));
-    expect(screen.getByText('Alto: 6 o más')).toBeTruthy();
-    expect(screen.getByText('Hoy no llegó a este nivel.')).toBeTruthy();
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Ver niveles de hoy' })));
+    expect(screen.getAllByText('Hoy no llega a este nivel')).toHaveLength(2);
   });
 
-  it('«Actualizar» waits 15 minutes from the data, then asks again', async () => {
+  it('«Actualizar» before 15 minutes only says how long is left; after, it asks again', async () => {
     const { services, light } = person('PCT');
     await openLight(services);
-    expect(await screen.findByText('Actualizado hace un momento')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Actualizar en 15 min/ }).props.accessibilityState.disabled).toBe(true);
+    expect(await screen.findByText('Fuente: Open-Meteo · actualizado hace un momento')).toBeTruthy();
+    const refresh = () => screen.getByRole('button', { name: 'Actualizar' });
+    expect(refresh().props.accessibilityState.disabled).toBe(true);
+    await act(async () => fireEvent.press(refresh()));
+    expect(screen.getByText('Podrás actualizar en 15 min')).toBeTruthy();
+    expect(light.calls).toBe(1);
 
     at += 18 * 60000;
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Hora siguiente' })));
-    expect(screen.getByText('Actualizado hace 18 min')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Actualizar$/ })));
-    expect(await screen.findByText('Actualizado hace un momento')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Actualizar en 15 min/ })).toBeTruthy();
+    expect(screen.getByText('Fuente: Open-Meteo · actualizado hace 18 min')).toBeTruthy();
+    expect(screen.queryByText(/Podrás actualizar/)).toBeNull();
+    await act(async () => fireEvent.press(refresh()));
+    expect(await screen.findByText('Fuente: Open-Meteo · actualizado hace un momento')).toBeTruthy();
+    expect(refresh().props.accessibilityState.disabled).toBe(true);
     expect(light.calls).toBe(2);
   });
 
@@ -155,7 +167,8 @@ describe('today’s light', () => {
     await openLight(person('XLP').services);
     expect(await screen.findByText(/Ningún pronóstico mide la luz visible que afecta en la EPP y la XLP/)).toBeTruthy();
     expect(screen.getByText('Hoy · cerca de Lima')).toBeTruthy();
-    expect(screen.queryByText(/Índice UV|Alto|Bajo|Moderado|Por hora|Niveles de hoy/)).toBeNull();
+    expect(screen.queryByText(/Índice UV|Alto|Bajo|Moderado|Por hora|Niveles de hoy|Con índice bajo/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ver niveles de hoy' })).toBeNull();
     expect(screen.queryByTestId('hour-strip')).toBeNull();
   });
 
@@ -163,7 +176,7 @@ describe('today’s light', () => {
     const { services, light } = person('PCT', { location: 'denied' });
     await openLight(services);
     expect(await screen.findByText('Activa la ubicación aproximada para ver la luz de tu zona.')).toBeTruthy();
-    expect(screen.queryByLabelText(/Índice UV máximo/)).toBeNull();
+    expect(screen.queryByLabelText(/Índice UV máximo de hoy/)).toBeNull();
     expect(light.calls).toBe(0);
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Activar ubicación' })));
@@ -174,24 +187,24 @@ describe('today’s light', () => {
     const { services, light } = person('PCT', { light: 'fails', last: yesterday });
     await openLight(services);
     expect(await screen.findByText('Última lectura · cerca de Lima')).toBeTruthy();
-    expect(screen.getByLabelText('Índice UV máximo 7')).toBeTruthy();
+    expect(screen.getByLabelText(heroLabel(7, 'Alto', 'Última lectura · cerca de Lima'))).toBeTruthy();
     expect(screen.getByText('Sin conexión. Actualizado ayer, 9:12 · puede haber cambiado.')).toBeTruthy();
     expect(screen.queryByText('Por hora')).toBeNull();
-    expect(screen.queryByText('Niveles de hoy')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ver niveles de hoy' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Actualizar' })).toBeNull();
     expect(screen.queryByText(/^Hoy ·/)).toBeNull();
 
     light.setMode('high');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Intentar otra vez' })));
-    expect(await screen.findByText('Actualizado hace un momento')).toBeTruthy();
+    expect(await screen.findByText('Fuente: Open-Meteo · actualizado hace un momento')).toBeTruthy();
   });
 
   it('a reading saved before the hourly detail still shows, without the detail', async () => {
     const earlier = { ...yesterday, date: '2026-12-04', hourly: [0, 0, 0, 0, 0, 0, 0, 0.4, 1.8, 4.6, 6.2, 6.8, 7.1, 6.9, 6.1, 4.5, 3.4, 1.7, 0.5, 0, 0, 0, 0, 0], fetchedAt: new Date(2026, 11, 4, 11, 10).toISOString() };
     await openLight(person('PCT', { last: earlier }).services);
-    expect(await screen.findByText('11:00 · ahora')).toBeTruthy();
-    expect(screen.getByText('Índice UV')).toBeTruthy();
-    expect(screen.queryByText('Con cielo despejado')).toBeNull();
-    expect(screen.getByText('Máximo 7 a las 12:00.')).toBeTruthy();
+    expect(await screen.findByText('11 a. m. · ahora')).toBeTruthy();
+    expect(screen.getByLabelText('Índice UV 7')).toBeTruthy();
+    expect(screen.queryByText(/^Nubes/)).toBeNull();
   });
 
   it('without any reading: «No pudimos traer la luz de hoy.» with «Intentar otra vez»', async () => {

@@ -1,4 +1,4 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -40,9 +40,9 @@ export function SignInScreen() {
           </View>
         ) : (
           <View style={styles.block}>
-            <Question>Tu correo</Question>
+            <Question>Correo electrónico</Question>
             <TextField
-              label="Tu correo"
+              label="Correo electrónico"
               value={vm.email}
               onChangeText={vm.setEmail}
               onSubmitEditing={vm.sendLink}
@@ -55,7 +55,7 @@ export function SignInScreen() {
               returnKeyType="send"
               placeholder="nombre@correo.com"
             />
-            <Text style={type.hint}>Te llega un enlace para entrar, sin contraseña.</Text>
+            <Text style={type.hint}>Te enviaremos un enlace para acceder a tu cuenta.</Text>
             <Button
               disabled={busy}
               title={vm.busy === 'link' ? 'Enviando…' : 'Enviarme el enlace'}
@@ -79,7 +79,10 @@ export function SignInScreen() {
 
         <View style={styles.block}>
           <GoogleButton disabled={busy} title={vm.busy === 'google' ? 'Abriendo Google…' : 'Continuar con Google'} onPress={vm.continueWithGoogle} />
-          <Text style={[type.hint, styles.center]}>Solo vemos tu correo de Google.</Text>
+          <View style={styles.reassure}>
+            <MaterialCommunityIcons name="shield-check-outline" size={16} color={colors.muted} />
+            <Text style={[type.hint, styles.reassureText]}>Solo utilizamos tu correo electrónico de Google.</Text>
+          </View>
         </View>
 
         <Text style={styles.legal}>
@@ -108,7 +111,8 @@ const styles = StyleSheet.create({
   strong: { fontFamily: fonts.bodySemi },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rule: { flex: 1, height: 1, backgroundColor: colors.line },
-  center: { textAlign: 'center' },
+  reassure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  reassureText: { flexShrink: 1 },
   legal: { ...type.hint, textAlign: 'center' },
   legalLink: { fontFamily: fonts.bodySemi, color: colors.link },
 });
