@@ -3,9 +3,10 @@ info:
   title: Servicios de PorphyApp LATAM
   version: 1.0.0
   description: |
-    Servicios REST propios de PorphyApp LATAM en Cloud Run (ADR-005). Hoy, la luz de hoy para una zona.
-    Cada llamada exige el token de Identity Platform de la sesión de la app. El servicio no guarda el uid,
-    la IP ni la posición de quien llama.
+    Servicios REST propios de PorphyApp LATAM en Cloud Run (ADR-005): la luz de hoy para una zona, el borrado
+    de la cuenta y el cierre de la sesión en otros celulares. Cada llamada exige el token de Identity Platform de
+    la sesión de la app. El servicio no guarda el uid, la IP ni la posición de quien llama, y los servicios de la
+    cuenta actúan solo sobre la cuenta del token.
   license:
     name: Uso académico, curso IS-488
     identifier: UNLICENSED
@@ -19,6 +20,10 @@ security:
 tags:
   - name: luz
     description: La luz de hoy para una zona (RF-24, HU06).
+  - name: cuenta
+    description: Borrar la cuenta con todos sus datos (RF-09).
+  - name: sesiones
+    description: Cerrar la sesión de otros celulares de la cuenta (RF-08).
 paths:
   /v1/luz:
     get:
@@ -88,7 +93,90 @@ paths:
               example:
                 error: provider_unavailable
                 message: No pudimos traer la luz de hoy. Intenta otra vez en un rato.
+  /v1/cuenta/borrado:
+    post:
+      operationId: borrarCuenta
+      tags: [cuenta]
+      summary: Borra la cuenta de la sesión
+      description: |
+        Borra, en este orden, todo lo que hay bajo `patients/{uid}` en Firestore con sus subcolecciones, todos los
+        archivos de `photos/{uid}/` en Cloud Storage y la cuenta de Identity Platform. El uid sale del token, nunca
+        del pedido. Responde 200 solo cuando las tres cosas terminaron. Si una falla, responde 503 y puede llamarse
+        otra vez hasta terminar, sin error por lo que ya se borró. No lleva cuerpo.
+      responses:
+        '200':
+          description: La cuenta, sus datos y sus fotos se borraron.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountDeleted'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '503':
+          description: Un paso del borrado falló. Lo ya borrado no vuelve; se puede llamar otra vez.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: delete_failed
+                message: No pudimos borrar tu cuenta. Intenta otra vez.
+  /v1/sesiones/cerrar-anteriores:
+    post:
+      operationId: cerrarSesionesAnteriores
+      tags: [sesiones]
+      summary: Cierra la sesión de otros celulares
+      description: |
+        Marca como cerrados, con la fecha (`closedAt`), los documentos `patients/{uid}/devices/{id}` de los otros
+        celulares de la cuenta, o solo `target`. Nunca cierra el celular que llama. Los que ya estaban cerrados no
+        cambian. Cada celular escucha su documento y, al ver `closedAt`, borra lo que guarda.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseDevicesRequest'
+            example:
+              deviceId: 3f2a9c1e-celular-a
+              target: 8b7d4e0f-celular-b
+      responses:
+        '200':
+          description: Los celulares que se cerraron. Puede ser una lista vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DevicesClosed'
+        '400':
+          description: Falta `deviceId`, `target` no es válido o es el mismo celular que llama. Nada cambia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: same_device
+                message: No puedes cerrar la sesión de este mismo celular aquí.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '503':
+          description: No se pudo escribir el cierre. Se puede llamar otra vez.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: close_failed
+                message: No pudimos cerrar la sesión en ese celular. Intenta otra vez.
 components:
+  responses:
+    Unauthenticated:
+      description: Sin token, o con uno vencido, de otro proyecto o no válido. Nada cambia.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: unauthenticated
+            message: Falta el token de la sesión.
   securitySchemes:
     bearerAuth:
       type: http
@@ -203,3 +291,32 @@ components:
         message:
           type: string
           description: Mensaje en español.
+    AccountDeleted:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+          const: true
+    CloseDevicesRequest:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId:
+          type: string
+          minLength: 1
+          description: El celular que llama. Nunca se cierra.
+        target:
+          type: string
+          minLength: 1
+          description: Si viene, solo se cierra este celular. Tiene que ser otro distinto de `deviceId`.
+    DevicesClosed:
+      type: object
+      required: [closed]
+      properties:
+        closed:
+          type: array
+          description: Los ids de los celulares que se cerraron.
+          items:
+            type: string
+          example: [8b7d4e0f-celular-b]

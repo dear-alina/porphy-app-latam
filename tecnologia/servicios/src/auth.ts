@@ -3,7 +3,7 @@ import type { RequestHandler } from 'express';
 export const PROJECT_ID = 'porphyapp-latam';
 
 /** Checks an Identity Platform token; rejects it if expired, from another project or invalid. */
-export type VerifyToken = (token: string) => Promise<unknown>;
+export type VerifyToken = (token: string) => Promise<{ uid: string }>;
 
 /**
  * firebase-admin's `verifyIdToken` with Cloud Run's default credentials and the porphyapp-latam project.
@@ -21,8 +21,9 @@ export function firebaseVerifyToken(): VerifyToken {
 }
 
 /**
- * Requires `Authorization: Bearer <token>`. Answers 401 and stops if it is missing or invalid. It keeps neither
- * the uid nor anything about the caller: it only decides whether the request goes on.
+ * Requires `Authorization: Bearer <token>`. Answers 401 and stops if it is missing or invalid. The uid of the token
+ * goes in `res.locals.uid` only for this request, so the account routes act on that account and never on a uid
+ * sent in the body. Nothing about the caller is stored.
  */
 export function requireSession(verify: VerifyToken): RequestHandler {
   return async (req, res, next) => {
@@ -32,7 +33,7 @@ export function requireSession(verify: VerifyToken): RequestHandler {
       return;
     }
     try {
-      await verify(match[1]);
+      res.locals.uid = (await verify(match[1])).uid;
     } catch {
       res.status(401).json({ error: 'unauthenticated', message: 'La sesión no es válida o venció.' });
       return;

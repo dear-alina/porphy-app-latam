@@ -1,3 +1,4 @@
+import { createFirebaseAccountAdmin } from './account/firebase-admin';
 import { createApp } from './app';
 import { firebaseVerifyToken } from './auth';
 import { createCachedProvider } from './light/cache';
@@ -16,6 +17,7 @@ function providerFromEnv(): LightProvider {
 const app = createApp({
   provider: createCachedProvider(providerFromEnv()),
   verifyToken: firebaseVerifyToken(),
+  account: createFirebaseAccountAdmin(),
 });
 
 const port = Number(process.env.PORT ?? 8080);

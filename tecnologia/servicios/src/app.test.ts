@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { createMemoryAccountAdmin } from './account/memory-admin';
 import { createApp } from './app';
 import { createCachedProvider } from './light/cache';
 import { createFakeProvider } from './light/fake-provider';
@@ -11,7 +12,7 @@ function setup(options: { fails?: boolean } = {}) {
     if (token !== VALID) throw new Error('token inválido');
     return { uid: 'u1' };
   });
-  const app = createApp({ provider: createCachedProvider(fake), verifyToken });
+  const app = createApp({ provider: createCachedProvider(fake), verifyToken, account: createMemoryAccountAdmin() });
   return { app, fake, verifyToken };
 }
 
