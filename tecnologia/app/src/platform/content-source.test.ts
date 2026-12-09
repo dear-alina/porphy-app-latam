@@ -73,5 +73,42 @@ describe('memory content source', () => {
     for (const code of ['abdominal-pain', 'burn-intensity', 'skin-pain', 'light-where', 'anxiety']) expect(codes.has(code)).toBe(true);
     expect(codes.has('headache')).toBe(false); // a suggestion becomes a field only when she adds it
   });
+
+  describe('skin lesions (RF-23)', () => {
+    const labels = (type: Parameters<typeof content.logFor>[0]) => content.logFor(type).lesion?.signs.map((o) => o.label) ?? [];
+
+    it('the acute types have no lesions', () => {
+      for (const type of ['AIP', 'ADP', 'hepatic-general'] as const) expect(content.logFor(type).lesion).toBeNull();
+    });
+
+    it('VP and HCP have lesions with blisters and no skin scale', () => {
+      for (const type of ['VP', 'HCP'] as const) {
+        const log = content.logFor(type);
+        expect(log.lesion?.noun).toBe('lesión');
+        expect(log.skin).toEqual([]);
+        expect(labels(type)).toEqual(['Ampollas nuevas', 'Enrojecimiento', 'Piel frágil', 'Desgarro', 'Llagas']);
+        expect(log.lesion?.causes.map((o) => o.label)).toEqual(['Sol', 'Roce', 'Golpe', 'No sé']);
+      }
+    });
+
+    it('CEP, HEP and PCT have lesions with blisters', () => {
+      for (const type of ['CEP', 'HEP', 'PCT'] as const) expect(labels(type)).toContain('Ampollas nuevas');
+    });
+
+    it('EPP and XLP have burning reactions, never «Ampollas nuevas»', () => {
+      for (const type of ['EPP', 'XLP'] as const) {
+        const lesion = content.logFor(type).lesion!;
+        expect(lesion.noun).toBe('reacción de ardor');
+        expect(lesion.signs.map((o) => o.label)).toEqual(['Enrojecimiento', 'Hinchazón', 'Tirantez']);
+        expect(lesion.causes.map((o) => o.label)).toEqual(['Sol', 'Por una ventana', 'Luz de interior', 'No sé']);
+      }
+    });
+
+    it('the cutaneous family never mentions blisters', () => {
+      const lesion = content.logFor('cutaneous-general').lesion!;
+      expect(lesion.noun).toBe('reacción de la piel');
+      expect([...lesion.signs, ...lesion.causes].some((o) => /ampolla/i.test(o.label))).toBe(false);
+    });
+  });
 });
 

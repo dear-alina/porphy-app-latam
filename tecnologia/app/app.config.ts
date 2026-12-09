@@ -88,6 +88,15 @@ const config: ExpoConfig = {
     // («Reenviar el…», 03-12-2026). The family names are the file names, as theme.ts uses them.
     ['expo-font', { fonts: FONT_FILES }],
     'expo-image',
+    // Photos of the skin inside the app (RF-22): camera only, no microphone, and nothing to the gallery.
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Para tomar fotos de tu piel dentro de la app. No van a tu galería.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     // Today's light for the person's zone (RF-24). No background location, motion or precise location.
     [
       'expo-location',

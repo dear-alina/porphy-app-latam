@@ -22,12 +22,14 @@ export function MarkIcon({ kind, size = 13 }: { kind: 'er' | 'hospital'; size?: 
   return <Image source={kind === 'er' ? ER : HOSPITAL} accessible={false} contentFit="contain" style={{ width: size, height: size }} />;
 }
 
+// Sizes from the prototype's CSS (LOG-V2): 30 px circles with 13 px numbers on the week strip, 32 px on the month.
+// The chosen day's ring is drawn outside the circle, 2 px apart, and takes no room, so the days never crowd.
 export function DayCircle({
   day,
   level,
   er,
   hospital,
-  size = 36,
+  size = 30,
   selected,
   future,
   bold,
@@ -43,17 +45,22 @@ export function DayCircle({
 }) {
   const look = future ? { circle: {}, ink: '#C9C6D2' } : LOOK[level];
   return (
-    <View style={[styles.ring, selected && styles.ringOn, { borderRadius: size }]}>
-      <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }, look.circle]}>
-        <Text style={[styles.num, { color: look.ink }, bold && styles.bold]}>{day}</Text>
-        {!future && (er || hospital) && (
-          <View style={styles.mark}>
-            <MarkIcon kind={hospital ? 'hospital' : 'er'} />
-          </View>
-        )}
-      </View>
+    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }, look.circle]}>
+      {selected && <View pointerEvents="none" style={[styles.ring, ringAt(look.circle), { borderRadius: size }]} />}
+      <Text style={[styles.num, { color: look.ink }, bold && styles.bold]}>{day}</Text>
+      {!future && (er || hospital) && (
+        <View style={styles.mark}>
+          <MarkIcon kind={hospital ? 'hospital' : 'er'} />
+        </View>
+      )}
     </View>
   );
+}
+
+// The ring is 2 px from the circle's outer edge and 2 px thick; an absolute child starts inside the border.
+function ringAt(circle: ViewStyle): ViewStyle {
+  const inset = -(4 + (typeof circle.borderWidth === 'number' ? circle.borderWidth : 0));
+  return { top: inset, left: inset, right: inset, bottom: inset };
 }
 
 // The legend's sample of a level: a small circle drawn like the days.
@@ -62,10 +69,9 @@ export function LevelSample({ level }: { level: DayLevel }) {
 }
 
 const styles = StyleSheet.create({
-  ring: { padding: 2, borderWidth: 2, borderColor: 'transparent' },
-  ringOn: { borderColor: colors.primary },
+  ring: { position: 'absolute', borderWidth: 2, borderColor: colors.primary },
   circle: { alignItems: 'center', justifyContent: 'center' },
-  num: { fontFamily: fonts.bodyBold, fontSize: 14 },
+  num: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15, fontVariant: ['tabular-nums'] },
   bold: { fontFamily: fonts.bodyBold },
   mark: { position: 'absolute', top: -6, right: -6, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   sample: { width: 16, height: 16, borderRadius: 8 },

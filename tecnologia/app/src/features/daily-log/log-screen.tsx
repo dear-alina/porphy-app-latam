@@ -1,12 +1,17 @@
 import { Feather } from '@expo/vector-icons';
+import { useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Toast } from '@/shared/ui/toast';
 import { colors, fonts, radii, sizes, type } from '@/shared/ui/theme';
 import { AddSymptomSheet } from './add-symptom-sheet';
-import { LightBlock, MarksBlock, MoodBlock, SymptomsBlock } from './log-blocks';
+import { AddConditionSheet } from './add-condition-sheet';
+import { ConditionsBlock, LightBlock, MarksBlock, MoodBlock, SymptomsBlock } from './log-blocks';
 import { MonthSheet } from './month-sheet';
+import { LesionFollowUpSheet, NewLesionSheet } from './lesion-sheets';
 import { OwnFieldSheet } from './own-field-sheet';
+import { PhotoViewer } from './photo-viewer';
+import { RewardSheet } from './reward-sheet';
 import { SaveBar } from './save-bar';
 import { useLogScreen } from './use-log-screen';
 import { WeekStrip } from './week-strip';
@@ -15,10 +20,11 @@ import { WeekStrip } from './week-strip';
 // for the skin types, the symptoms, and the save bar of G2. The log never interprets (RNF-07).
 export function LogScreen() {
   const vm = useLogScreen(); // the only logic the screen knows
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.nav}>
           <Text accessibilityRole="header" style={type.screenTitle}>
             Registro
@@ -29,34 +35,40 @@ export function LogScreen() {
           </Pressable>
         </View>
 
-        <WeekStrip today={vm.today} selected={vm.selected} summaryOf={vm.summaryOf} onSelect={vm.select} />
-        <Text style={styles.said}>{vm.selectedLine}</Text>
-
-        <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={styles.dayTitle}>
-            {vm.title}
-          </Text>
+        <View style={styles.subRow}>
+          <Text style={styles.sub}>{vm.heading.eyebrow}</Text>
           {!vm.isToday && (
-            <Pressable accessibilityRole="button" onPress={vm.backToToday} style={styles.back}>
+            <Pressable accessibilityRole="button" onPress={vm.backToToday} hitSlop={{ top: 12, bottom: 12 }} style={styles.back}>
               <Text style={styles.backText}>Volver a hoy</Text>
             </Pressable>
           )}
         </View>
+        <Text accessibilityRole="header" style={styles.dayTitle}>
+          {vm.heading.title}
+        </Text>
+        <WeekStrip today={vm.today} selected={vm.selected} summaryOf={vm.summaryOf} onSelect={vm.select} />
         {vm.loadFailed && <Text style={styles.notice}>No se pudo leer el día guardado. Lo que escribas se guarda igual.</Text>}
 
         <MarksBlock vm={vm} />
         <MoodBlock vm={vm} />
         <LightBlock vm={vm} />
         <SymptomsBlock vm={vm} />
+        <ConditionsBlock vm={vm} />
       </ScrollView>
       <View style={styles.saveBar}>
-        <SaveBar status={vm.status} onSave={vm.save} />
+        <SaveBar status={vm.status} button={vm.saveButton} progress={vm.saveProgress} onPress={() => vm.pressSave() === 'top' && scroll.current?.scrollTo({ y: 0, animated: true })} />
       </View>
 
-      <MonthSheet key={vm.monthOpen ? `open:${vm.selected}` : 'closed'} visible={vm.monthOpen} today={vm.today} selected={vm.selected} summaryOf={vm.summaryOf} onPick={vm.pickFromMonth} onClose={vm.closeMonth} />
-      <AddSymptomSheet key={vm.adding ?? 'closed'} block={vm.adding} suggestions={vm.layout.suggestions} onAdd={vm.addField} onClose={vm.closeAdd} />
-      <OwnFieldSheet key={vm.field?.code ?? 'closed'} field={vm.field} history={vm.historyRows} onRename={vm.renameField} onArchive={vm.archiveField} onDelete={vm.deleteField} onClose={vm.closeFieldSheet} />
-      <Toast message={vm.toast.message} />
+      <MonthSheet key={vm.monthOpen ? `month:${vm.selected}` : 'month'} visible={vm.monthOpen} today={vm.today} selected={vm.selected} summaryOf={vm.summaryOf} onPick={vm.pickFromMonth} onClose={vm.closeMonth} />
+      <AddSymptomSheet key={`add:${vm.adding?.block ?? ''}:${vm.adding?.conditionId ?? ''}`} block={vm.adding?.block ?? null} forCondition={vm.adding?.conditionName} suggestions={vm.layout.suggestions} onAdd={vm.addField} onClose={vm.closeAdd} />
+      <OwnFieldSheet key={`field:${vm.field?.code ?? ''}`} field={vm.field} history={vm.historyRows} dayTitle={vm.heading.title} value={vm.field ? vm.day.values[vm.field.code] : undefined} note={vm.field ? vm.day.notes[vm.field.code] ?? '' : ''} onChange={(v) => vm.field && vm.setValue(vm.field.code, v)} onNote={(n) => vm.field && vm.setNote(vm.field.code, n)} onRename={vm.renameField} onArchive={vm.archiveField} onDelete={vm.deleteField} onClose={vm.closeFieldSheet} />
+      <RewardSheet reward={vm.reward} onClose={vm.closeReward} />
+      <AddConditionSheet key={`cond:${vm.addingCondition}`} visible={vm.addingCondition} colorsList={vm.conditionColors} firstColor={vm.nextConditionColor} onAdd={vm.addCondition} onClose={vm.closeAddCondition} />
+      <NewLesionSheet key={`new:${vm.lesions.newLesionOpen ? vm.selected : ''}`} lesions={vm.lesions} />
+      <LesionFollowUpSheet key={`lesion:${vm.lesions.lesion?.id ?? ''}:${vm.selected}`} lesions={vm.lesions} />
+      <PhotoViewer lesions={vm.lesions} />
+      <vm.lesions.CaptureView visible={vm.lesions.captureOpen} onPhoto={vm.lesions.photoTaken} onClose={vm.lesions.closeCapture} />
+      <Toast message={vm.toast.message} action={vm.toast.action} onAction={vm.toast.hide} />
     </SafeAreaView>
   );
 }
@@ -67,11 +79,12 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: radii.control, backgroundColor: colors.lavender },
   monthText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.primary },
-  said: { minHeight: 18, textAlign: 'center', fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2, marginTop: -6 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  dayTitle: { flex: 1, fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 30, color: colors.title },
-  back: { minHeight: 44, justifyContent: 'center' },
-  backText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.primary, backgroundColor: colors.lavender, paddingVertical: 4, paddingHorizontal: 10, borderRadius: radii.pill, overflow: 'hidden' },
+  // The prototype's .day-sub, .day-title and .back-today.
+  subRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, marginTop: 2 },
+  sub: { ...type.section, flex: 1 },
+  dayTitle: { ...type.screenTitle, fontSize: 26, lineHeight: 31, marginTop: -10 },
+  back: { marginLeft: 'auto' },
+  backText: { ...type.caption, color: colors.primary, backgroundColor: colors.lavender, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radii.pill, overflow: 'hidden' },
   notice: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   saveBar: { paddingHorizontal: sizes.screenPadding, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: '#FBFAF6' },
 });

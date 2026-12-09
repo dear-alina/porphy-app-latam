@@ -1,4 +1,4 @@
-import type { LogField, PorphyriaType, TypeLog } from '@/shared/domain/profile';
+import type { LesionWords, LogField, PorphyriaType, TypeLog } from '@/shared/domain/profile';
 
 // Synthetic content, shaped like the signed package. Never real clinical text (RNF-10). The fields follow
 // RF-16 and the prototype's log (LOG-V2); the codes are stable, because the days store them.
@@ -48,6 +48,23 @@ const LIGHT_WHERE: LogField = {
 
 const ANXIETY: LogField = { code: 'anxiety', label: 'Ansiedad', kind: 'scale' };
 
+// The skin's words (RF-23): with blisters for VP, HCP, CEP, HEP and PCT; never «Ampollas nuevas» for EPP and
+// XLP; and no mention of blisters for the cutaneous family without a diagnosis.
+const opt = (code: string, label: string) => ({ code, label });
+const REDNESS = opt('redness', 'Enrojecimiento');
+const FRAGILE = opt('fragile-skin', 'Piel frágil');
+const TEAR = opt('skin-tear', 'Desgarro');
+const SORES = opt('sores', 'Llagas');
+const BLISTER_CAUSES = [opt('sun', 'Sol'), opt('friction', 'Roce'), opt('knock', 'Golpe'), opt('unsure', 'No sé')];
+const LESION_BLISTER: LesionWords = { noun: 'lesión', plural: 'lesiones', signs: [opt('new-blisters', 'Ampollas nuevas'), REDNESS, FRAGILE, TEAR, SORES], causes: BLISTER_CAUSES };
+const LESION_BURN: LesionWords = {
+  noun: 'reacción de ardor',
+  plural: 'reacciones de ardor',
+  signs: [REDNESS, opt('swelling', 'Hinchazón'), opt('tightness', 'Tirantez')],
+  causes: [opt('sun', 'Sol'), opt('window', 'Por una ventana'), opt('indoor-light', 'Luz de interior'), opt('unsure', 'No sé')],
+};
+const LESION_SKIN: LesionWords = { noun: 'reacción de la piel', plural: 'reacciones de la piel', signs: [opt('new-reaction', 'Reacción nueva en la piel'), REDNESS, FRAGILE, TEAR, SORES], causes: BLISTER_CAUSES };
+
 const ACUTE: TypeLog = {
   light: null,
   skin: [],
@@ -55,10 +72,13 @@ const ACUTE: TypeLog = {
   suggestions: [],
   mood: [ANXIETY],
   pain: { code: ABDOMINAL_PAIN.code, label: ABDOMINAL_PAIN.label },
+  lesion: null,
 };
 
+// VP and HCP: the acute fields under «Otros síntomas», and a «Piel» section with only the lesions.
 const ACUTE_WITH_SKIN: TypeLog = {
   ...ACUTE,
+  lesion: LESION_BLISTER,
   suggestions: [
     { code: 'limb-pain', label: 'Dolor de espalda, brazos o piernas', kind: 'scale' },
     { code: 'headache', label: 'Dolor de cabeza', kind: 'scale' },
@@ -72,6 +92,7 @@ const PROTOPORPHYRIA: TypeLog = {
   suggestions: [{ code: 'itch', label: 'Picor', kind: 'yes-no' }],
   mood: [ANXIETY],
   pain: { code: BURN.code, label: BURN.label },
+  lesion: LESION_BURN,
 };
 
 const BLISTERING: TypeLog = {
@@ -81,7 +102,10 @@ const BLISTERING: TypeLog = {
   suggestions: [URINE_COLOR, { code: 'itch-burn', label: 'Picor o ardor', kind: 'yes-no' }, FATIGUE],
   mood: [ANXIETY],
   pain: { code: SKIN_PAIN.code, label: SKIN_PAIN.label },
+  lesion: LESION_BLISTER,
 };
+
+const CUTANEOUS_FAMILY: TypeLog = { ...BLISTERING, lesion: LESION_SKIN };
 
 export const SYNTHETIC_LOGS: Record<PorphyriaType, TypeLog> = {
   AIP: ACUTE,
@@ -94,5 +118,5 @@ export const SYNTHETIC_LOGS: Record<PorphyriaType, TypeLog> = {
   CEP: BLISTERING,
   PCT: BLISTERING,
   HEP: BLISTERING,
-  'cutaneous-general': BLISTERING,
+  'cutaneous-general': CUTANEOUS_FAMILY,
 };

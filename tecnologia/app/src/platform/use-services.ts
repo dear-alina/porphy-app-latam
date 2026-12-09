@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { Camera } from './camera';
 import type { Clock } from './clock';
 import type { CloudSync } from './cloud-sync';
 import type { ContentSource } from './content-source';
@@ -19,6 +20,7 @@ export type Services = {
   clock: Clock;
   location: Location;
   light: LightSource;
+  camera: Camera; // the camera inside the app and its photos (RF-22)
 };
 
 export const ServicesContext = createContext<Services | null>(null);

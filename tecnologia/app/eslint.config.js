@@ -13,6 +13,8 @@ const STORAGE = [
   'expo-notifications',
   'expo-crypto',
   'expo-location',
+  'expo-camera',
+  'expo-file-system',
 ];
 const UI = ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@expo/*'];
 // Adapters and the composition root are named `<contract>.<technology>` or `services`; contracts have no dot.
@@ -50,6 +52,7 @@ module.exports = defineConfig([
       'src/platform/*.firebase.ts',
       'src/platform/*.mmkv.ts',
       'src/platform/*.expo.ts',
+      'src/platform/*.expo.tsx',
       'src/platform/services.tsx',
     ],
     rules: {

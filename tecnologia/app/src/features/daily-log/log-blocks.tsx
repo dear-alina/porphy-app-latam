@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, radii } from '@/shared/ui/theme';
+import { OpenLesions } from './lesion-sheets';
 import { FieldRow, MinutesPicker } from './log-fields';
 import type { LogScreenViewModel } from './use-log-screen';
 
@@ -81,8 +82,8 @@ export function MarksBlock({ vm }: Props) {
   );
 }
 
+// The faces, then always in view «Ansiedad», her own feelings and «Añadir un sentimiento» (LOG-V2 renderMind).
 export function MoodBlock({ vm }: Props) {
-  const [more, setMore] = useState(false);
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.h3}>
@@ -101,18 +102,12 @@ export function MoodBlock({ vm }: Props) {
           );
         })}
       </View>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore(!more)} style={styles.more}>
-        <Feather name={more ? 'x' : 'plus'} size={14} color={colors.link} />
-        <Text style={styles.moreText}>Más</Text>
-      </Pressable>
-      {more && (
-        <View style={styles.rows}>
-          {vm.layout.mood.map((f) => (
-            <FieldRow key={f.code} field={f} value={vm.day.values[f.code]} onChange={(v) => vm.setValue(f.code, v)} onOpenOwn={vm.openFieldSheet} />
-          ))}
-          <AddRow label="Añadir un sentimiento" onPress={() => vm.openAdd('mood')} />
-        </View>
-      )}
+      <View style={styles.rows}>
+        {vm.layout.mood.map((f) => (
+          <FieldRow key={f.code} field={f} value={vm.day.values[f.code]} onChange={(v) => vm.setValue(f.code, v)} onOpenOwn={vm.openFieldSheet} />
+        ))}
+        <AddRow label="Añadir un sentimiento" onPress={() => vm.openAdd('mood')} />
+      </View>
     </View>
   );
 }
@@ -141,8 +136,11 @@ export function LightBlock({ vm }: Props) {
 export function SymptomsBlock({ vm }: Props) {
   const answer = vm.day.symptoms;
   const skin = vm.layout.skin;
+  const lesion = vm.layout.lesion; // the type's lesions: VP, HCP and the skin types
+  const hasSkin = skin.length > 0 || lesion !== null;
   return (
     <View style={styles.card}>
+      {vm.porphyriaLabel && <CardLabel name={vm.porphyriaLabel.name} dot={vm.porphyriaLabel.dot} />}
       <Text accessibilityRole="header" style={styles.h3}>
         {vm.question}
       </Text>
@@ -161,19 +159,21 @@ export function SymptomsBlock({ vm }: Props) {
           );
         })}
       </View>
+      <OpenLesions lesions={vm.lesions} />
       {answer === 'some' && (
         <View>
-          {skin.length > 0 && (
+          {hasSkin && (
             <>
               <Text style={styles.sec}>Piel</Text>
               <View style={styles.rows}>
                 {skin.map((f) => (
                   <FieldRow key={f.code} field={f} value={vm.day.values[f.code]} onChange={(v) => vm.setValue(f.code, v)} />
                 ))}
+                {lesion && <AddRow label={`Anotar una ${lesion.noun} nueva`} onPress={vm.lesions.openNewLesion} />}
               </View>
             </>
           )}
-          <Text style={styles.sec}>{skin.length > 0 ? 'Otros síntomas' : 'Síntomas'}</Text>
+          <Text style={styles.sec}>{hasSkin ? 'Otros síntomas' : 'Síntomas'}</Text>
           <View style={styles.rows}>
             {vm.layout.symptoms.map((f) => (
               <FieldRow key={f.code} field={f} value={vm.day.values[f.code]} onChange={(v) => vm.setValue(f.code, v)} onOpenOwn={vm.openFieldSheet} />
@@ -182,6 +182,62 @@ export function SymptomsBlock({ vm }: Props) {
           </View>
         </View>
       )}
+    </View>
+  );
+}
+
+function CardLabel({ name, dot }: { name: string; dot: string }) {
+  return (
+    <View style={styles.label}>
+      <View style={[styles.labelDot, { backgroundColor: dot }]} />
+      <Text style={styles.labelText}>{name}</Text>
+    </View>
+  );
+}
+
+// A card for each other condition, its own question and symptoms, and «Añadir una enfermedad» (LOG-V2
+// renderConditions). What is logged here never gives the day a colour (RF-19).
+export function ConditionsBlock({ vm }: Props) {
+  const question = vm.isToday ? '¿Tuviste síntomas hoy?' : '¿Tuviste síntomas ese día?';
+  return (
+    <View style={styles.conditions}>
+      {vm.conditions.map((c) => (
+        <View key={c.id} style={styles.card}>
+          <CardLabel name={c.name} dot={c.dot} />
+          <Text style={styles.h3}>{question}</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel={`${c.name}, ${question}`} style={styles.choice}>
+            {(
+              [
+                ['none', 'Sin síntomas'],
+                ['some', 'Sí, algunos'],
+              ] as const
+            ).map(([value, text]) => {
+              const on = c.answer === value;
+              return (
+                <Pressable
+                  key={value}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${c.name}: ${text}`}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => vm.setCondition(c.id, value)}
+                  style={[styles.choiceButton, on && styles.choiceOn]}
+                >
+                  <Text style={[styles.choiceText, on && styles.choiceTextOn]}>{text}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {c.answer === 'some' && (
+            <View style={[styles.rows, styles.condRows]}>
+              {c.fields.map((f) => (
+                <FieldRow key={f.code} field={f} value={vm.day.values[f.code]} onChange={(v) => vm.setConditionValue(c.id, f.code, v)} onOpenOwn={vm.openFieldSheet} />
+              ))}
+              <AddRow label="Añadir un síntoma" onPress={() => vm.openAddForCondition(c.id, c.name)} />
+            </View>
+          )}
+        </View>
+      ))}
+      <AddRow label="Añadir una enfermedad" onPress={vm.openAddCondition} />
     </View>
   );
 }
@@ -223,6 +279,11 @@ const styles = StyleSheet.create({
   more: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
   moreText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
   rows: {},
+  condRows: { marginTop: 14 },
+  conditions: { gap: 12 },
+  label: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  labelDot: { width: 10, height: 10, borderRadius: 5 },
+  labelText: { fontFamily: fonts.displayBold, fontSize: 14, lineHeight: 19, color: colors.title, flexShrink: 1 },
   lightTime: { paddingBottom: 14 },
   choice: { flexDirection: 'row', gap: 8 },
   choiceButton: { flex: 1, minHeight: 50, borderWidth: 1.5, borderColor: colors.line, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

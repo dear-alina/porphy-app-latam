@@ -1,4 +1,4 @@
-import { addDays, daysBetween, longDayLabel, monthLabel, parseLocalDate, toLocalDate, weekdayInitial } from '@/shared/domain/date-label';
+import { addDays, daysBetween, monthLabel, parseLocalDate, shortDayLabel, toLocalDate, weekdayInitial, weekdayName } from '@/shared/domain/date-label';
 import type { LocalDate } from './daily-entry';
 
 export const WEEK_PAGES = 53; // a year of 7-day pages that end today
@@ -46,6 +46,11 @@ export function monthOf(offset: number, today: LocalDate): { title: string; week
   return { title: monthLabel(first.getFullYear(), first.getMonth()), weeks };
 }
 
-export function dayTitle(date: LocalDate, today: LocalDate): string {
-  return date === today ? 'Hoy' : longDayLabel(date);
+// What goes over the log, as the prototype: «viernes · 4 dic» and «Hoy»; «jueves · 3 dic» and «Ayer»; for any other
+// day, the weekday and «2 dic». The screen writes the first line in capitals.
+export function dayHeading(date: LocalDate, today: LocalDate): { eyebrow: string; title: string } {
+  const near = date === today ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : null;
+  const weekday = weekdayName(date);
+  if (near) return { eyebrow: `${weekday} · ${shortDayLabel(date)}`, title: near };
+  return { eyebrow: weekday, title: shortDayLabel(date, today) };
 }

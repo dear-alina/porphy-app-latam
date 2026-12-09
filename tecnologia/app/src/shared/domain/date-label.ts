@@ -50,6 +50,20 @@ export function monthLabel(year: number, month: number): string {
   return `${capital(MONTHS[month])} de ${year}`;
 }
 
+const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+
+// «viernes».
+export function weekdayName(date: string): string {
+  return DAYS[parseLocalDate(date).getDay()];
+}
+
+// «20 nov», with the year when it is not `thisYearOf`'s («20 nov 2025»): a day's title in the log.
+export function shortDayLabel(date: string, thisYearOf?: string): string {
+  const at = parseLocalDate(date);
+  const year = thisYearOf && parseLocalDate(thisYearOf).getFullYear() !== at.getFullYear() ? ` ${at.getFullYear()}` : '';
+  return `${at.getDate()} ${SHORT_MONTHS[at.getMonth()]}${year}`;
+}
+
 // «V» for viernes: the day's initial on the week strip.
 export function weekdayInitial(date: string): string {
   return INITIALS[parseLocalDate(date).getDay()];

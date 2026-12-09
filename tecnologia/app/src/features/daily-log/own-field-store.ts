@@ -15,13 +15,14 @@ export function createOwnFieldStore(db: LocalDb, uid: string, now: () => number)
       return db.observeCollection<OwnField>(fields, (docs) => listener([...docs.values()].sort((a, b) => a.createdAt - b.createdAt)), onError);
     },
     // A suggestion keeps its code, so it is known as added; her own name gets `own-{createdAt}`.
-    add(input: { label: string; kind: FieldKind; block: OwnField['block']; onlyDay: LocalDate | null; code?: string }): OwnField {
+    add(input: { label: string; kind: FieldKind; block: OwnField['block']; onlyDay: LocalDate | null; code?: string; conditionId?: string }): OwnField {
       const createdAt = now();
       const field: OwnField = {
         code: input.code ?? `own-${createdAt}`,
         label: input.label.trim(),
         kind: input.kind,
         block: input.block,
+        ...(input.conditionId ? { conditionId: input.conditionId } : {}),
         onlyDay: input.onlyDay,
         archived: false,
         createdAt,
@@ -48,6 +49,8 @@ export function createOwnFieldStore(db: LocalDb, uid: string, now: () => number)
 export type OwnFieldStore = ReturnType<typeof createOwnFieldStore>;
 
 // The own fields a day shows in a block: not archived, and the one-day ones only on their day.
-export function ownFieldsOn(fields: readonly OwnField[], date: LocalDate, block: OwnField['block']): OwnField[] {
-  return fields.filter((f) => f.block === block && !f.archived && (f.onlyDay === null || f.onlyDay === date));
+export function ownFieldsOn(fields: readonly OwnField[], date: LocalDate, block: OwnField['block'], conditionId?: string): OwnField[] {
+  return fields.filter(
+    (f) => f.block === block && (conditionId === undefined || f.conditionId === conditionId) && !f.archived && (f.onlyDay === null || f.onlyDay === date),
+  );
 }

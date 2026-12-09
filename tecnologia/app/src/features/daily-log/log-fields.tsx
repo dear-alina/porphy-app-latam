@@ -13,10 +13,10 @@ type RowProps = { field: ShownField; value: FieldValue | undefined; onChange: (v
 const SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const stepColor = (n: number) => (n <= 2 ? colors.scaleLow : n <= 5 ? colors.scaleMid : colors.scaleHigh);
 
-function Mine() {
+function Mine({ tag }: { tag: string }) {
   return (
     <View style={styles.mine}>
-      <Text style={styles.mineText}>Mío</Text>
+      <Text style={styles.mineText}>{tag}</Text>
     </View>
   );
 }
@@ -27,7 +27,7 @@ function Name({ field, onOpenOwn }: { field: ShownField; onOpenOwn?: (code: stri
     <View style={styles.nameBox}>
       <View style={styles.nameLine}>
         <Text style={styles.name}>{field.label}</Text>
-        {field.own && <Mine />}
+        {field.own && <Mine tag={field.tag ?? 'Mío'} />}
       </View>
       {field.caption && <Text style={styles.caption}>{field.caption}</Text>}
     </View>
@@ -255,6 +255,11 @@ export function FieldRow({ field, value, onChange, onOpenOwn }: RowProps) {
           {field.kind === 'urine' && <UrinePicker label={field.label} value={value} onChange={done} />}
           {field.kind === 'pick' && <Chips label={field.label} options={field.options ?? []} value={value} onChange={done} />}
           {field.kind === 'minutes' && <MinutesPicker field={field} value={value} onChange={done} />}
+          {field.own && onOpenOwn && (
+            <Pressable accessibilityRole="button" onPress={() => onOpenOwn(field.code)} style={styles.ownLink}>
+              <Text style={styles.ownLinkText}>Nota, quitar o borrar</Text>
+            </Pressable>
+          )}
         </View>
       )}
     </View>
@@ -279,6 +284,8 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.title },
   pillTextHigh: { color: colors.onPrimary },
   chevOpen: { transform: [{ rotate: '90deg' }] },
+  ownLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  ownLinkText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link, textDecorationLine: 'underline' },
   body: { paddingBottom: 16, paddingTop: 2 },
   seg: { flexDirection: 'row', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radii.pill, padding: 2 },
   segButton: { minWidth: 50, height: 40, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },

@@ -45,7 +45,8 @@ export function daySummary(day: DailyEntry | null, symptomLabels: ReadonlyMap<st
     what = names.length === 0 ? 'Otros síntomas' : names.slice(0, 3).join(', ') + (names.length > 3 ? '…' : '');
   }
   const line = [what, mark].filter(Boolean).join(' · ');
-  const said = level === 'low' || level === 'mid' || level === 'high' ? `dolor ${pain!.value} de 10` : SPOKEN_LEVEL[level];
+  const onlyOther = level === 'none' && day !== null && Object.keys(day.conditions).length > 0; // no colour (RF-19)
+  const said = level === 'low' || level === 'mid' || level === 'high' ? `dolor ${pain!.value} de 10` : onlyOther ? 'solo otras enfermedades' : SPOKEN_LEVEL[level];
   const date = day ? dayMonthLabel(day.entryDate) : '';
   return { level, er, hospital, line, spoken: [date, said, mark?.toLowerCase()].filter(Boolean).join(', ') };
 }

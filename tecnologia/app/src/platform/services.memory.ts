@@ -4,6 +4,7 @@ import { SYNC_ENABLED_KEY } from './cloud-sync';
 import { createMemoryCloudSync } from './cloud-sync.memory';
 import { createMemoryContentSource } from './content-source.memory';
 import { createMemoryLightSource, type MemoryLightSource } from './light-source.memory';
+import { createMemoryCamera, type MemoryCamera } from './camera.memory';
 import { createMemoryLocation, type MemoryLocation } from './location.memory';
 import type { KeyValue } from './key-value';
 import { createMemoryKeyValue } from './key-value.memory';
@@ -12,7 +13,7 @@ import { createMemorySession, type MemorySession } from './session.memory';
 import { PROVISIONAL_LEGAL_TEXTS } from './synthetic/country';
 import type { Services } from './use-services';
 
-export type MemoryServices = Services & { localDb: MemoryLocalDb; session: MemorySession; location: MemoryLocation; light: MemoryLightSource };
+export type MemoryServices = Services & { localDb: MemoryLocalDb; session: MemorySession; location: MemoryLocation; light: MemoryLightSource; camera: MemoryCamera };
 
 const SYNTHETIC_UID = 'synthetic-patient-01';
 
@@ -51,6 +52,7 @@ export function createMemoryServices(
     syncEnabled?: boolean;
     location?: MemoryLocation;
     light?: MemoryLightSource;
+    camera?: MemoryCamera;
   } = {},
 ): MemoryServices {
   const clock = opts.clock ?? systemClock;
@@ -71,5 +73,6 @@ export function createMemoryServices(
     clock,
     location: opts.location ?? createMemoryLocation(),
     light: opts.light ?? createMemoryLightSource({ clock }),
+    camera: opts.camera ?? createMemoryCamera(),
   };
 }

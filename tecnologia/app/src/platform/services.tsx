@@ -25,6 +25,7 @@ function createNativeServices(): Services {
   const { createFirestoreCloudSync } = require('./cloud-sync.firestore') as typeof import('./cloud-sync.firestore');
   const { createExpoLocation } = require('./location.expo') as typeof import('./location.expo');
   const { createHttpLightSource } = require('./light-source.http') as typeof import('./light-source.http');
+  const { createExpoCamera } = require('./camera.expo') as typeof import('./camera.expo');
   const authConfig = Constants.expoConfig?.extra?.auth as FirebaseAuthConfig | undefined;
   if (!authConfig) throw new Error('app.config.ts did not read the auth settings from google-services.json');
   const keyValue = createMmkvKeyValue();
@@ -46,6 +47,7 @@ function createNativeServices(): Services {
     light: servicesUrl
       ? createHttpLightSource({ servicesUrl, idToken: () => session.idToken() })
       : createMemoryLightSource({ mode: 'fails' }),
+    camera: createExpoCamera(),
   };
 }
 /* eslint-enable @typescript-eslint/no-require-imports */

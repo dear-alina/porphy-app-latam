@@ -5,7 +5,9 @@ import { colors, fonts, sizes } from '@/shared/ui/theme';
 import { DayCircle } from './day-circle';
 import { WEEK_PAGES, daysOfPage, pageOf, type DaySummary, type LocalDate } from './use-log-screen';
 
-const ARROW = 36;
+const ARROW = 16; // narrow, as the prototype; its hitSlop makes the touch area 44 px
+const SIDE = 6; // the strip reaches 6 px into the screen's padding on each side
+const HIT = { top: 4, bottom: 4, left: 14, right: 14 };
 const PAGES = Array.from({ length: WEEK_PAGES }, (_, i) => i);
 
 // The prototype's week strip: 53 pages of seven days, the last one ending today, swiped with the finger or
@@ -22,7 +24,7 @@ export function WeekStrip({
   onSelect: (date: LocalDate) => void;
 }) {
   const { width } = useWindowDimensions();
-  const pageWidth = Math.max(1, width - sizes.screenPadding * 2 - ARROW * 2 + 12);
+  const pageWidth = Math.max(1, width - sizes.screenPadding * 2 + SIDE * 2 - ARROW * 2);
   const list = useRef<FlatList<number>>(null);
   // The page of the chosen day. When the choice moves to another page (the month, «Volver a hoy») the list
   // opens again on it; swiping and the arrows only move `page`, so a swipe is never fought.
@@ -41,8 +43,8 @@ export function WeekStrip({
 
   return (
     <View style={styles.week}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Semana anterior" accessibilityState={{ disabled: page <= 0 }} disabled={page <= 0} onPress={() => go(page - 1)} style={[styles.arrow, page <= 0 && styles.arrowOff]}>
-        <Feather name="chevron-left" size={18} color={colors.primary} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Semana anterior" accessibilityState={{ disabled: page <= 0 }} disabled={page <= 0} onPress={() => go(page - 1)} hitSlop={HIT} style={[styles.arrow, page <= 0 && styles.arrowOff]}>
+        <Feather name="chevron-left" size={14} color={colors.primary} />
       </Pressable>
       <FlatList
         key={`${today}:${target}`}
@@ -86,19 +88,21 @@ export function WeekStrip({
         accessibilityState={{ disabled: page >= WEEK_PAGES - 1 }}
         disabled={page >= WEEK_PAGES - 1}
         onPress={() => go(page + 1)}
+        hitSlop={HIT}
         style={[styles.arrow, page >= WEEK_PAGES - 1 && styles.arrowOff]}
       >
-        <Feather name="chevron-right" size={18} color={colors.primary} />
+        <Feather name="chevron-right" size={14} color={colors.primary} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  week: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -6 },
-  arrow: { width: ARROW, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  // The prototype's .week, .wk-page, .wd and .wk-arrow (L11446).
+  week: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -SIDE, marginTop: 2 },
+  arrow: { width: ARROW, height: 36, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
   arrowOff: { opacity: 0.25 },
-  page: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 2 },
+  page: { flexDirection: 'row', gap: 2, paddingTop: 2, paddingHorizontal: 4, paddingBottom: 4 },
   day: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, paddingBottom: 8, minHeight: 44 },
-  dow: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 14, color: colors.muted },
+  dow: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.muted },
 });

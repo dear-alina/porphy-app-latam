@@ -45,4 +45,12 @@ describe('own fields', () => {
     expect(fields()).toHaveLength(1);
     expect(ownFieldsOn(fields(), '2026-12-05', 'symptoms')).toHaveLength(0);
   });
+
+  it('a symptom of another condition shows only in that condition', () => {
+    const { store, fields } = setup();
+    store.add({ label: 'Sed', kind: 'yes-no', block: 'condition', conditionId: 'cond-diabetes', onlyDay: null });
+    expect(ownFieldsOn(fields(), '2026-12-04', 'condition', 'cond-diabetes').map((f) => f.label)).toEqual(['Sed']);
+    expect(ownFieldsOn(fields(), '2026-12-04', 'condition', 'cond-asma')).toEqual([]);
+    expect(ownFieldsOn(fields(), '2026-12-04', 'symptoms')).toEqual([]);
+  });
 });

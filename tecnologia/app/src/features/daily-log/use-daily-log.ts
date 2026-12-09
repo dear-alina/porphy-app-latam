@@ -8,6 +8,10 @@ import {
   markNoSymptoms,
   withErOrHospital,
   withMood,
+  withCondition,
+  withConditionValue,
+  withLesionActivity,
+  withNote,
   withPeriod,
   withSymptoms,
   withValue,
@@ -18,14 +22,18 @@ import {
 import { dayLevel } from './day-level';
 import { createDayStore } from './day-store';
 import { createDraftStore } from './draft-store';
+import { todayLocal } from './today';
 import { ownFieldsOn } from './own-field-store';
 import { saveStatus } from './save-status';
 import { useOwnFields } from './use-own-fields';
 
-// A field on the screen: the type's, or one of hers (`own`), which opens its sheet and says «Mío».
-export type ShownField = LogField & { readonly own?: OwnField };
+// A field on the screen: the type's, or one of hers (`own`), which opens its sheet and carries its tag:
+// «Mío», «Solo hoy» or «Solo ese día».
+export type ShownField = LogField & { readonly own?: OwnField; readonly tag?: string };
 
-const asShown = (f: OwnField): ShownField => ({ code: f.code, label: f.label, kind: f.kind, own: f });
+const asShown =
+  (today: LocalDate) =>
+  (f: OwnField): ShownField => ({ code: f.code, label: f.label, kind: f.kind, own: f, tag: f.onlyDay === null ? 'Mío' : f.onlyDay === today ? 'Solo hoy' : 'Solo ese día' });
 
 export function useDailyLog(date: LocalDate) {
   const { localDb, keyValue, content, session, clock, cloudSync } = useServices();
@@ -78,18 +86,20 @@ export function useDailyLog(date: LocalDate) {
   const current = draft ?? saved ?? emptyDay(date);
 
   const log = useMemo(() => content.logFor(type), [content, type]);
+  const shown = useMemo(() => asShown(todayLocal(new Date(clock.now()))), [clock]);
   const layout = useMemo(() => {
     const mine = own.fields ?? [];
     const has = new Set(mine.filter((f) => !f.archived).map((f) => f.code));
     return {
       light: log.light,
       skin: log.skin as readonly ShownField[],
-      symptoms: [...log.symptoms, ...ownFieldsOn(mine, date, 'symptoms').map(asShown)] as readonly ShownField[],
-      mood: [...log.mood, ...ownFieldsOn(mine, date, 'mood').map(asShown)] as readonly ShownField[],
+      symptoms: [...log.symptoms, ...ownFieldsOn(mine, date, 'symptoms').map(shown)] as readonly ShownField[],
+      mood: [...log.mood, ...ownFieldsOn(mine, date, 'mood').map(shown)] as readonly ShownField[],
       suggestions: log.suggestions.filter((f) => !has.has(f.code)),
       pain: log.pain,
+      lesion: log.lesion,
     };
-  }, [log, own.fields, date]);
+  }, [log, own.fields, date, shown]);
   const notSymptoms = useMemo(() => new Set([...(log.light ?? []), ...layout.mood].map((f) => f.code)), [log, layout.mood]);
 
   const edit = (next: DailyEntry) => {
@@ -103,7 +113,9 @@ export function useDailyLog(date: LocalDate) {
     if (own.fields === null) return day;
     const known = new Set([...content.allLogCodes(), ...own.fields.map((f) => f.code)]);
     const values = Object.fromEntries(Object.entries(day.values).filter(([code]) => known.has(code)));
-    return Object.keys(values).length === Object.keys(day.values).length ? day : { ...day, values };
+    const notes = Object.fromEntries(Object.entries(day.notes).filter(([code]) => known.has(code)));
+    const same = Object.keys(values).length === Object.keys(day.values).length && Object.keys(notes).length === Object.keys(day.notes).length;
+    return same ? day : { ...day, values, notes };
   };
 
   const persist = (day: DailyEntry) => {
@@ -128,12 +140,18 @@ export function useDailyLog(date: LocalDate) {
     level: dayLevel(saved),
     status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
+    saved: saved !== null,
     logged: saved !== null && isLogged(saved), // the day is saved with an answer (the home's «Registrado hoy.»)
     canUndoNoSymptoms: beforeNoSymptoms?.date === date,
     setValue: (code: string, value: FieldValue | null) => edit(withValue(current, code, value, !notSymptoms.has(code))),
     setMood: (mood: number | null) => edit(withMood(current, mood)),
     setSymptoms: (answer: 'none' | 'some') => edit(withSymptoms(current, answer)),
     setPeriod: (period: boolean) => edit(withPeriod(current, period)),
+    setNote: (code: string, note: string) => edit(withNote(current, code, note)),
+    // Another condition: its own answer and its own symptoms, apart from the porphyria's (RF-17, RF-19).
+    conditionFields: (conditionId: string): readonly ShownField[] => ownFieldsOn(own.fields ?? [], date, 'condition', conditionId).map(shown),
+    setCondition: (conditionId: string, answer: 'none' | 'some') => edit(withCondition(current, conditionId, answer)),
+    setConditionValue: (conditionId: string, code: string, value: FieldValue | null) => edit(withConditionValue(current, conditionId, code, value)),
     setErOrHospital: (er: boolean, hospital: boolean) => edit(withErOrHospital(current, er, hospital)),
     // The home's one tap: saves at once, with «Deshacer» (RF-12).
     noSymptoms: () => {
@@ -150,6 +168,12 @@ export function useDailyLog(date: LocalDate) {
       setBeforeNoSymptoms(null);
     },
     save: () => persist(current),
+    // A lesion saved or followed saves the day quietly: it counts as logged, the rest stays as it is.
+    // Answers whether the day was saved for the first time.
+    saveLesionActivity: (): boolean => {
+      persist(withLesionActivity(current));
+      return saved === null;
+    },
     // «Borrar con todo su historial»: the value leaves every saved day, then the field goes.
     deleteOwnField: async (field: OwnField) => {
       await days.removeValueEverywhere(field.code);

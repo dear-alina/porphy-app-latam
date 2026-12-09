@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices, syntheticProfile, type MemoryServices } from '@/platform/services.memory';
 import type { PorphyriaType, Sex } from '@/shared/domain/profile';
-import { emptyDay, withErOrHospital, withValue } from './daily-entry';
+import { emptyDay, withErOrHospital, withSymptoms, withValue } from './daily-entry';
 import { createDayStore } from './day-store';
 import { LogScreen } from './log-screen';
 
@@ -29,6 +29,8 @@ const seedDay = (services: MemoryServices, day: ReturnType<typeof emptyDay>) => 
 const press = (label: string | RegExp) => fireEvent.press(screen.getByLabelText(label));
 const pressText = (text: string | RegExp) => fireEvent.press(screen.getByText(text));
 const answerSome = () => pressText('Sí, algunos');
+// The save bar's button: «Guardar hoy», «Guardar 2 dic», «Actualizar 2 dic»…
+const pressSave = () => fireEvent.press(screen.getByRole('button', { name: /^(Guardar|Actualizar) / }));
 
 describe('LogScreen', () => {
   describe('blocks', () => {
@@ -36,6 +38,7 @@ describe('LogScreen', () => {
       await renderLog();
       expect(screen.getByLabelText('Semana anterior')).toBeTruthy();
       expect(screen.getByText('Hoy')).toBeTruthy();
+      expect(screen.getByText('viernes · 4 dic')).toBeTruthy();
       expect(screen.getByLabelText('Urgencias u hospital')).toBeTruthy();
       expect(screen.getByText('¿Cómo te sientes?')).toBeTruthy();
       expect(screen.getByText('¿Tuviste síntomas hoy?')).toBeTruthy();
@@ -74,9 +77,9 @@ describe('LogScreen', () => {
     it('«Sin síntomas» and «Guardar» save the day without symptoms', async () => {
       await renderLog();
       await pressText('Sin síntomas');
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.getByText('Guardado en el celular · se sube con conexión')).toBeTruthy();
-      expect(screen.getAllByText('Sin síntomas').length).toBeGreaterThan(1); // the answer and the day's line
+      expect(screen.getByLabelText('4 de diciembre, sin síntomas')).toBeTruthy();
     });
 
     it('changing their mind keeps the pain', async () => {
@@ -127,7 +130,7 @@ describe('LogScreen', () => {
       await press('Protección: Sí');
       await press('¿Dónde fue la luz?');
       await pressText('Por un vidrio');
-      await pressText('Guardar');
+      await pressSave();
       const saved = await new Promise<Record<string, unknown>>((resolve) =>
         createDayStore(services.localDb, services.keyValue, UID, 'x', () => 1).observeDay('2026-12-04', (d) => resolve(d!.values), () => {}),
       );
@@ -157,9 +160,9 @@ describe('LogScreen', () => {
       expect(screen.getByText('Sin guardar')).toBeTruthy();
     });
 
-    it('«Más» opens anxiety, and a feeling of her own stays in the mood', async () => {
+    it('anxiety and «Añadir un sentimiento» are always in view, and a feeling of her own stays in the mood', async () => {
       await renderLog();
-      await pressText('Más');
+      expect(screen.queryByText('Más')).toBeNull();
       expect(screen.getByText('Ansiedad')).toBeTruthy();
       await pressText('Añadir un sentimiento');
       await fireEvent.changeText(screen.getByLabelText('Nombre'), 'Irritable');
@@ -183,8 +186,8 @@ describe('LogScreen', () => {
       await press('Hospital, marcado');
       expect(screen.getByText('Fui a urgencias')).toBeTruthy();
       await press('Hospital, marcado'); // closes the options
-      await pressText('Guardar');
-      expect(screen.getByText('Dolor abdominal 4 de 10 · Hospital')).toBeTruthy();
+      await pressSave();
+      expect(screen.getByLabelText('4 de diciembre, dolor 4 de 10, hospital')).toBeTruthy();
     });
 
     it('marks the period', async () => {
@@ -211,9 +214,18 @@ describe('LogScreen', () => {
       seedDay(services, withValue(emptyDay('2026-12-02'), 'abdominal-pain', 8));
       await renderLog({ services });
       await press(/^2 de diciembre/);
-      expect(screen.getByText('Miércoles 2 de diciembre')).toBeTruthy();
+      expect(screen.getByText('miércoles')).toBeTruthy();
+      expect(screen.getByText('2 dic')).toBeTruthy();
       expect(screen.getByText('¿Tuviste síntomas ese día?')).toBeTruthy();
-      expect(screen.getByText('Dolor abdominal 8 de 10')).toBeTruthy();
+      expect(screen.getByLabelText('Dolor abdominal, 8 de 10')).toBeTruthy();
+      expect(screen.getByText('Volver a hoy')).toBeTruthy();
+    });
+
+    it('yesterday is «Ayer», with its date and «Volver a hoy»', async () => {
+      await renderLog();
+      await press(/^3 de diciembre/);
+      expect(screen.getByText('Ayer')).toBeTruthy();
+      expect(screen.getByText('jueves · 3 dic')).toBeTruthy();
       expect(screen.getByText('Volver a hoy')).toBeTruthy();
     });
 
@@ -226,7 +238,7 @@ describe('LogScreen', () => {
       await press('Mes anterior');
       expect(screen.getByText('Noviembre de 2026')).toBeTruthy();
       await press('12 de noviembre, sin registrar');
-      expect(screen.getByText('Jueves 12 de noviembre')).toBeTruthy();
+      expect(screen.getByText('12 nov')).toBeTruthy();
       expect(screen.queryByText('Noviembre de 2026')).toBeNull();
       expect(screen.getByLabelText('8 de noviembre, sin registrar')).toBeTruthy(); // the strip moved to that week
     });
@@ -250,7 +262,7 @@ describe('LogScreen', () => {
       await answerSome();
       await press('Dolor abdominal');
       await press('Dolor abdominal 5 de 10');
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.getByLabelText('1 de diciembre, dolor 5 de 10')).toBeTruthy();
     });
 
@@ -261,7 +273,7 @@ describe('LogScreen', () => {
       await press(/^2 de diciembre/);
       await press('Dolor abdominal, 8 de 10');
       await press('Dolor abdominal 3 de 10');
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.getByLabelText('2 de diciembre, dolor 3 de 10')).toBeTruthy();
       let count = 0;
       createDayStore(services.localDb, services.keyValue, UID, 'x', () => 1).observeAll((d) => (count = d.length), () => {});
@@ -286,7 +298,7 @@ describe('LogScreen', () => {
       await answerSome();
       await press('Dolor abdominal');
       await press('Dolor abdominal 9 de 10');
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.queryByText(/médico|urgencia inmediata|consulta|recomend/i)).toBeNull();
     });
   });
@@ -334,6 +346,7 @@ describe('LogScreen', () => {
       await pressText('Añadir');
       expect(screen.getByText('Mareo añadido solo para ese día.')).toBeTruthy();
       expect(screen.getByLabelText('Mareo, tuyo')).toBeTruthy();
+      expect(screen.getByText('Solo ese día')).toBeTruthy();
       await pressText('Volver a hoy');
       await answerSome();
       expect(screen.queryByLabelText('Mareo, tuyo')).toBeNull();
@@ -357,6 +370,25 @@ describe('LogScreen', () => {
       expect(screen.getAllByText('Dolor en el costado').length).toBeGreaterThan(0);
       expect(screen.getByText('Nombre cambiado. Lo anotado se queda.')).toBeTruthy();
       expect(screen.getAllByText(/de diciembre · /)).toHaveLength(2);
+    });
+
+    it('its sheet takes the day value and a note, saved with the day', async () => {
+      const services = createMemoryServices({ type: 'AIP', clock: { now: () => NOW } });
+      services.localDb.seed(`patients/${UID}/fields/own-1`, { code: 'own-1', label: 'Dolor en el pecho', kind: 'scale', block: 'symptoms', onlyDay: null, archived: false, createdAt: 1 });
+      await renderLog({ services });
+      await answerSome();
+      await press('Dolor en el pecho');
+      await pressText('Nota, quitar o borrar');
+      expect(screen.getAllByText('Hoy')).toHaveLength(2); // the screen's title and the sheet's day
+      await fireEvent.press(screen.getAllByLabelText('Dolor en el pecho 6 de 10').at(-1)!); // the sheet's control, over the open row
+      await fireEvent.changeText(screen.getByLabelText('Nota de hoy · opcional'), 'Empezó después del almuerzo');
+      await pressText('Cerrar');
+      await pressSave();
+      const saved = await new Promise<{ values: Record<string, unknown>; notes: Record<string, string> }>((resolve) =>
+        createDayStore(services.localDb, services.keyValue, UID, 'x', () => 1).observeDay('2026-12-04', (d) => resolve(d!), () => {}),
+      );
+      expect(saved.values['own-1']).toBe(6);
+      expect(saved.notes).toEqual({ 'own-1': 'Empezó después del almuerzo' });
     });
 
     it('a field with nothing logged says so', async () => {
@@ -405,11 +437,60 @@ describe('LogScreen', () => {
     });
   });
 
+  describe('save bar and thank-you', () => {
+    it('the button waits for an answer, says the day, and fills its ring', async () => {
+      await renderLog();
+      const button = () => screen.getByRole('button', { name: /^Guardar hoy$/ });
+      expect(button().props.accessibilityState.disabled).toBe(true);
+      await press('Bien');
+      expect(button().props.accessibilityState.disabled).toBe(false);
+      expect(button().props.accessibilityValue.now).toBe(50);
+      await press(/^2 de diciembre/);
+      expect(screen.getByRole('button', { name: 'Guardar 2 dic' })).toBeTruthy();
+    });
+
+    it('the first save thanks her with the days logged and the next badge; saving again only says so', async () => {
+      const services = createMemoryServices({ type: 'AIP', clock: { now: () => NOW } });
+      for (let d = 1; d <= 11; d += 1) seedDay(services, withSymptoms(emptyDay(`2026-11-${String(d).padStart(2, '0')}`), 'none'));
+      await renderLog({ services });
+      await pressText('Sin síntomas');
+      await pressSave();
+      expect(screen.getByLabelText('12 días registrados')).toBeTruthy();
+      expect(screen.getByText('Guardado por hoy')).toBeTruthy();
+      expect(screen.getByText('Próxima insignia a los 15 días')).toBeTruthy();
+      await pressText('Listo');
+      expect(screen.getByRole('button', { name: 'Guardado · toca para actualizar' })).toBeTruthy();
+      await press('Normal');
+      expect(screen.getByRole('button', { name: 'Actualizar hoy' })).toBeTruthy();
+      await pressSave();
+      expect(screen.getByText('Actualizado')).toBeTruthy();
+    });
+
+    it('the 15th day brings its badge', async () => {
+      const services = createMemoryServices({ type: 'AIP', clock: { now: () => NOW } });
+      for (let d = 1; d <= 14; d += 1) seedDay(services, withSymptoms(emptyDay(`2026-11-${String(d).padStart(2, '0')}`), 'none'));
+      await renderLog({ services });
+      await pressText('Sin síntomas');
+      await pressSave();
+      expect(screen.getByText('15 días registrados')).toBeTruthy();
+      expect(screen.getByText('Llegó tu insignia de 15 días.')).toBeTruthy();
+    });
+
+    it('with ER it says «Guardado. Cuídate hoy.» and shows the ER card row', async () => {
+      await renderLog();
+      await press('Urgencias u hospital');
+      await pressText('Fui a urgencias');
+      await pressSave();
+      expect(screen.getByText('Guardado. Cuídate hoy.')).toBeTruthy();
+      expect(screen.getByLabelText('Tarjeta de urgencias, para quien te atienda')).toBeTruthy();
+    });
+  });
+
   describe('save bar (daily-log-sync)', () => {
     it('without the copy in the cloud it says the day is on the phone, and nothing about uploading', async () => {
       await renderLog({ syncEnabled: false });
       await press('Bien');
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.getByText('Guardado en el celular')).toBeTruthy();
       expect(screen.queryByText(/se sube|Subido/)).toBeNull();
     });
@@ -417,7 +498,7 @@ describe('LogScreen', () => {
     it('a rejected day offers to try again', async () => {
       const services = await renderLog();
       await press('Bien');
-      await pressText('Guardar');
+      await pressSave();
       services.localDb.rejectNext();
       await act(() => services.localDb.goOnline());
       expect(screen.getByText('No se pudo subir')).toBeTruthy();
@@ -429,7 +510,7 @@ describe('LogScreen', () => {
       await press(/^2 de diciembre/);
       await press('Mal');
       expect(screen.getByText('Sin guardar')).toBeTruthy();
-      await pressText('Guardar');
+      await pressSave();
       expect(screen.getByText('Guardado en el celular · se sube con conexión')).toBeTruthy();
       await act(() => services.localDb.goOnline());
       expect(screen.getByText('Subido')).toBeTruthy();

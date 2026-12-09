@@ -1,6 +1,6 @@
 import { dayLevel } from './day-level';
 import { daySummary } from './day-summary';
-import { emptyDay, isLogged, markNoSymptoms, normalizeDay, withErOrHospital, withPeriod, withSymptoms, withValue } from './daily-entry';
+import { emptyDay, isLogged, markNoSymptoms, normalizeDay, withErOrHospital, withNote, withPeriod, withSymptoms, withValue } from './daily-entry';
 import { saveStatus } from './save-status';
 
 const D = '2026-12-03';
@@ -75,6 +75,14 @@ describe('daily entry', () => {
     expect(withPeriod(emptyDay(D), true).period).toBe(true);
     const { period: _, ...old } = emptyDay(D);
     expect(normalizeDay(old).period).toBe(false);
+  });
+
+  it('keeps a note per field, and reads days saved before notes as without', () => {
+    const day = withNote(emptyDay(D), 'own-1', 'Empezó después del almuerzo');
+    expect(day.notes).toEqual({ 'own-1': 'Empezó después del almuerzo' });
+    expect(withNote(day, 'own-1', '  ').notes).toEqual({});
+    const { notes: _, ...old } = emptyDay(D);
+    expect(normalizeDay(old).notes).toEqual({});
   });
 
   it('tells saved on the phone apart from accepted by the server (RNF-14)', () => {

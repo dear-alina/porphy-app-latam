@@ -25,7 +25,8 @@ export type OwnField = {
   readonly code: string;
   readonly label: string;
   readonly kind: FieldKind;
-  readonly block: 'symptoms' | 'mood';
+  readonly block: 'symptoms' | 'mood' | 'condition';
+  readonly conditionId?: string; // with block 'condition': the other condition it belongs to (RF-17)
   readonly onlyDay: string | null; // YYYY-MM-DD
   readonly archived: boolean;
   readonly createdAt: number;
@@ -33,13 +34,23 @@ export type OwnField = {
 
 // What the log asks a type, as the content package sends it (RF-16, RNF-17). `light` is null for the types
 // without «Luz de hoy»; `pain` is the field that gives the day its color (RF-19).
+// The words of a type for its skin lesions (RF-23): what they are called and what can be seen, never a
+// score of how bad. The nouns are feminine («lesión», «reacción de ardor», «reacción de la piel»).
+export type LesionWords = {
+  readonly noun: string; // «lesión»
+  readonly plural: string; // «lesiones»
+  readonly signs: readonly FieldOption[];
+  readonly causes: readonly FieldOption[];
+};
+
 export type TypeLog = {
   readonly light: readonly LogField[] | null;
   readonly skin: readonly LogField[]; // the «Piel» section; empty in the acute types
   readonly symptoms: readonly LogField[];
   readonly suggestions: readonly LogField[]; // «Sugeridos» in «Añadir un síntoma»
-  readonly mood: readonly LogField[]; // under the faces, behind «Más»
+  readonly mood: readonly LogField[]; // under the faces, always in view
   readonly pain: { readonly code: string; readonly label: string } | null;
+  readonly lesion: LesionWords | null; // null: the type has no skin lesions (the acute ones)
 };
 
 export type Profile = { readonly type: PorphyriaType };

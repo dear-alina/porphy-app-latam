@@ -1,4 +1,4 @@
-import { addDays, dayMonthLabel, daysBetween, longDayLabel, monthLabel, todayLabel, weekdayInitial } from './date-label';
+import { addDays, dayMonthLabel, daysBetween, longDayLabel, monthLabel, shortDayLabel, todayLabel, weekdayInitial, weekdayName } from './date-label';
 import { urineIndex, urineShade } from './urine';
 
 describe('date labels', () => {
@@ -8,6 +8,13 @@ describe('date labels', () => {
     expect(dayMonthLabel('2026-12-03')).toBe('3 de diciembre');
     expect(weekdayInitial('2026-12-04')).toBe('V');
     expect(monthLabel(2026, 10)).toBe('Noviembre de 2026');
+  });
+
+  it('writes the short title of a day, with the year only when it is another', () => {
+    expect(shortDayLabel('2026-11-20')).toBe('20 nov');
+    expect(shortDayLabel('2026-09-02', '2026-12-04')).toBe('2 sept');
+    expect(shortDayLabel('2025-12-20', '2026-01-04')).toBe('20 dic 2025');
+    expect(weekdayName('2026-12-04')).toBe('viernes');
   });
 
   it('keeps the home date', () => {

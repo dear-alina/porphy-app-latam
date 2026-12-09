@@ -17,11 +17,13 @@ const SHAPES: { value: Shape; title: string; help: string }[] = [
 // «Sugeridos», never as advice (RNF-07).
 export function AddSymptomSheet({
   block,
+  forCondition,
   suggestions,
   onAdd,
   onClose,
 }: {
   block: OwnField['block'] | null;
+  forCondition?: string; // the name of the other condition it adds to
   suggestions: readonly LogField[];
   onAdd: (input: { label: string; kind: OwnField['kind']; code?: string; keep: boolean }) => void;
   onClose: () => void;
@@ -30,14 +32,14 @@ export function AddSymptomSheet({
   const [shape, setShape] = useState<Shape>('scale');
   const [keep, setKeep] = useState(true);
   const mood = block === 'mood';
-  const shown = mood ? [] : suggestions;
+  const shown = mood || forCondition ? [] : suggestions;
 
   return (
     <BottomSheet
       visible={block !== null}
       onClose={onClose}
       title={mood ? 'Añadir un sentimiento' : 'Añadir un síntoma'}
-      subtitle={mood ? 'Cómo te sientes, con tus palabras.' : 'Ponle el nombre que le dirías a tu médico.'}
+      subtitle={mood ? 'Cómo te sientes, con tus palabras.' : `${forCondition ? `Para ${forCondition}. ` : ''}Ponle el nombre que le dirías a tu médico.`}
       footer={
         <>
           <SheetButton title="Cancelar" kind="secondary" onPress={onClose} />

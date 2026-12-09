@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native';
 const SOURCES = {
   hug: { source: require('../../../assets/porphy/porphy-hug-joy.svg'), ratio: 1029.2 / 1777.7 },
   point: { source: require('../../../assets/porphy/porphy-point-happy.svg'), ratio: 1297.1 / 1668.4 },
+  party: { source: require('../../../assets/porphy/porphy-party.svg'), ratio: 1763.4 / 1664.9 },
 };
 
 export function Porphy({ pose = 'hug', height = 120 }: { pose?: keyof typeof SOURCES; height?: number }) {

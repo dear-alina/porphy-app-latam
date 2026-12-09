@@ -1,0 +1,233 @@
+import { useEffect, useRef, useState } from 'react';
+import { useServices } from '@/platform/use-services';
+import { shortDayLabel } from '@/shared/domain/date-label';
+import type { LesionWords } from '@/shared/domain/profile';
+import type { ToastAction } from '@/shared/ui/toast';
+import type { FieldValue, LocalDate } from './daily-entry';
+import {
+  capitalWord,
+  closedText,
+  dayNumber,
+  deleteText,
+  lastTimeText,
+  openLesionsOn,
+  placeText,
+  sinceText,
+  statusOn,
+  type Compared,
+  type Duration,
+  type Lesion,
+} from './lesion';
+import { useLesions } from './use-lesions';
+
+const NOTICE_KEY = 'photos.noticeSeen';
+const UNDO_MS = 5000;
+
+type CaptureTarget = { kind: 'new' } | { kind: 'lesion'; id: string };
+
+// A photo as the screen draws it: its file on this phone, or null when it was taken on another phone.
+export type PhotoView = { id: string; date: LocalDate; dateText: string; uri: string | null; isToday: boolean };
+
+// Everything about the skin lesions on the log (RF-14, RF-22, RF-23): the open ones of the chosen day, the
+// new-lesion sheet, the follow-up sheet, the camera and the photo viewer. Part of the log's ViewModel.
+export function useLesionLog(args: {
+  selected: LocalDate;
+  today: LocalDate;
+  words: LesionWords | null;
+  values: Readonly<Record<string, FieldValue>>;
+  saveDayQuietly: () => boolean; // true when the day was saved for the first time
+  toast: { show: (text: string, action?: ToastAction | null) => void };
+  onFirstSave: (date: LocalDate) => void;
+}) {
+  const { selected, today, words, values, saveDayQuietly, toast, onFirstSave } = args;
+  const { camera, keyValue, clock } = useServices();
+  const { store, lesions } = useLesions();
+  const [newOpen, setNewOpen] = useState(false);
+  const [pending, setPending] = useState<readonly string[]>([]); // photos of the lesion being created
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [capture, setCapture] = useState<CaptureTarget | null>(null);
+  const [viewer, setViewer] = useState<{ lesionId: string; index: number } | null>(null);
+  const purgeTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  const all = lesions ?? [];
+  const purge = (lesion: Lesion) => {
+    for (const p of lesion.photos) camera.files.remove(p.id);
+    store.purge(lesion);
+  };
+  // A lesion deleted while the app was closed, past its «Deshacer», is purged when the log opens.
+  useEffect(() => {
+    for (const l of all) if (l.deletedAt !== null && clock.now() - l.deletedAt > UNDO_MS && !purgeTimers.current.has(l.id)) purge(l);
+  }, [all]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the list changes
+  useEffect(() => {
+    const timers = purgeTimers.current;
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, []);
+
+  const photoView = (p: { id: string; date: LocalDate }): PhotoView => ({
+    id: p.id,
+    date: p.date,
+    dateText: shortDayLabel(p.date, today),
+    uri: camera.files.uriOf(p.id),
+    isToday: p.date === selected,
+  });
+
+  const noun = words?.noun ?? 'lesión';
+  const counted = () => {
+    const first = saveDayQuietly();
+    if (first) onFirstSave(selected);
+    return first;
+  };
+
+  // The first photo ever says where photos live; the next ones say they are not in the gallery.
+  const photoSaved = () => {
+    if (keyValue.get<boolean>(NOTICE_KEY) !== true) {
+      keyValue.set(NOTICE_KEY, true);
+      toast.show('Las fotos se guardan solo en este celular. Si cambias de celular, no vienen contigo.');
+    } else toast.show('Foto guardada en la app, no en tu galería');
+  };
+
+  const open = openId ? all.find((l) => l.id === openId && l.deletedAt === null) ?? null : null;
+  const viewing = viewer ? all.find((l) => l.id === viewer.lesionId) ?? null : null;
+  const light = values['light-minutes'];
+  const sunToday = typeof light === 'number' && light > 0;
+  const defaultCause = !sunToday ? null : values['light-where'] === 'glass' && words?.causes.some((c) => c.code === 'window') ? 'window' : 'sun';
+
+  return {
+    words,
+    // Lesions started or followed on the chosen day: they count as answers for the save button's ring.
+    activity: all.filter((l) => l.deletedAt === null && (l.startDate === selected || l.followUps[selected] !== undefined)).length,
+    openLesions: words
+      ? openLesionsOn(all, selected).map((l) => ({
+          id: l.id,
+          place: placeText(l),
+          since: sinceText(l, selected),
+          status: statusOn(l, selected),
+          thumb: l.photos.length > 0 ? photoView(l.photos[0]) : null,
+        }))
+      : [],
+
+    // «Lesión nueva»
+    newLesionOpen: newOpen,
+    newLesionTitle: `${capitalWord(noun)} nueva`,
+    newLesionSubtitle: selected === today ? 'Empieza hoy' : `Empieza el ${shortDayLabel(selected, today)}`,
+    newLesionPhotos: pending.length,
+    defaultCause,
+    openNewLesion: () => {
+      setPending([]);
+      setNewOpen(true);
+    },
+    cancelNewLesion: () => {
+      for (const id of pending) camera.files.remove(id);
+      setPending([]);
+      setNewOpen(false);
+    },
+    saveNewLesion: (input: { place: string | null; cause: string | null; signs: readonly string[] }) => {
+      store.add({ startDate: selected, ...input, photos: pending.map((id) => ({ id, date: selected })) });
+      setPending([]);
+      setNewOpen(false);
+      toast.show(counted() ? 'Guardado · el día cuenta como registrado' : 'Guardado');
+    },
+
+    // The follow-up sheet
+    lesion: open
+      ? {
+          id: open.id,
+          title: placeText(open),
+          subtitle: `${capitalWord(noun)} · día ${dayNumber(open, selected)} · desde ${shortDayLabel(open.startDate, today)}`,
+          photos: open.photos.filter((p) => p.date <= selected).map(photoView),
+          lastTime: words ? lastTimeText(open, selected, words) : null,
+          followUp: open.followUps[selected] ?? null,
+          firstDay: dayNumber(open, selected) === 1,
+          deleteText: deleteText(open),
+        }
+      : null,
+    openLesion: (id: string) => setOpenId(id),
+    closeLesionSheet: () => setOpenId(null),
+    saveFollowUp: (followUp: { signs: readonly string[]; compared: Compared | null }) => {
+      if (!open) return;
+      store.followUp(open, selected, followUp);
+      setOpenId(null);
+      toast.show(counted() ? 'Guardado · el día cuenta como registrado' : 'Guardado');
+    },
+    closeLesion: (hours: Duration | null) => {
+      if (!open || !words) return;
+      store.close(open, selected, hours);
+      setOpenId(null);
+      toast.show(closedText(open, selected, hours, words));
+    },
+    deleteLesion: () => {
+      if (!open) return;
+      const gone = store.remove(open);
+      setOpenId(null);
+      const timer = setTimeout(() => {
+        purgeTimers.current.delete(gone.id);
+        purge(gone);
+      }, UNDO_MS);
+      purgeTimers.current.set(gone.id, timer);
+      toast.show(`${capitalWord(noun)} borrada`, {
+        label: 'Deshacer',
+        onPress: () => {
+          clearTimeout(timer);
+          purgeTimers.current.delete(gone.id);
+          store.restore(gone);
+        },
+      });
+    },
+
+    // The camera inside the app (RF-22)
+    CaptureView: camera.CaptureView,
+    captureOpen: capture !== null,
+    takePhoto: async (target: CaptureTarget) => {
+      if ((await camera.requestPermission()) !== 'granted') {
+        toast.show('Sin permiso de cámara, la app no puede tomar fotos. La lesión se guarda igual.');
+        return;
+      }
+      setCapture(target);
+    },
+    closeCapture: () => setCapture(null),
+    photoTaken: async (tempUri: string) => {
+      const target = capture;
+      setCapture(null);
+      if (!target) return;
+      const id = await camera.files.save(tempUri);
+      if (target.kind === 'new') setPending((p) => [...p, id]);
+      else {
+        const lesion = all.find((l) => l.id === target.id);
+        if (lesion) store.addPhoto(lesion, { id, date: selected });
+      }
+      photoSaved();
+    },
+
+    // The photo viewer
+    viewer:
+      viewing && viewer
+        ? {
+            photos: viewing.photos.map(photoView),
+            index: Math.min(viewer.index, viewing.photos.length - 1),
+            place: placeText(viewing),
+            dayOf: (date: LocalDate) => `día ${dayNumber(viewing, date)}`,
+          }
+        : null,
+    openViewer: (lesionId: string, index: number) => setViewer({ lesionId, index }),
+    moveViewer: (index: number) => setViewer((v) => (v ? { ...v, index } : v)),
+    closeViewer: () => setViewer(null),
+    deletePhoto: () => {
+      if (!viewing || !viewer) return;
+      const photo = viewing.photos[viewer.index];
+      if (!photo) return;
+      const after = store.removePhoto(viewing, photo.id);
+      if (after.photos.length === 0) setViewer(null);
+      else setViewer({ ...viewer, index: Math.min(viewer.index, after.photos.length - 1) });
+      const timer = setTimeout(() => camera.files.remove(photo.id), UNDO_MS);
+      toast.show('Foto borrada', {
+        label: 'Deshacer',
+        onPress: () => {
+          clearTimeout(timer);
+          store.addPhoto(after, photo);
+        },
+      });
+    },
+  };
+}
+
+export type LesionLog = ReturnType<typeof useLesionLog>;

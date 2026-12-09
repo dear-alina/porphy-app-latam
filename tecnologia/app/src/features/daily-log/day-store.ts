@@ -1,13 +1,13 @@
 import type { KeyValue } from '@/platform/key-value';
 import type { DocMeta, LocalDb, ServerResult, Unsubscribe } from '@/platform/local-db';
-import { isLogged, normalizeDay, type DailyEntry, type LocalDate } from './daily-entry';
+import { isLogged, normalizeDay, type DailyEntry, type LocalDate, type StoredEntry } from './daily-entry';
 
 // The document also says when and on which phone it changed, so the newest phone wins (RNF-14).
-type StoredDay = Omit<DailyEntry, 'period'> & { period?: boolean; updatedAt: number; deviceId: string };
+type StoredDay = StoredEntry & { updatedAt: number; deviceId: string };
 
 export type Reconciled = 'none' | 'accepted' | 'rejected';
 
-// `period` arrived with the full log: a day saved before it reads as false.
+// `period` and `notes` arrived with the full log: a day saved before them reads as without them.
 function toEntry(stored: StoredDay): DailyEntry {
   return normalizeDay(stored);
 }

@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { TextField } from '@/shared/ui/form';
 import { colors, fonts, radii } from '@/shared/ui/theme';
-import type { OwnField } from './use-log-screen';
+import { ScaleBar, UrinePicker, YesNo } from './log-fields';
+import type { FieldValue, OwnField } from './use-log-screen';
 
 const HOW: Record<OwnField['kind'], string> = {
   scale: 'Se anota del 0 al 10',
@@ -18,6 +19,11 @@ const HOW: Record<OwnField['kind'], string> = {
 export function OwnFieldSheet({
   field,
   history,
+  dayTitle,
+  value,
+  note,
+  onChange,
+  onNote,
   onRename,
   onArchive,
   onDelete,
@@ -25,6 +31,11 @@ export function OwnFieldSheet({
 }: {
   field: OwnField | null;
   history: readonly { key: string; text: string }[];
+  dayTitle: string; // «Hoy», «Ayer» or «2 dic»: the day the control and the note belong to
+  value: FieldValue | undefined;
+  note: string;
+  onChange: (value: FieldValue | null) => void;
+  onNote: (note: string) => void;
   onRename: (field: OwnField, label: string) => void;
   onArchive: (field: OwnField) => void;
   onDelete: (field: OwnField) => void;
@@ -74,6 +85,16 @@ export function OwnFieldSheet({
       )}
       <Text style={styles.sub}>{HOW[field.kind]}. Para anotarlo de otra forma, añade uno nuevo.</Text>
 
+      <Text style={styles.subQ}>{dayTitle}</Text>
+      {field.kind === 'scale' && <ScaleBar label={field.label} value={value} onChange={onChange} />}
+      {field.kind === 'yes-no' && (
+        <View style={styles.yesNo}>
+          <YesNo label={field.label} value={value} onChange={onChange} />
+        </View>
+      )}
+      {field.kind === 'urine' && <UrinePicker label={field.label} value={value} onChange={onChange} />}
+      <TextField label={`Nota de ${dayTitle === 'Hoy' ? 'hoy' : 'ese día'} · opcional`} placeholder="Empezó después del almuerzo" value={note} onChangeText={onNote} multiline />
+
       <Text style={styles.subQ}>Historial</Text>
       {history.length === 0 ? (
         <Text style={styles.empty}>Todavía no lo anotaste.</Text>
@@ -122,6 +143,7 @@ const styles = StyleSheet.create({
   history: { gap: 6 },
   historyRow: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
   actions: { flexDirection: 'row', marginTop: 8 },
+  yesNo: { alignItems: 'flex-start' },
   warn: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted, textAlign: 'center' },
   danger: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   dangerText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.crimson },
