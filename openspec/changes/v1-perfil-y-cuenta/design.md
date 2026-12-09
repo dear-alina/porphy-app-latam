@@ -1,0 +1,300 @@
+## Context
+
+- **Perfil hoy:**
+  - `features/profile` muestra el nombre, la tarjeta del tipo con la hoja «Cambiar tu tipo» (`change-type.ts`,
+    `use-profile-screen.ts`) y «Cerrar sesión»;
+  - el perfil se guarda en `patients/{uid}` con `createPatientProfileStore` (`features/access-profile`);
+  - `PatientProfile` (`shared/domain/profile.ts`) no tiene datos de urgencias ni especialista, y guarda
+    `cloudCopyAuthorizedAt`.
+- **Otras enfermedades:** viven en `patients/{uid}/conditions/{id}` (`features/daily-log/condition-store.ts`, con
+  `Condition` en `condition.ts`). El store ya añade, restaura y siembra. Faltan renombrar, cambiar el color y archivar.
+  `daily-log/index.ts` todavía no las exporta.
+- **Fotos:**
+  - `platform/camera.ts` (`PhotoFiles`: `save`, `uriOf` y `remove`) las guarda en `Paths.document/photos/{id}.jpg`, con
+    `expo-file-system`;
+  - `Lesion.photos` es una lista de `{ id, date }`;
+  - la spec `daily-log` dice que nunca salen del celular.
+- **Copia en la nube:**
+  - el contrato `CloudSync` (`isEnabled`, `enable` y `disable`) usa la clave `sync.enabled` en `KeyValue`;
+  - `cloud-sync.firestore.ts` enciende o apaga la red de Firestore.
+- **Sesión:**
+  - `Session` ya da `deviceId()`, un UUID guardado en MMKV, e `idToken()`;
+  - los días llevan `deviceId`.
+- **Tema:**
+  - `shared/ui/theme.ts` exporta `colors`, `type`, `radii`, `sizes` y `shadow` fijos, que unos 23 archivos leen dentro de
+    `StyleSheet.create` al cargar el módulo;
+  - `app.config.ts` fija `userInterfaceStyle: 'light'`;
+  - el prototipo tiene el selector «System · Light · Dark», pero no tiene colores oscuros.
+- **Servicios:** `tecnologia/servicios` (Express 5) ya tiene `requireSession` (`auth.ts`) y `createApp({ provider,
+  verifyToken })` con inyección, tests con `supertest`, `openapi.yaml` y el despliegue con `npm run deploy`.
+- **Prototipo:** `profile`, en `docs/pantallas/01-onboarding.md` (D172, D173 y D201): cuatro paneles, filas de etiqueta y
+  valor, «Edit», «Save» y «Cancel» por panel, «Other conditions» con su hoja, «Medical history», «Devices» y «Delete my
+  account» como última fila.
+- **Decisiones de Alina (09-12):**
+  - «Para urgencias» va en este change;
+  - las fotos en la nube, completas;
+  - el borrado es inmediato y se avisa en la app, sin correo;
+  - una paleta oscura nueva para toda la app;
+  - en el lienzo «Propuesta: Mi perfil y cuenta» aprobó:
+    - «Sobre mí» antes de «Mi salud»;
+    - Material 3 en toda la app, con las esquinas originales;
+    - la paleta oscura con los roles de Material 3;
+    - el selector de fecha en el alta y en Perfil;
+    - «Apariencia» en botones conectados;
+    - los colores nuevos de las otras enfermedades («Miel» en vez de «Mantequilla»), elegidos con botones que muestran
+      su nombre y sin fondo de color en las tarjetas del registro.
+- **Componentes compartidos hoy:** `shared/ui/form.tsx` tiene `TextField` (con la etiqueta arriba), `Segmented`, `Chip`,
+  `Button`, `Note` y `MissingLine`. Además están `toast.tsx`, `bottom-sheet.tsx` y `select-field.tsx`. Los usan el
+  acceso, el alta, el registro y el perfil. La barra de pestañas (`app/(app)/_layout.tsx`) ya tiene íconos, y marca la
+  activa con una raya corta y la letra en negrita.
+
+## Goals / Non-Goals
+
+**Goals:**
+- «Mi perfil» completo, editable sin conexión, con el editor de urgencias listo para que la tarjeta lo reuse en S3-A.
+- Cero datos fuera del celular sin una autorización explícita. Las fotos salen cifradas, y la nube no puede verlas
+  (RNF-02).
+- Que un celular perdido no pueda seguir escribiendo en la cuenta ni deshacer su cierre.
+- El modo oscuro en toda la app sin duplicar las pantallas.
+
+**Non-Goals:**
+- El correo de fin del borrado, el acceso con Apple y la exportación antes de borrar.
+- Cifrar con una clave propia de la persona todos los datos de Firestore. RNF-02 acepta ese riesgo en V1.
+- Impedir que un celular cerrado lea mientras sigue sin conexión (RF-09).
+
+## Decisions
+
+1. **«Mi perfil» por paneles (`features/profile`).**
+   - `profile-screen.tsx` arma los cuatro paneles, en el orden Sobre mí, Mi salud, Para urgencias y App y cuenta, con un
+     componente común, `Panel`, que tiene título, filas, «Editar» y el editor en el mismo lugar.
+   - `use-profile-screen.ts` guarda qué panel se edita (`editing: 'about' | 'health' | 'emergency' | null`). Cada panel
+     tiene su ViewModel pequeño: `use-about-panel.ts`, `use-health-panel.ts` y `use-emergency-panel.ts`.
+   - Las reglas son puras y viven en `profile-rules.ts`: obligatorios, mayoría de edad (reusa la regla del alta),
+     cirugías (mes sin año), talla de 40 a 250, peso de 2 a 300 y contactos.
+   - **Guardar:** `createPatientProfileStore(...).save()`, primero en el celular. El Inicio y la tarjeta leen el mismo
+     documento.
+   - **«Última hospitalización»:** sale de una lectura nueva del registro, `useLastHospitalStay()`, exportada por
+     `daily-log/index.ts`. Busca el último día con la marca «Me quedé en el hospital».
+2. **Datos nuevos en `PatientProfile`**, todos opcionales para no romper los perfiles guardados:
+   - `emergency`: grupo sanguíneo, alergias, talla, peso y contactos;
+   - `specialist`;
+   - `surgeries`;
+   - `photoConsent: { version, at } | null` y `photoConsentRevokedAt`.
+
+   Unidades fijas: cm y kg.
+3. **Otras enfermedades.**
+   - `condition-store.ts` gana `update(id, { name, color })`, `archive(id)` y `restore(id)`.
+   - `daily-log/index.ts` exporta `useConditions` y el store, para que Perfil no duplique la lógica.
+   - El selector de colores sale de `add-condition-sheet.tsx` y pasa a `shared/ui` como `ColorPicker`: un grupo de
+     radio con seis botones de 56 dp en dos filas de tres, cada uno con su punto y su nombre, y el elegido con borde
+     índigo y ✓. Lo usan «Añadir» y «Editar».
+   - **Los colores nuevos** (decisión 14) se guardan con el mismo código (`peach`, `butter`, `mint`, `sky`, `rose` y
+     `sand`), así que lo ya anotado cambia de color sin migrar nada.
+4. **Modo oscuro.**
+   - `theme.ts` pasa a dos paletas, `lightColors` y `darkColors`, con las mismas claves. `type` y `shadow` se vuelven
+     funciones de la paleta.
+   - **`ThemeProvider`** (en `shared/ui`):
+     - lee la elección (`appearance`: `system`, `light` o `dark`) en `KeyValue`;
+     - lee `useColorScheme()`;
+     - da `useTheme()`.
+   - **Estilos:** cada pantalla cambia `StyleSheet.create({...})` del módulo por `const useStyles = makeStyles((t) =>
+     ({...}))`, memorizado por paleta.
+   - **El cambio es mecánico**, archivo por archivo. En el mismo recorrido, cada pantalla pasa a los componentes de la
+     decisión 12.
+   - **Las paletas**, con los roles de Material 3 (claro / oscuro). Alina las aprobó el 09-12 en los tableros F y M5
+     del lienzo:
+
+     | Rol | Dónde va | Claro | Oscuro |
+     |---|---|---|---|
+     | `surface` | fondo de las pantallas | `#FFFFFF` | `#14121F` |
+     | `surfaceContainerLow` | hojas; tarjetas en oscuro | `#F5F4FA` | `#1E1A33` |
+     | `surfaceContainer` | barra de pestañas, menús | `#EFEDF7` | `#231E3B` |
+     | `surfaceContainerHigh` | diálogos | `#EAE7F5` | `#2A2447` |
+     | `onSurface` | texto | `#14121F` | `#ECEAF5` |
+     | `onSurfaceVariant` | etiquetas, apoyo, íconos | `#424362` | `#CFCAE3` |
+     | `outline` | bordes de campos y chips | `#827C95` | `#7A7399` |
+     | `outlineVariant` | divisores, contorno de tarjetas | `#E7E5F0` | `#2E2850` |
+     | `primary` / `onPrimary` | botón relleno, interruptor, error de campo | `#352A6F` / `#FFFFFF` | `#A79BCB` / `#14121F` |
+     | `secondaryContainer` / `on…` | píldora de la pestaña, chip elegido | `#E0DBF2` / `#221B47` | `#3A3366` / `#F2F0FA` |
+     | `error` / `onError` | solo lo que borra | `#9C172D` / `#FFFFFF` | `#F08A9B` / `#14121F` |
+     | `inverseSurface` / `inversePrimary` | snackbar, tooltip y su acción | `#221B47` / `#C4B8F0` | `#ECEAF5` / `#352A6F` |
+     | `link` (propio) | botones de texto | `#63499F` | `#C4B8F0` |
+
+     - En claro, el fondo de las pantallas pasa de lavanda a blanco, y el gris de los bordes de `#8F8AA0` a `#827C95`,
+       para llegar a 3:1 también sobre los diálogos.
+     - En oscuro, las superficies se distinguen por el tono, sin sombras.
+     - Los tonos del calendario, de la luz y de las alertas oscurecidos, con sus bordes, son los del tablero F.
+     - El contraste se comprueba con una prueba pura (`contrast.test.ts`), con los valores de los tableros: 4,5:1 en el
+       texto y 3:1 en los bordes.
+   - **Nativo:** `app.config.ts` pasa a `userInterfaceStyle: 'automatic'`, y la barra de estado y la de pestañas leen el
+     tema. El visor de fotos se queda oscuro siempre.
+   - *Alternativa:* `PlatformColor` o un CSS-in-JS. Se descarta: los colores de marca no son del sistema, y una librería
+     nueva cambia todas las pantallas igual.
+5. **Copia en la nube después del alta (`features/profile` + `CloudSync`).**
+   - **Encender:**
+     - escribe `cloudCopyAuthorizedAt` en el perfil;
+     - llama a `cloudSync.enable()`, que ya sube lo pendiente;
+     - el estado sale de `useSyncState()`, que dice si hay escrituras pendientes, con `waitForPendingWrites` y un
+       `onSnapshot` de metadatos.
+   - **Apagar:** llama a `cloudSync.disable()`. Lo que ya subió se queda en la nube.
+6. **Fotos en la nube (contrato nuevo `PhotoBackup` en `platform/`).**
+   - **La clave:**
+     - una clave AES-256 por cuenta, que se crea con `expo-crypto` la primera vez que se da el consentimiento;
+     - se guarda en `patients/{uid}/keys/photos` (`{ key, createdAt }`);
+     - no viaja en ningún otro lado.
+   - **El cifrado:**
+     - AES-256-GCM con `@noble/ciphers`, en JavaScript;
+     - el archivo es `nonce (12 bytes) || cifrado`.
+     - *Alternativa:* `react-native-quick-crypto`. Se descarta: es otro módulo nativo para un uso puntual. Una foto de
+       unos 300 KB se cifra en menos de 1 s en el celular de prueba, y si no alcanza, se cambia el adaptador.
+   - **El adaptador** `photo-backup.firebase.ts`:
+     - lee los bytes con `expo-file-system`;
+     - cifra;
+     - sube con `@react-native-firebase/storage` a `photos/{uid}/{photoId}`;
+     - para bajar, descarga a un archivo temporal, descifra y guarda con `PhotoFiles`.
+   - **El doble:** `photo-backup.memory.ts`, que guarda en un mapa y deja comprobar que lo subido no es el original.
+   - **Qué hay en la nube:** `LesionPhoto` gana `inCloud: boolean`. La lesión viaja por Firestore, así que el celular
+     nuevo sabe qué fotos tienen copia.
+   - **Una cola en `KeyValue`** (`photos.pending`) reintenta subidas y borrados al volver la conexión. Se vacía al iniciar
+     la app y cuando la red vuelve.
+   - **Revocar:**
+     - marca `photoConsentRevokedAt`;
+     - vacía la cola de subidas;
+     - lista y borra `photos/{uid}/`, borra la clave y pone `inCloud: false` en las fotos;
+     - sin red, deja el borrado en la cola.
+   - **Desde el registro:** `features/daily-log` llama a `photoBackup` solo a través de un hook nuevo,
+     `usePhotoBackup()`, que decide según el consentimiento.
+7. **Celulares (contrato `Devices` en `platform/`).**
+   - **Al abrir la app con sesión:** se hace un `upsert` de `patients/{uid}/devices/{deviceId}` con `name` y
+     `lastActiveAt`.
+     - `name` sale de `Platform.constants.Brand` y `Model` en Android, sin una dependencia nueva.
+     - `lastActiveAt` se actualiza como máximo una vez cada hora.
+   - **El celular escucha su propio documento.** Si llega `closedAt`, borra lo local (decisión 9) con el aviso «Se cerró
+     tu sesión desde otro celular.».
+   - **Cerrar otro celular:** `AccountService.closeDevices(target)` llama al servicio.
+   - **Las reglas:**
+     - la app no puede escribir `closedAt`, ni tocar un documento que ya lo tiene;
+     - un día con un `deviceId` cerrado se rechaza con `get()` del documento del celular.
+   - *Alternativa:* `revokeRefreshTokens` en el servidor. Se descarta: cierra también el celular que pide el cierre, y la
+     persona tendría que volver a entrar.
+8. **Servicios (`tecnologia/servicios`).**
+   - `createApp` gana `account: AccountAdmin`, con `deleteAccount(uid)` y `closeDevices(uid, callerDevice, target?)`.
+   - **El adaptador `firebase-admin`:**
+     - `firestore.recursiveDelete(doc('patients/' + uid))`;
+     - `storage.bucket().deleteFiles({ prefix: 'photos/' + uid + '/' })`;
+     - `auth.deleteUser(uid)`, que trata `auth/user-not-found` como ya borrado;
+     - el cierre de celulares, con una escritura por lotes de `closedAt`.
+   - **El doble en memoria** sirve a los tests con `supertest`.
+   - **Las rutas:** `src/account/route.ts` y `src/devices/route.ts`.
+   - **Las respuestas:**
+     - `200 { deleted: true }`;
+     - `200 { closed: [...] }`;
+     - `400` y `401`;
+     - `503` con `{ error, message }` en español.
+   - **El despliegue:** la cuenta de servicio de Cloud Run necesita los roles de Firestore (`datastore.user`), de Storage
+     (`storage.objectAdmin`) y de Auth (`firebaseauth.admin`). Se dan con `gcloud` y el permiso de Alina.
+9. **Borrar lo local (`Session.deleteLocalData()`).** Lo usan el borrado de la cuenta y el cierre remoto, en este orden:
+   1. `signOut()`;
+   2. `firestore().terminate()` y `clearPersistence()`;
+   3. borrar la carpeta `photos`;
+   4. `keyValue.clearAll()`, que conserva solo `appearance` y una clave `access.notice` con el aviso que debe ver el
+      acceso;
+   5. `Updates.reloadAsync()`, para empezar limpio.
+
+   El doble en memoria vacía sus mapas. La pantalla de acceso lee y borra `access.notice`.
+10. **Cloud Storage.**
+    - Se crea el bucket por defecto en `southamerica-west1`.
+    - `tecnologia/firebase` gana `storage.rules`, el emulador de Storage en `firebase.json` y `storage.rules.test.js`. El
+      CI «Reglas» corre las dos suites.
+11. **Textos**, siguiendo la regla de textos simples:
+    - «Mi perfil», «Mi salud», «Sobre mí», «Para urgencias», «App y cuenta»;
+    - «Editar», «Guardar», «Cancelar», «Sin añadir»;
+    - «Otras enfermedades», «Archivar», «Archivadas», «Restaurar», «Se guarda como …»;
+    - «Historia médica», «Cirugías previas», «Última hospitalización», «Especialista»;
+    - «Salen en tu tarjeta de urgencias.»;
+    - «Apariencia» con «Sistema», «Claro» y «Oscuro», en botones conectados;
+    - «Copia en la nube», «Fotos en la nube», «Celulares», «Este celular»;
+    - «Privacidad y términos», «Borrar mi cuenta», «Tu cuenta se borró.», «Se cerró tu sesión desde otro celular.»;
+    - «No se borró tu cuenta» (título del error), «Reintentar», «* Obligatorio», «Más opciones», «Quitar {alergia}» y
+      «Miel».
+12. **Material 3 en React Native (`shared/ui`).** La app es Expo y React Native, así que cada componente de Material 3 es
+    un componente propio que sigue sus medidas y su comportamiento, con los roles de la decisión 4 y las esquinas de la
+    app:
+
+    | Material 3 | Componente | Medidas y comportamiento |
+    |---|---|---|
+    | Text field con contorno | `TextField` | 56 dp de alto, esquinas de 12, la etiqueta dentro y sobre el borde al escribir, `*` en los obligatorios; error en el campo (texto de apoyo, ícono, borde `primary` de 2 dp) anunciado con `accessibilityLiveRegion` |
+    | Filter chips de una opción | `ChoiceChips` | 32 dp de alto (48 de área), píldora, ✓ en el elegido, `radiogroup` |
+    | Input chip | `InputChip` | píldora con un botón «Quitar {nombre}» de 48 dp de área |
+    | Connected button group | `ConnectedButtons` | reemplaza a `Segmented`: una fila de 48 dp, 12 por fuera y 4 entre las opciones, la elegida en `primary` con ✓; el texto largo se parte en dos líneas dentro de su botón |
+    | Switch | `SwitchRow` | carril de 52 × 32, toda la fila tocable, `accessibilityRole="switch"` con su nombre |
+    | List item con menú | `ListItem` + `Menu` | 56 dp, botón «Más opciones» de 48 dp, menú en `surfaceContainer` |
+    | Tooltip | `Tooltip` | se abre con un botón «i» de 48 dp |
+    | Snackbar | `Snackbar` | reemplaza a `Toast`: encima de la barra de pestañas, se va solo, una acción opcional |
+    | Dialog | `Dialog` | esquinas de 28, `surfaceContainerHigh`, botones de texto de 48 dp; puede mostrar progreso y no cerrarse al tocar fuera |
+    | Bottom sheet | `BottomSheet` | esquinas de 28, asa de 32 × 4, `surfaceContainerLow` |
+    | Botones | `Button` | 40 dp visibles y 48 de área, esquinas de 12, el relleno sin sombra |
+    | Card con contorno | `Card` | esquinas de 16, contorno `outlineVariant` |
+    | Navigation bar | barra de pestañas | 80 dp, píldora de 64 × 32 en `secondaryContainer` detrás del ícono activo |
+
+    - Las pantallas del acceso, el alta, el Inicio, el Registro, la Luz y Cuidados pasan a estos componentes en el mismo
+      recorrido de la decisión 4. No se rediseñan: solo cambia el componente.
+    - Los tests buscan por rol y por nombre. Cambian los que dependían de `Segmented` o del `Toast`.
+    - *Alternativa:* React Native Paper, que implementa Material 3. Se descarta: trae su propio tema y sus propias
+      esquinas, y habría que pelear con él para conservar las de la app, las letras y la paleta. Los componentes propios
+      ya existen y se ajustan.
+13. **La fecha de nacimiento.** `BirthDateField` (en `shared/ui`) muestra un `TextField` con un ícono de calendario.
+    - Al tocarlo, abre el selector de fecha de Material 3 de Android con `@react-native-community/datetimepicker`
+      (`design="material"` e `initialInputMode="keyboard"`), con el título «Fecha de nacimiento» y la fecha máxima de hoy.
+    - Lo usan el alta y «Sobre mí», con la misma regla de mayoría de edad y el mismo texto del alta.
+    - Es un módulo nativo: va en la misma APK que `@react-native-firebase/storage`. En los tests y en web, un doble
+      muestra el campo para escribir.
+14. **Los colores de las otras enfermedades** (tablero M6), del mismo brillo y con fondo blanco en las tarjetas del
+    registro:
+
+    | Código | Nombre | Color | Claro / oscuro |
+    |---|---|---|---|
+    | `peach` | Durazno | `#D0694F` | 3,6 / 4,6 |
+    | `butter` | Miel | `#AD7F24` | 3,6 / 4,7 |
+    | `mint` | Menta | `#3E9474` | 3,7 / 4,6 |
+    | `sky` | Cielo | `#4A82C4` | 4,0 / 4,2 |
+    | `rose` | Rosa | `#C05D8C` | 4,0 / 4,1 |
+    | `sand` | Arena | `#A07E5C` | 3,7 / 4,5 |
+
+## Risks / Trade-offs
+
+- **[La clave de las fotos vive en Firestore]** Quien tenga acceso de administrador al proyecto podría leer la clave y las
+  fotos. → Aceptado en V1: Storage por sí solo no revela nada, y las reglas protegen la clave. Una clave guardada en
+  Android Keystore con respaldo queda como mejora, y se dice en la documentación.
+- **[Pasar 23 archivos al tema y a los componentes de Material 3]** → Es un cambio mecánico, hecho archivo por archivo
+  con sus tests en verde. Primero se hacen los componentes con sus tests, y después cada pantalla. Las pantallas se
+  revisan en los dos modos en Chrome y en el celular.
+- **[Cambian los tests del alta y del registro]** → Los que dependían de `Segmented`, de la etiqueta arriba del campo o
+  del `Toast` se ajustan al rol y al nombre. Ningún texto de las specs cambia por eso.
+- **[El selector de fecha es nativo]** → Sin la APK nueva no se abre. El doble deja escribir la fecha en Expo Go, en web
+  y en los tests.
+- **[`clearPersistence` exige Firestore detenido]** → Se llama después de `terminate()`, y después se recarga la app con
+  `Updates.reloadAsync()`. En Expo Go y en web no se borra la caché, y lo cubre el doble.
+- **[Borrado a medias]** → El servicio es idempotente y la app ofrece «Intentar otra vez». Nada local se borra hasta el
+  200.
+- **[Módulos nativos nuevos, `@react-native-firebase/storage` y `@react-native-community/datetimepicker`]** → Hace falta
+  una APK nueva, una sola para los dos, con el permiso de Alina. Lo demás llega por OTA.
+- **[Una foto que sube mientras se revoca]** → Revocar primero vacía la cola y marca la revocación. Una subida en curso
+  que termina después se borra en el mismo barrido.
+
+## Migration Plan
+
+- Los perfiles guardados no tienen los campos nuevos, que son opcionales y se leen como «Sin añadir».
+- Las fotos existentes tienen `inCloud` ausente, que se lee como `false`. Al dar el consentimiento, se suben todas las que
+  están en el celular.
+- Los celulares crean su documento la primera vez que abren la versión nueva.
+- **Orden del despliegue:**
+  1. reglas de Firestore y de Storage;
+  2. el servicio;
+  3. la APK.
+- **Vuelta atrás:** volver a la APK anterior. Las reglas nuevas solo agregan restricciones sobre colecciones nuevas, salvo
+  la de los días con un celular cerrado, que no afecta a quien no cerró nada.
+
+## Open Questions
+
+- Ninguna. La paleta oscura, Material 3 y los colores se aprobaron en el lienzo el 09-12.
