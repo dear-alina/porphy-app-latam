@@ -24,7 +24,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | RF-16 | Campos de registro según el tipo | Alta | Paciente |
 | RF-17 | Añadir campos propios | Alta | Paciente |
 | RF-18 | Consultar y compartir los campos propios | Alta | Paciente |
-| RF-19 | Calendario con color e intensidad | Media | Paciente |
+| RF-19 | Calendario con color según los síntomas | Media | Paciente |
 | RF-20 | Crear un aviso sobre sus propios registros | Media | Paciente |
 | RF-21 | Los avisos informan, no interpretan | Alta | Paciente |
 | RF-22 | Fotografiar la piel | Alta | Paciente |
@@ -241,15 +241,15 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Un campo propio registrado durante varios días aparece en el historial y en la exportación. |
 
-#### RF-19 · Calendario con color e intensidad
+#### RF-19 · Calendario con color según los síntomas
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-19 |
-| **Descripción** | El sistema debe mostrar en el calendario del registro cada día con un color y un número según el dolor que el paciente registró. |
+| **Descripción** | El sistema debe mostrar en el calendario del registro cada día con un color según cuántos síntomas registró el paciente ese día, con una leyenda que lo dice. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El calendario tiene el mismo formato y la misma leyenda en los nueve tipos; un día sin registro queda sin color ni número y uno con 6 o más sale en rojo; el día que el paciente marca «Sin síntomas» lleva una marca propia y ningún día se da por sin síntomas sin que él lo diga; un día en que solo anotó otra enfermedad queda sin color ni número. |
+| **Criterio de aceptación** | El calendario tiene el mismo cálculo y la misma leyenda en los nueve tipos, con el título «El color indica cuántos síntomas registraste»: «Pocos» es 1 o 2 síntomas, «Algunos» de 3 a 4 y «Muchos» 5 o más, en rojo. Cuentan los síntomas del tipo, también los de un tipo anterior, y los que agregó el paciente; la luz, el ánimo y otras enfermedades no cuentan. Un día sin registro queda sin color; el día que el paciente marca «Sin síntomas» lleva una marca propia y ningún día se da por sin síntomas sin que él lo diga; un día en que solo anotó otra enfermedad queda sin color. El lector de pantalla dice la fecha y la cantidad, por ejemplo «3 de diciembre, 3 síntomas». |
 
 #### RF-20 · Crear un aviso sobre sus propios registros
 
@@ -530,7 +530,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-49 |
-| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. Queda para una versión posterior: en la primera versión, el calendario del registro muestra cada día según el dolor registrado (RF-19). |
+| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. Queda para una versión posterior: en la primera versión, el calendario del registro muestra cada día según cuántos síntomas se registraron (RF-19). |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Se elige un síntoma y un periodo («Semana», «Mes», «3 meses» o «Año») y se ve con «Gráfico · Lista»: «N de M días registrados», los «Días seguidos» y coincidencias de tres días o más, sin decir que algo cause, empeore o mejore nada (RF-21) y sin rojo. «Ver más patrones» abre «Seguir más», con «Preguntarme en mi registro diario» apagado. |

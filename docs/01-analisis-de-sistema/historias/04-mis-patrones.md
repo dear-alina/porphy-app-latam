@@ -14,7 +14,7 @@ distinguir lo crónico de lo agudo para explicárselo al médico (ficha 74). Tra
 prueba pidieron ver todo esto a lo largo del tiempo (ficha oct-1).
 
 **Qué cubre la primera versión.** Esta vista queda para una versión posterior. En la primera versión,
-el calendario del registro muestra cada día con un color y un número según el dolor registrado (RF-19).
+el calendario del registro muestra cada día con un color según cuántos síntomas se registraron (RF-19).
 
 ## HU14 · Un aviso cuando llevo días mal
 
