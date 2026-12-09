@@ -1,6 +1,6 @@
-# Prueba las reglas de Firestore en el emulador cada vez que cambia tecnologia/firebase en main (EQ-02).
-# Si alguien abre una regla por error, el test falla y esto sale en rojo. Las reglas las publica Alina a mano.
-name: Reglas de Firestore
+# Prueba las reglas de Firestore y de Cloud Storage en el emulador cada vez que cambia tecnologia/firebase en main
+# (EQ-02). Si alguien abre una regla por error, el test falla y esto sale en rojo. Las reglas las publica Alina a mano.
+name: Reglas de Firebase
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: tecnologia/firebase/package-lock.json
 
-      # El emulador de Firestore de firebase-tools pide Java 21 o más.
+      # Los emuladores de Firestore y de Storage de firebase-tools piden Java 21 o más.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,5 +39,5 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Tests de reglas en el emulador
+      - name: Tests de las reglas de Firestore y de Storage en el emulador
         run: npm test

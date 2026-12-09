@@ -8,22 +8,45 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // A device closed by the server (RF-08) has `closedAt`. A device without a document yet is open.
+    function isOpenDevice(uid, deviceId) {
+      let path = /databases/$(database)/documents/patients/$(uid)/devices/$(deviceId);
+      return !exists(path) || get(path).data.get('closedAt', null) == null;
+    }
+
     match /patients/{uid} {
       allow read, write: if isOwner(uid);
 
       // A day must keep its identity: the date matches the id, and it says when and from which
       // phone it was written, so a malformed day never overwrites a good one (RNF-14).
+      // A phone whose session was closed from another one cannot write days anymore.
       match /days/{date} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
           && request.resource.data.entryDate == date
           && request.resource.data.updatedAt is number
-          && request.resource.data.deviceId is string;
+          && request.resource.data.deviceId is string
+          && isOpenDevice(uid, request.resource.data.deviceId);
+      }
+
+      // Each phone with a session: its name and when it was last active. Only the server writes `closedAt`,
+      // so the app can neither create it, change it nor remove it, and a closed phone cannot be reopened.
+      match /devices/{deviceId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && !('closedAt' in request.resource.data);
+        allow update: if isOwner(uid)
+          && !('closedAt' in resource.data)
+          && !('closedAt' in request.resource.data);
+      }
+
+      // The key of the encrypted photos: only the owner.
+      match /keys/{key} {
+        allow read, write: if isOwner(uid) && key == 'photos';
       }
 
       // Anything else under the patient (other collections to come): only the owner.
       match /{collection}/{document=**} {
-        allow read, write: if isOwner(uid) && collection != 'days';
+        allow read, write: if isOwner(uid) && !(collection in ['days', 'devices', 'keys']);
       }
     }
   }

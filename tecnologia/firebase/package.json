@@ -1,9 +1,9 @@
 {
   "name": "porphyapp-firebase",
   "private": true,
-  "description": "Firebase de PorphyApp LATAM: Hosting y reglas de Firestore, con los tests de las reglas en el emulador.",
+  "description": "Firebase de PorphyApp LATAM: Hosting y reglas de Firestore y de Cloud Storage, con los tests de las reglas en el emulador.",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-porphyapp \"jest\""
+    "test": "firebase emulators:exec --only firestore,storage --project demo-porphyapp \"jest\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

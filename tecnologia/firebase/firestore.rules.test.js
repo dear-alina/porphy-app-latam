@@ -122,3 +122,67 @@ describe('minimal shape of a day', () => {
     await assertFails(setDoc(doc(as('A'), path), day({ deviceId: 7 })));
   });
 });
+
+describe('devices of the account', () => {
+  const CLOSED_AT = 1765292400000;
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'patients/A/devices/device-b'), { name: 'Moto G', lastActiveAt: 1, closedAt: CLOSED_AT });
+      await setDoc(doc(db, 'patients/B/devices/device-x'), { name: 'Galaxy', lastActiveAt: 1 });
+    });
+  });
+
+  it('the owner registers and updates their phone, and reads their phones', async () => {
+    const db = as('A');
+    await assertSucceeds(setDoc(doc(db, 'patients/A/devices/device-a'), { name: 'Pixel', lastActiveAt: 1 }));
+    await assertSucceeds(setDoc(doc(db, 'patients/A/devices/device-a'), { name: 'Pixel', lastActiveAt: 2 }));
+    await assertSucceeds(getDoc(doc(db, 'patients/A/devices/device-b')));
+  });
+
+  it('the app cannot write closedAt', async () => {
+    await assertFails(
+      setDoc(doc(as('A'), 'patients/A/devices/device-a'), { name: 'Pixel', lastActiveAt: 1, closedAt: 5 }),
+    );
+  });
+
+  it('the lost phone is not reopened: writing without closedAt is rejected', async () => {
+    await assertFails(setDoc(doc(as('A'), 'patients/A/devices/device-b'), { name: 'Moto G', lastActiveAt: 2 }));
+  });
+
+  it('a closed phone cannot be deleted to register it again', async () => {
+    await assertFails(deleteDoc(doc(as('A'), 'patients/A/devices/device-b')));
+  });
+
+  it('a closed phone does not write days', async () => {
+    await assertFails(setDoc(doc(as('A'), `patients/A/days/${DATE}`), day({ deviceId: 'device-b' })));
+  });
+
+  it('an open phone, or one not registered yet, writes days', async () => {
+    const db = as('A');
+    await setDoc(doc(db, 'patients/A/devices/device-a'), { name: 'Pixel', lastActiveAt: 1 });
+    await assertSucceeds(setDoc(doc(db, `patients/A/days/${DATE}`), day({ deviceId: 'device-a' })));
+    await assertSucceeds(setDoc(doc(db, 'patients/A/days/2026-12-04'), day({ entryDate: '2026-12-04', deviceId: 'nuevo' })));
+  });
+
+  it('another patient does not see the phones', async () => {
+    await assertFails(getDoc(doc(as('A'), 'patients/B/devices/device-x')));
+    await assertFails(setDoc(doc(as('A'), 'patients/B/devices/device-y'), { name: 'Otro', lastActiveAt: 1 }));
+  });
+});
+
+describe('the photo key', () => {
+  it('only the owner reads, writes and deletes keys/photos', async () => {
+    const db = as('A');
+    await assertSucceeds(setDoc(doc(db, 'patients/A/keys/photos'), { key: 'abc', createdAt: 1 }));
+    await assertSucceeds(getDoc(doc(db, 'patients/A/keys/photos')));
+    await assertSucceeds(deleteDoc(doc(db, 'patients/A/keys/photos')));
+    await assertFails(getDoc(doc(as('B'), 'patients/A/keys/photos')));
+    await assertFails(setDoc(doc(as('B'), 'patients/A/keys/photos'), { key: 'otra', createdAt: 1 }));
+  });
+
+  it('no other key is accepted', async () => {
+    await assertFails(setDoc(doc(as('A'), 'patients/A/keys/otra'), { key: 'abc' }));
+  });
+});
