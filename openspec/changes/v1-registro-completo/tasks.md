@@ -48,8 +48,21 @@
 
 ## 8. Verificación por flujo
 
-- [ ] 8.1 Una matriz de tests de pantalla para AIP, ADP, VP, HCP, EPP, XLP, CEP, HEP, PCT y las dos familias sin diagnóstico: bloques y orden, campos, sugerencias, luz, lesiones y sus palabras, una lesión de punta a punta donde corresponde, otra enfermedad y la hoja al guardar. Comparar cada flujo en Chrome con el prototipo publicado. `npm run verify` en verde.
+- [x] 8.1 Una matriz de tests de pantalla para AIP, ADP, VP, HCP, EPP, XLP, CEP, HEP, PCT y las dos familias sin diagnóstico: bloques y orden, campos, sugerencias, luz, lesiones y sus palabras, una lesión de punta a punta donde corresponde, otra enfermedad y la hoja al guardar. Comparar cada flujo en Chrome con el prototipo publicado. `npm run verify` en verde.
 
 ## 9. Prueba en el celular
 
-- [ ] 9.1 Con permiso de Alina, compilar la APK `preview` con EAS (por `expo-camera`) y publicar la OTA con su push. Probar en el celular con una cuenta aguda y una cutánea: registrar hoy y un día pasado, corregir un día desde el mes, crear un campo propio con nota, marcar urgencias y periodo, guardar en modo avión, ver la hoja al guardar, anotar una lesión con foto (que no aparezca en la galería), seguirla, cerrarla y borrar una foto, y añadir otra enfermedad. Revisar la tira, el mes y las hojas con la letra del sistema al máximo (EQ-05).
+- [x] 9.1 Con permiso de Alina, compilar la APK `preview` con EAS (por `expo-camera`) y publicar la OTA con su push. Probar en el celular con una cuenta aguda y una cutánea: registrar hoy y un día pasado, corregir un día desde el mes, crear un campo propio con nota, marcar urgencias y periodo, guardar en modo avión, ver la hoja al guardar, anotar una lesión con foto (que no aparezca en la galería), seguirla, cerrarla y borrar una foto, y añadir otra enfermedad. Revisar la tira, el mes y las hojas con la letra del sistema al máximo (EQ-05).
+
+## 10. Ajustes tras la prueba en el celular
+
+- [x] 10.1 `day-circle.tsx` con `borderStyle` explícito en cada nivel, y la fila «Cancelar» / «Guardar» al pie de las hojas de lesión. Verificar con un test del estilo de cada nivel y con la matriz.
+- [x] 10.2 Marca «Emergencia» con el ícono arriba (D3) y los textos nuevos (E) en el contenido, las hojas, la leyenda y lo que lee el lector de pantalla. Verificar con la matriz `flows.test.tsx` y los tests de pantalla actualizados.
+- [x] 10.3 Fotos de la lesión nueva como miniaturas con «×» y «+ Foto» (B1). Verificar con un test: quitar una foto antes de guardar borra su archivo y la lesión se guarda sin ella.
+- [x] 10.4 Lesiones cerradas (A1): el enlace, la lista y la hoja de solo lectura con borrar y «Deshacer». Verificar con tests de pantalla de «Lesiones cerradas».
+
+## 11. Cambiar el tipo desde Perfil (spec `home`)
+
+- [x] 11.1 `dayStore.removeValuesEverywhere(codes)` y `dayStore.removeAll()`, y `useEraseRecords()` en `daily-log` (exportado por `index.ts`), con las lesiones y sus fotos. Verificar con tests en `MemoryLocalDb`: «Borrar solo lo del tipo anterior» de EPP a AIP quita «Cuánto ardor» y deja el ánimo y el campo propio; «Borrar todo» deja 0 días, ninguna lesión ni foto, y los campos propios y las otras enfermedades siguen.
+- [x] 11.2 La hoja «Cambiar tu tipo» con «¿Qué hacemos con lo que ya anotaste?», sus tres opciones y «Confirmar», y el aviso que se va solo en lugar de la confirmación fija. Verificar con tests de pantalla de los escenarios de la spec `home` (`profile-screen.test.tsx`) y `npm run verify`.
+- [ ] 11.3 Con la OTA, probar en el celular las tres opciones al cambiar el tipo (con una cuenta de prueba para «Borrar todo»), que el aviso se vaya solo y que al volver a Perfil no quede ningún mensaje. Se marca cuando Alina lo confirme.

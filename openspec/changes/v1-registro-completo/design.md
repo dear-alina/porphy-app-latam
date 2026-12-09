@@ -192,7 +192,33 @@
 18. **Notas y etiquetas de los campos propios.** El día suma `notes: Record<code, string>`. La hoja del campo propio
     muestra el control del día y la nota; la fila dice «Mío», «Solo hoy» o «Solo ese día». `normalizeDay` pone
     `conditions` y `notes` vacíos en los días guardados antes.
-19. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
+19. **Ajustes tras la prueba en el celular (09-12-2026, elegidos en el lienzo de propuestas).**
+    - **Lesiones cerradas (A1):** `closedLesions(lesions)` en `lesion.ts` (no borradas, con `closedDate`, de la más
+      nueva a la más vieja) y `closedSpan` («20 al 25 nov · 6 días»). `use-lesion-log.ts` suma el estado de la lista y de
+      la lesión abierta en solo lectura; `ClosedLesionsSheet` y `ClosedLesionSheet` en `lesion-sheets.tsx` reusan
+      `PhotoViewer`, `wordOf` y el borrado con «Deshacer».
+    - **Fotos de la lesión nueva (B1):** las fotos pendientes se muestran con `camera.files.uriOf`; «×» llama a
+      `camera.files.remove` y las saca de la lista.
+    - **Botones al pie:** una fila con «Cancelar» y «Guardar», con `SheetButton` como en «Añadir un síntoma».
+    - **Emergencia (D3):** `MarksBlock` pone ícono arriba y texto corto en dos columnas iguales. «Urgencias» pasa a
+      «Emergencia» en la marca, la leyenda, la línea y lo que lee el lector de pantalla; «Tarjeta de urgencias» sigue
+      igual, porque es el nombre de la tarjeta.
+    - **Palabras (E):** los textos cambian en `synthetic/content.ts` y en las hojas; los códigos no cambian, así que lo
+      guardado sigue valiendo.
+    - **Android:** `borderStyle` no vuelve a `solid` solo al cambiar de estilo; `day-circle.tsx` lo pone explícito en
+      cada nivel.
+20. **Cambiar el tipo con qué hacer con lo anotado (spec `home`).**
+    - `features/profile` conserva la lista de tipos y suma la elección `keep | previous-type | all`, con «Conservar
+      todo» marcada. «Confirmar» se activa con otro tipo.
+    - `daily-log` exporta por su `index.ts` `useEraseRecords()`, que usa los stores que ya existen:
+      - `previous-type`: `dayStore.removeValuesEverywhere(codes)`, que generaliza `removeValueEverywhere` a varios
+        códigos. Los códigos salen de `logFor(anterior)` (luz, piel, síntomas y ánimo) menos los de `logFor(nuevo)`;
+      - `all`: `dayStore.removeAll()` (cada día y su borrador en `KeyValue`) y `lesionStore.purge` de cada lesión, que
+        borra sus fotos con `camera.files.remove`.
+    - Primero se guarda el tipo y después se borra, así que una falla del borrado deja el tipo nuevo y lo anotado intacto.
+      El aviso dice lo que pasó; si el borrado falla: «Tipo cambiado · no se pudo borrar lo anotado».
+    - La confirmación pasa del estado de la pestaña a `useToast()`, así que al volver a Perfil no queda nada.
+21. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
     «Periodo» no se muestra.
 
 ## Risks / Trade-offs
@@ -215,6 +241,8 @@
 - [Espacio de las fotos] → Se guardan en JPEG con calidad 0.7; borrar una lesión o una foto borra el archivo.
 - [Borrar con «Deshacer»] → La lesión queda con `deletedAt` 5 s; si la app se cierra antes, `purge` corre al abrir el
   registro.
+- [Borrar todo es irreversible] → La opción va en rojo, dice «No se puede deshacer.» y no viene marcada; «Confirmar»
+  pide elegir otro tipo. Los campos propios y las otras enfermedades no se borran.
 - [La tira y el mes con la letra del sistema al máximo (EQ-05)] → Los días se ajustan al ancho y se revisan en el celular
   con la letra al máximo antes de cerrar el grupo.
 

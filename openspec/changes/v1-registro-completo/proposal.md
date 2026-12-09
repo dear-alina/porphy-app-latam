@@ -36,6 +36,7 @@ mayoría elegiría si tuviera que quedarse con una sola (HU08). Es el grupo G4 d
   - las lesiones abiertas siempre a la vista;
   - el seguimiento de cada día, con fotos y «Mejor», «Igual» o «Peor»;
   - cerrarla, borrarla con «Deshacer», y un visor de fotos que compara con la anterior;
+  - las lesiones cerradas, con su lista y su hoja de solo lectura, desde la tarjeta de la porfiria;
   - las fotos se toman con la cámara dentro de la app y no van a la galería ni a la nube;
   - las palabras de cada tipo: EPP, XLP y la familia cutánea nunca ven «Ampollas nuevas».
 - **Otras enfermedades en el registro (RF-07 en parte, RF-17):** una tarjeta por enfermedad, con su pregunta y sus
@@ -43,6 +44,9 @@ mayoría elegiría si tuviera que quedarse con una sola (HU08). Es el grupo G4 d
 - **Al guardar:** el anillo de progreso, los textos del botón del prototipo y una hoja con los días registrados, la
   próxima insignia (15, 50, 100 y 365) y, con urgencias u hospital, «Cuídate hoy» con la fila de la tarjeta de urgencias.
   Los estados de subida (`daily-log-sync`) no cambian.
+- **Cambiar el tipo desde Perfil (RF-04, ajuste de la spec `home`):** la hoja pregunta «¿Qué hacemos con lo que ya
+  anotaste?» con «Conservar todo», «Borrar solo lo del tipo anterior» o «Borrar todo», y «Confirmar». El aviso se va solo
+  y la tarjeta ya no queda con «Listo, actualizamos tu tipo.».
 - **Campos propios (RF-17, RF-18):**
   - se crean con un nombre, de 0 a 10 o de sí o no, para todos los días o solo para el día elegido;
   - vuelven al día siguiente y en otro celular, porque se guardan con la cuenta;
@@ -66,7 +70,10 @@ mayoría elegiría si tuviera que quedarse con una sola (HU08). Es el grupo G4 d
   su historial, las lesiones de la piel con sus fotos, las otras enfermedades y la hoja al guardar.
 
 ### Modified Capabilities
-Ninguna. Los estados del guardado (`daily-log-sync`) no cambian: un día pasado se guarda igual que el de hoy, y el anillo
+- `home`: «Cambiar el tipo desde Perfil» deja de prometer que los días no se borran: la persona elige qué pasa con lo
+  anotado, y la confirmación pasa a ser un aviso que se va solo.
+
+Los estados del guardado (`daily-log-sync`) no cambian: un día pasado se guarda igual que el de hoy, y el anillo
 y la hoja al guardar se suman sin quitar ningún estado.
 
 ## Impact
@@ -93,7 +100,7 @@ y la hoja al guardar se suman sin quitar ningún estado.
 
 ## Fuera de este change
 
-- El mapa del cuerpo y el historial de las lesiones cerradas (la pantalla de análisis del prototipo).
+- El mapa del cuerpo (la pantalla de análisis del prototipo).
 - La copia de las fotos en la nube con su consentimiento (RF-47, CU-05 4a): con la copia en la nube de G5.
 - Editar las otras enfermedades desde Perfil y mostrarlas en la tarjeta: G5 y G6.
 - La tarjeta de urgencias: que suba al primer lugar del Inicio con dolor 6–10 o urgencias (CU-04 4b), la última
