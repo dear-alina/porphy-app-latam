@@ -150,7 +150,7 @@
 
 ## 7. Despliegue y prueba en el celular
 
-- [ ] 7.1 Con el permiso de Alina:
+- [x] 7.1 Con el permiso de Alina:
   - crear el bucket de Cloud Storage en `southamerica-west1`;
   - desplegar las reglas de Firestore y de Storage;
   - dar a la cuenta de servicio de Cloud Run los roles de Firestore, Storage y Auth;
