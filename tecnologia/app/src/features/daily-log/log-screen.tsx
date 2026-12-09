@@ -29,9 +29,8 @@ export function LogScreen() {
           <Text accessibilityRole="header" style={type.screenTitle}>
             Registro
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Mes" onPress={vm.openMonth} style={styles.monthButton}>
-            <Feather name="calendar" size={18} color={colors.primary} />
-            <Text style={styles.monthText}>Mes</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Ver el mes" onPress={vm.openMonth} style={styles.monthButton}>
+            <Feather name="calendar" size={20} color={colors.primary} />
           </Pressable>
         </View>
 
@@ -79,8 +78,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FBFAF6' },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 8, paddingBottom: 24, gap: 12 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: radii.control, backgroundColor: colors.lavender },
-  monthText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.primary },
+  // Only the calendar, as the prototype's button (revision of 09-12-2026).
+  monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radii.control, backgroundColor: colors.lavender },
   // The prototype's .day-sub, .day-title and .back-today.
   subRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, marginTop: 2 },
   sub: { ...type.section, flex: 1 },

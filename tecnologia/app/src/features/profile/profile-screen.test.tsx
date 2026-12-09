@@ -110,7 +110,12 @@ describe('changing the type from Perfil', () => {
     expect(screen.getByText('¿Qué hacemos con lo que ya anotaste?')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Conservar todo' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByText('Días, lesiones con sus fotos y lo anotado en tus síntomas propios. No se puede deshacer.')).toBeTruthy();
-    for (const group of ['Con diagnóstico · agudas', 'Con diagnóstico · cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
+    for (const group of ['Agudas', 'Cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
+    for (const chip of ['AIP', 'VP', 'HCP', 'ADP', 'PCT', 'CEP', 'HEP', 'EPP', 'XLP', 'Aguda', 'Cutánea']) expect(screen.getByText(chip)).toBeTruthy();
+    expect(screen.getAllByText('Porfiria cutánea, sin diagnóstico')).toHaveLength(2); // the card, and the name under the chips
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'VP · Porfiria variegata' })));
+    expect(screen.getByText('VP · Porfiria variegata')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' })));
     expect(screen.getAllByRole('radio')).toHaveLength(14); // eleven types and the three answers
     expect(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('button', { name: 'Confirmar' }).props.accessibilityState.disabled).toBe(true);

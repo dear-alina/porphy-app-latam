@@ -231,7 +231,7 @@ describe('LogScreen', () => {
 
     it('opens the 12th of November from the month', async () => {
       await renderLog();
-      await press('Mes');
+      await press('Ver el mes');
       expect(screen.getByText('Diciembre de 2026')).toBeTruthy();
       expect(screen.getByLabelText('Mes siguiente').props.accessibilityState.disabled).toBe(true);
       expect(screen.getByLabelText('5 de diciembre').props.accessibilityState.disabled).toBe(true);
@@ -245,10 +245,11 @@ describe('LogScreen', () => {
 
     it('the month stops 11 months back, and shows the legend', async () => {
       await renderLog();
-      await press('Mes');
+      await press('Ver el mes');
       for (let i = 0; i < 11; i += 1) await press('Mes anterior');
       expect(screen.getByText('Enero de 2026')).toBeTruthy();
       expect(screen.getByLabelText('Mes anterior').props.accessibilityState.disabled).toBe(true);
+      expect(screen.getByText('Color: el dolor más alto del día')).toBeTruthy();
       for (const t of ['Bajo', 'Medio', 'Alto', 'Otros síntomas', 'Sin síntomas', 'Emergencia', 'Hospital']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
       await pressText('Cerrar');
       expect(screen.queryByText('Enero de 2026')).toBeNull();

@@ -82,6 +82,9 @@ export function MonthSheet({
         ))}
       </View>
       <View style={styles.legend}>
+        <Text accessibilityRole="header" style={styles.legendTitle}>
+          Color: el dolor más alto del día
+        </Text>
         <View style={styles.legendRow}>
           <Legend sample={<LevelSample level="low" />} text="Bajo" />
           <Legend sample={<LevelSample level="mid" />} text="Medio" />
@@ -121,6 +124,8 @@ const styles = StyleSheet.create({
   dw: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.muted, paddingBottom: 6 },
   cell: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   legend: { alignItems: 'center', gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
+  // Says what the level measures: the day's highest pain, not how many symptoms (H-a, 09-12-2026).
+  legendTitle: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title, textAlign: 'center' },
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.text2 },

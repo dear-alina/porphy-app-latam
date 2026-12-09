@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/shared/ui/form';
@@ -52,20 +53,25 @@ export function ProfileScreen() {
               {vm.groups.map((g) => (
                 <View key={g.title} accessibilityRole="radiogroup" accessibilityLabel={g.title} style={styles.group}>
                   <Text style={type.section}>{g.title}</Text>
-                  {g.items.map((o) => (
-                    <Pressable
-                      key={o.code}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: o.on }}
-                      onPress={() => vm.pick(o.code)}
-                      style={[styles.option, o.on && styles.optionOn]}
-                    >
-                      <View style={[styles.radio, o.on && styles.radioOn]} />
-                      <Text style={[styles.optionText, o.on && styles.optionTextOn]}>{o.label}</Text>
-                    </Pressable>
-                  ))}
+                  <View style={styles.chips}>
+                    {g.items.map((o) => (
+                      <Pressable
+                        key={o.code}
+                        accessibilityRole="radio"
+                        accessibilityLabel={o.label}
+                        accessibilityState={{ selected: o.on }}
+                        hitSlop={8}
+                        onPress={() => vm.pick(o.code)}
+                        style={[styles.chip, o.on && styles.chipOn]}
+                      >
+                        {o.on && <Feather name="check" size={18} color={colors.primary} />}
+                        <Text style={[styles.chipText, o.on && styles.chipTextOn]}>{o.short}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
                 </View>
               ))}
+              {vm.pickedLabel && <Text style={styles.picked}>{vm.pickedLabel}</Text>}
               <View accessibilityRole="radiogroup" accessibilityLabel="¿Qué hacemos con lo que ya anotaste?" style={styles.group}>
                 <Text style={styles.question}>¿Qué hacemos con lo que ya anotaste?</Text>
                 {vm.records.map((r) => (
@@ -124,11 +130,11 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.soft },
   signOutText: { color: colors.primary },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(34,27,71,0.45)' },
-  sheet: { maxHeight: '90%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, ...shadow.sheet },
-  sheetHeader: { paddingHorizontal: sizes.screenPadding, paddingTop: 18, paddingBottom: 8, gap: 6 },
+  sheet: { maxHeight: '96%', backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, ...shadow.sheet },
+  sheetHeader: { paddingHorizontal: sizes.screenPadding, paddingTop: 14, paddingBottom: 4, gap: 4 },
   warning: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2 },
   list: { paddingHorizontal: sizes.screenPadding, paddingBottom: 8, gap: 4 },
-  group: { gap: 6, paddingTop: 10 },
+  group: { gap: 6, paddingTop: 6 },
   option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radii.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   optionOn: { backgroundColor: colors.chosen, borderColor: colors.primary, borderWidth: 1.5 },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.border },
@@ -137,9 +143,16 @@ const styles = StyleSheet.create({
   optionTextOn: { fontFamily: fonts.bodySemi, color: colors.title },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: sizes.screenPadding, paddingTop: 12, paddingBottom: 20, borderTopWidth: 1, borderTopColor: colors.line },
   footerButton: { flex: 1 },
-  question: { ...type.question, marginTop: 6 },
-  record: { alignItems: 'flex-start' },
+  // Material 3 filter chips: 32 dp, 8 dp corners, outlined; chosen with the tonal fill and a leading check.
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { height: 32, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chipOn: { paddingLeft: 8, borderWidth: 0, backgroundColor: colors.chosen },
+  chipText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: colors.text2 },
+  chipTextOn: { color: colors.title },
+  picked: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: colors.title, marginTop: 4 },
+  question: { ...type.question, marginTop: 4 },
+  record: { alignItems: 'flex-start', paddingVertical: 8 },
   recordText: { flex: 1, gap: 2 },
-  recordHelp: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.text2 },
+  recordHelp: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.text2 },
   danger: { color: colors.crimson },
 });

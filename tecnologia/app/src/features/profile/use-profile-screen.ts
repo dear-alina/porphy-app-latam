@@ -4,7 +4,7 @@ import { useEraseRecords, type EraseChoice } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
 import { profileTypeOf, type PorphyriaType } from '@/shared/domain/profile';
 import { useToast } from '@/shared/ui/toast';
-import { TYPE_GROUPS, choiceLabel, porphyriaFor } from './change-type';
+import { TYPE_GROUPS, choiceLabel, porphyriaFor, shortLabel } from './change-type';
 import { typeLabel } from './type-label';
 
 const RECORDS: readonly { code: EraseChoice; title: string; help: string; danger?: boolean }[] = [
@@ -45,7 +45,8 @@ export function useProfileScreen() {
     signingOut,
     toast,
     sheetOpen,
-    groups: TYPE_GROUPS.map((g) => ({ title: g.title, items: g.items.map((code) => ({ code, label: choiceLabel(code), on: code === picked })) })),
+    groups: TYPE_GROUPS.map((g) => ({ title: g.title, items: g.items.map((code) => ({ code, short: shortLabel(code), label: choiceLabel(code), on: code === picked })) })),
+    pickedLabel: picked ? choiceLabel(picked) : null,
     // «¿Qué hacemos con lo que ya anotaste?» (spec home, option F2-b of the proposals canvas).
     records: RECORDS.map((r) => ({ ...r, on: r.code === choice })),
     pickRecords: (code: EraseChoice) => setChoice(code),
