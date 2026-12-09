@@ -83,12 +83,12 @@ export function MonthSheet({
       </View>
       <View style={styles.legend}>
         <Text accessibilityRole="header" style={styles.legendTitle}>
-          Color: el dolor más alto del día
+          El color indica cuántos síntomas registraste
         </Text>
         <View style={styles.legendRow}>
-          <Legend sample={<LevelSample level="low" />} text="Bajo" />
-          <Legend sample={<LevelSample level="mid" />} text="Medio" />
-          <Legend sample={<LevelSample level="high" />} text="Alto" />
+          <Legend sample={<LevelSample level="low" />} text="Pocos" />
+          <Legend sample={<LevelSample level="mid" />} text="Algunos" />
+          <Legend sample={<LevelSample level="high" />} text="Muchos" />
         </View>
         <View style={styles.legendRow}>
           <Legend sample={<LevelSample level="other" />} text="Otros síntomas" />
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   dw: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.muted, paddingBottom: 6 },
   cell: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   legend: { alignItems: 'center', gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  // Says what the level measures: the day's highest pain, not how many symptoms (H-a, 09-12-2026).
+  // Says what the level measures: how many symptoms were noted (H-a, 09-12-2026).
   legendTitle: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title, textAlign: 'center' },
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

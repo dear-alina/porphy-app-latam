@@ -74,6 +74,12 @@ describe('memory content source', () => {
     expect(codes.has('headache')).toBe(false); // a suggestion becomes a field only when she adds it
   });
 
+  it('knows the symptom codes of every type, without the light nor the mood (RF-19)', () => {
+    const codes = content.allSymptomCodes();
+    for (const code of ['abdominal-pain', 'burn-intensity', 'skin-pain', 'warning-signs', 'fatigue', 'itch']) expect(codes.has(code)).toBe(true);
+    for (const code of ['light-minutes', 'light-protection', 'light-where', 'anxiety']) expect(codes.has(code)).toBe(false);
+  });
+
   describe('skin lesions (RF-23)', () => {
     const labels = (type: Parameters<typeof content.logFor>[0]) => content.logFor(type).lesion?.signs.map((o) => o.label) ?? [];
 

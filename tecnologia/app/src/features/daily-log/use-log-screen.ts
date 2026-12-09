@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProfileState } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
 import type { OwnField } from '@/shared/domain/profile';
@@ -41,14 +41,7 @@ export function useLogScreen() {
   const [reward, setReward] = useState<Reward | null>(null);
   const [thanksDue, setThanksDue] = useState<ReadonlySet<LocalDate>>(new Set()); // days a lesion saved quietly
 
-  // The symptom fields by name, the type's and hers, for «Otros síntomas» in the calendar.
-  const symptomLabels = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const f of [...log.layout.skin, ...log.layout.symptoms, ...log.layout.suggestions]) map.set(f.code, f.label);
-    for (const f of log.ownFields ?? []) if (f.block === 'symptoms') map.set(f.code, f.label);
-    return map;
-  }, [log.layout, log.ownFields]);
-  const { days, summaries } = useDaySummaries(symptomLabels);
+  const { days, summaries } = useDaySummaries(log.symptomCodes);
   const summaryOf = (date: LocalDate) => summaries.get(date) ?? emptySummary(date);
 
   const isToday = selected === today;

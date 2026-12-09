@@ -14,5 +14,8 @@ export function createMemoryContentSource(
   const codes = new Set(
     Object.values(logs).flatMap((log) => [...(log.light ?? []), ...log.skin, ...log.symptoms, ...log.mood].map((f) => f.code)),
   );
-  return { logFor: (type) => logs[type], allLogCodes: () => codes, country: () => country, legalTexts: () => legal };
+  const symptomCodes = new Set(
+    Object.values(logs).flatMap((log) => [...log.skin, ...log.symptoms, ...log.suggestions].map((f) => f.code)),
+  );
+  return { logFor: (type) => logs[type], allLogCodes: () => codes, allSymptomCodes: () => symptomCodes, country: () => country, legalTexts: () => legal };
 }

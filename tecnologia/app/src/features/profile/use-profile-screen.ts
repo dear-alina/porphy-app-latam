@@ -4,17 +4,23 @@ import { useEraseRecords, type EraseChoice } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
 import { profileTypeOf, type PorphyriaType } from '@/shared/domain/profile';
 import { useToast } from '@/shared/ui/toast';
-import { TYPE_GROUPS, choiceLabel, porphyriaFor, shortLabel } from './change-type';
+import { TYPE_GROUPS, choiceLabel, porphyriaFor } from './change-type';
 import { typeLabel } from './type-label';
 
+// «¿Qué hacemos con lo que ya anotaste?», step 2 of the sheet (board «I2 · ajustado a Material 3»).
 const RECORDS: readonly { code: EraseChoice; title: string; help: string; danger?: boolean }[] = [
-  { code: 'keep', title: 'Conservar todo', help: 'Sigue en tu calendario y en tus lesiones.' },
+  { code: 'keep', title: 'Conservar todo', help: 'Tus días, síntomas y lesiones quedan como están.' },
   {
     code: 'previous-type',
-    title: 'Borrar solo lo del tipo anterior',
-    help: 'Se borra lo anotado en los campos de tu tipo anterior. El ánimo, las marcas, tus síntomas propios y tus lesiones se quedan.',
+    title: 'Borrar solo lo de tu tipo anterior',
+    help: 'Se borran los síntomas de ese tipo. Tu ánimo, las marcas, los síntomas que agregaste tú y tus lesiones se quedan.',
   },
-  { code: 'all', title: 'Borrar todo', help: 'Días, lesiones con sus fotos y lo anotado en tus síntomas propios. No se puede deshacer.', danger: true },
+  {
+    code: 'all',
+    title: 'Borrar todo y empezar de cero',
+    help: 'Tus días, tus lesiones con sus fotos y los síntomas que agregaste tú. No se puede deshacer.',
+    danger: true,
+  },
 ];
 
 const DONE: Record<EraseChoice, string> = {
@@ -31,6 +37,8 @@ export function useProfileScreen() {
   const state = useProfileState(uid);
   const [signingOut, setSigningOut] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [confirming, setConfirming] = useState(false); // the dialog «¿Borrar todo?»
   const [picked, setPicked] = useState<PorphyriaType | null>(null);
   const [choice, setChoice] = useState<EraseChoice>('keep');
   const [busy, setBusy] = useState(false);
@@ -39,41 +47,67 @@ export function useProfileScreen() {
   const profile = state.status === 'ready' || state.status === 'terms-outdated' ? state.profile : null;
   const current = profile ? profileTypeOf(profile.porphyria) : null;
 
+  // The type is saved first, on the phone at once; then what she chose to erase. If erasing fails, the new
+  // type stays and nothing logged was touched. Home, the log and the light adapt without a restart.
+  const save = async () => {
+    if (!profile || !uid || !picked || !current || picked === current) return;
+    setBusy(true);
+    createPatientProfileStore(localDb, uid).save({ ...profile, porphyria: porphyriaFor(picked) });
+    createProfileStore(keyValue).setType(picked);
+    setSheetOpen(false);
+    try {
+      await erase(choice, current, picked);
+      toast.show(DONE[choice]);
+    } catch {
+      toast.show('Tipo cambiado · no se pudo borrar lo anotado');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return {
     name: profile ? `${profile.givenNames} ${profile.familyNames}`.trim() : null,
     type: profile ? typeLabel(profile.porphyria) : null,
     signingOut,
     toast,
     sheetOpen,
-    groups: TYPE_GROUPS.map((g) => ({ title: g.title, items: g.items.map((code) => ({ code, short: shortLabel(code), label: choiceLabel(code), on: code === picked })) })),
+    step,
+    confirming,
+    groups: TYPE_GROUPS.map((g) => ({ title: g.title, items: g.items.map((code) => ({ code, label: choiceLabel(code), on: code === picked })) })),
     pickedLabel: picked ? choiceLabel(picked) : null,
-    // «¿Qué hacemos con lo que ya anotaste?» (spec home, option F2-b of the proposals canvas).
     records: RECORDS.map((r) => ({ ...r, on: r.code === choice })),
     pickRecords: (code: EraseChoice) => setChoice(code),
-    canSave: picked !== null && picked !== current && !busy,
+    canContinue: picked !== null && picked !== current,
+    // The main button says what it does; with «Borrar todo y empezar de cero» it turns red.
+    main: choice === 'all' ? { title: 'Borrar todo', danger: true } : { title: 'Cambiar tipo', danger: false },
     openSheet: () => {
       setPicked(current);
       setChoice('keep');
+      setStep(1);
+      setConfirming(false);
       setSheetOpen(true);
     },
     closeSheet: () => setSheetOpen(false),
     pick: (code: PorphyriaType) => setPicked(code),
-    // The type is saved first, on the phone at once; then what she chose to erase. If erasing fails, the new
-    // type stays and nothing logged was touched. Home, the log and the light adapt without a restart.
-    save: async () => {
-      if (!profile || !uid || !picked || !current || picked === current) return;
-      setBusy(true);
-      createPatientProfileStore(localDb, uid).save({ ...profile, porphyria: porphyriaFor(picked) });
-      createProfileStore(keyValue).setType(picked);
-      setSheetOpen(false);
-      try {
-        await erase(choice, current, picked);
-        toast.show(DONE[choice]);
-      } catch {
-        toast.show('Tipo cambiado · no se pudo borrar lo anotado');
-      } finally {
-        setBusy(false);
-      }
+    next: () => {
+      if (picked !== null && picked !== current) setStep(2);
+    },
+    // «Cambiar» and «Atrás» go back to the list; the system back closes the dialog, then steps back, then closes.
+    toList: () => setStep(1),
+    back: () => {
+      if (confirming) setConfirming(false);
+      else if (step === 2) setStep(1);
+      else setSheetOpen(false);
+    },
+    onMain: () => {
+      if (busy) return;
+      if (choice === 'all') setConfirming(true);
+      else void save();
+    },
+    cancelErase: () => setConfirming(false),
+    confirmErase: () => {
+      setConfirming(false);
+      void save();
     },
     // The data on the phone stays: entering again with the same account finds it. The root guard
     // sends the person to sign-in as soon as the session ends.

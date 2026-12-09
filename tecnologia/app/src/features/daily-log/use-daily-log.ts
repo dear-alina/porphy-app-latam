@@ -102,6 +102,13 @@ export function useDailyLog(date: LocalDate) {
   }, [log, own.fields, date, shown]);
   const notSymptoms = useMemo(() => new Set([...(log.light ?? []), ...layout.mood].map((f) => f.code)), [log, layout.mood]);
 
+  // The fields that give a day its colour: the symptoms of every type and her own (RF-19).
+  const symptomCodes = useMemo(() => {
+    const codes = new Set(content.allSymptomCodes());
+    for (const f of own.fields ?? []) if (f.block === 'symptoms') codes.add(f.code);
+    return codes as ReadonlySet<string>;
+  }, [content, own.fields]);
+
   const edit = (next: DailyEntry) => {
     setRejectedOn(null);
     keepAsDraft(next);
@@ -137,7 +144,8 @@ export function useDailyLog(date: LocalDate) {
     ownFields: own.fields,
     ownFieldStore: own.store,
     day: current,
-    level: dayLevel(saved),
+    level: dayLevel(saved, symptomCodes),
+    symptomCodes,
     status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
     saved: saved !== null,

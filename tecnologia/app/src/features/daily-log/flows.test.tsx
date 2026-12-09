@@ -3,6 +3,8 @@ import type { ReactTestRendererJSON } from 'react-test-renderer';
 import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices, syntheticProfile } from '@/platform/services.memory';
 import type { PorphyriaType } from '@/shared/domain/profile';
+import { emptyDay, withValue } from './daily-entry';
+import { createDayStore } from './day-store';
 import { LogScreen } from './log-screen';
 
 // The log of each of the eleven profiles, as the prototype's LOG-V2 draws it for that type (task 8.1).
@@ -50,9 +52,10 @@ function texts(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null, out
   return out;
 }
 
-async function renderLog(type: PorphyriaType) {
+async function renderLog(type: PorphyriaType, days: ReturnType<typeof emptyDay>[] = []) {
   const s = createMemoryServices({ type, clock: { now: () => NOW } });
   s.localDb.seed(`patients/${UID}`, { ...syntheticProfile(type), sex: 'female', otherConditions: ['Diabetes'] });
+  for (const day of days) void createDayStore(s.localDb, s.keyValue, UID, 'other-phone', () => 1).save(day);
   await render(
     <ServicesProvider services={s}>
       <LogScreen />
@@ -112,6 +115,13 @@ describe.each(FLOWS)('the log of %s', (type, flow) => {
       expect(screen.queryByLabelText(/^Cara, día 1/)).toBeNull();
     });
   }
+
+  it('colours a day by how many symptoms, the same in every profile; the light and the mood do not count (RF-19)', async () => {
+    let day = withValue(withValue(emptyDay('2026-12-03'), 'abdominal-pain', 7), 'fatigue', true);
+    day = withValue(withValue(day, 'light-minutes', 30, false), 'anxiety', 6, false);
+    await renderLog(type, [day]);
+    expect(screen.getByLabelText('3 de diciembre, 2 síntomas')).toBeTruthy();
+  });
 
   it('saves the day with the thank-you sheet, and another condition does not colour it', async () => {
     await renderLog(type);

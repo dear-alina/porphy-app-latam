@@ -187,7 +187,7 @@ describe('LogScreen', () => {
       expect(screen.getByText('Fui a emergencia')).toBeTruthy();
       await press('Hospital, marcado'); // closes the options
       await pressSave();
-      expect(screen.getByLabelText('4 de diciembre, dolor 4 de 10, hospital')).toBeTruthy();
+      expect(screen.getByLabelText('4 de diciembre, 1 síntoma, hospital')).toBeTruthy();
     });
 
     it('marks the period', async () => {
@@ -206,7 +206,7 @@ describe('LogScreen', () => {
       expect(screen.getByLabelText('4 de diciembre, sin registrar')).toBeTruthy();
       expect(screen.queryByLabelText(/^5 de diciembre/)).toBeNull();
       expect(screen.getByLabelText('Semana siguiente').props.accessibilityState.disabled).toBe(true);
-      expect(screen.getByLabelText('3 de diciembre, dolor 7 de 10, emergencia')).toBeTruthy();
+      expect(screen.getByLabelText('3 de diciembre, 1 síntoma, emergencia')).toBeTruthy();
     });
 
     it('tapping the 2nd changes the title and shows that day', async () => {
@@ -249,22 +249,22 @@ describe('LogScreen', () => {
       for (let i = 0; i < 11; i += 1) await press('Mes anterior');
       expect(screen.getByText('Enero de 2026')).toBeTruthy();
       expect(screen.getByLabelText('Mes anterior').props.accessibilityState.disabled).toBe(true);
-      expect(screen.getByText('Color: el dolor más alto del día')).toBeTruthy();
-      for (const t of ['Bajo', 'Medio', 'Alto', 'Otros síntomas', 'Sin síntomas', 'Emergencia', 'Hospital']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+      expect(screen.getByText('El color indica cuántos síntomas registraste')).toBeTruthy();
+      for (const t of ['Pocos', 'Algunos', 'Muchos', 'Otros síntomas', 'Sin síntomas', 'Emergencia', 'Hospital']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
       await pressText('Cerrar');
       expect(screen.queryByText('Enero de 2026')).toBeNull();
     });
   });
 
   describe('past days', () => {
-    it('logs a forgotten day and it reads «Medio»', async () => {
+    it('logs a forgotten day and it reads «1 síntoma»', async () => {
       await renderLog();
       await press(/^1 de diciembre/);
       await answerSome();
       await press('Dolor abdominal');
       await press('Dolor abdominal 5 de 10');
       await pressSave();
-      expect(screen.getByLabelText('1 de diciembre, dolor 5 de 10')).toBeTruthy();
+      expect(screen.getByLabelText('1 de diciembre, 1 síntoma')).toBeTruthy();
     });
 
     it('corrects a day and there is still one day', async () => {
@@ -275,7 +275,7 @@ describe('LogScreen', () => {
       await press('Dolor abdominal, 8 de 10');
       await press('Dolor abdominal 3 de 10');
       await pressSave();
-      expect(screen.getByLabelText('2 de diciembre, dolor 3 de 10')).toBeTruthy();
+      expect(screen.getByLabelText('2 de diciembre, 1 síntoma')).toBeTruthy();
       let count = 0;
       createDayStore(services.localDb, services.keyValue, UID, 'x', () => 1).observeAll((d) => (count = d.length), () => {});
       expect(count).toBe(1);
@@ -412,7 +412,7 @@ describe('LogScreen', () => {
       expect(screen.getByText('Lo que anotaste se queda en el historial.')).toBeTruthy();
       await pressText('Quitar del registro diario');
       expect(screen.queryByLabelText('Dolor en el pecho, tuyo')).toBeNull();
-      expect(screen.getByLabelText('3 de diciembre, otros síntomas')).toBeTruthy();
+      expect(screen.getByLabelText('3 de diciembre, 1 síntoma')).toBeTruthy(); // her symptom still counts on the 3rd
     });
 
     it('«Dejarlo» keeps it; «Borrar» takes it out of every day', async () => {

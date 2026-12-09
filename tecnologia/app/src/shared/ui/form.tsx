@@ -124,7 +124,7 @@ export function Checkbox({ label, help, checked, onChange }: { label: string; he
   );
 }
 
-type ButtonKind = 'primary' | 'secondary' | 'text';
+type ButtonKind = 'primary' | 'secondary' | 'text' | 'danger';
 
 export function Button({
   title,
@@ -155,11 +155,12 @@ export function Button({
         kind === 'primary' && pressed && styles.primaryPressed,
         kind === 'secondary' && styles.secondary,
         kind === 'text' && styles.textButton,
+        kind === 'danger' && styles.danger,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
       {icon}
-      <Text style={[type.button, kind === 'primary' ? styles.primaryText : kind === 'secondary' ? styles.secondaryText : styles.textButtonText]}>{title}</Text>
+      <Text style={[type.button, kind === 'primary' || kind === 'danger' ? styles.primaryText : kind === 'secondary' ? styles.secondaryText : styles.textButtonText]}>{title}</Text>
     </Pressable>
   );
 }
@@ -260,6 +261,7 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
   secondaryText: { color: colors.primary },
   textButton: { backgroundColor: 'transparent' },
+  danger: { backgroundColor: colors.crimson }, // an action that erases and cannot be undone
   textButtonText: { color: colors.link, fontFamily: fonts.bodySemi, fontSize: 14 },
   pressed: { transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.4, elevation: 0, shadowOpacity: 0 },

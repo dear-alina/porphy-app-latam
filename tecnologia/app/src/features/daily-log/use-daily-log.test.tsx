@@ -27,7 +27,7 @@ describe('useDailyLog', () => {
 
     await act(() => result.current.save());
     expect(result.current.status).toBe('saved-on-phone');
-    expect(result.current.level).toBe('high');
+    expect(result.current.level).toBe('low'); // one symptom: «Pocos»;
 
     await act(() => services.localDb.goOnline());
     expect(result.current.status).toBe('uploaded');

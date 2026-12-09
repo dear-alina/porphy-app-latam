@@ -6,6 +6,7 @@ import { withValue } from './daily-entry';
 import { createDayStore } from './day-store';
 import { createDraftStore } from './draft-store';
 import { createLesionStore } from './lesion-store';
+import { createOwnFieldStore } from './own-field-store';
 import { WEEK_PAGES } from './calendar';
 import { todayLocal } from './today';
 
@@ -13,13 +14,14 @@ export type EraseChoice = 'keep' | 'previous-type' | 'all';
 
 // What happens to what was logged when the type changes from Perfil (spec home, «Cambiar el tipo desde
 // Perfil»): nothing; the values of the previous type's fields that the new type does not have; or every day,
-// every lesion and its photos. Own fields, other conditions and the profile always stay.
+// every lesion and its photos, and her own symptoms and feelings. Other conditions and the profile always stay.
 export function useEraseRecords() {
   const { localDb, keyValue, session, clock, content, camera } = useServices();
   const uid = session.uid();
   const days = useMemo(() => createDayStore(localDb, keyValue, uid, session.deviceId(), clock.now), [localDb, keyValue, uid, session, clock]);
   const lesions = useMemo(() => createLesionStore(localDb, uid, clock.now), [localDb, uid, clock]);
   const drafts = useMemo(() => createDraftStore(keyValue), [keyValue]);
+  const ownFields = useMemo(() => createOwnFieldStore(localDb, uid, clock.now), [localDb, uid, clock]);
 
   // Drafts are kept per date; the log reaches a year back (the strip's pages), so those are the dates.
   const draftDates = () => {
@@ -49,5 +51,6 @@ export function useEraseRecords() {
     for (const date of draftDates()) drafts.clear(date);
     const gone = await lesions.removeAll();
     for (const lesion of gone) for (const photo of lesion.photos) camera.files.remove(photo.id);
+    await ownFields.removeSymptomsAndFeelings();
   };
 }

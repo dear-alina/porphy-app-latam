@@ -43,6 +43,32 @@ export function createOwnFieldStore(db: LocalDb, uid: string, now: () => number)
     remove(field: OwnField): void {
       void db.remove(path(field.code)).server;
     },
+    // «Borrar todo» when the type changes: her symptoms and feelings go; the fields of another condition stay
+    // with it (spec home, «Cambiar el tipo desde Perfil»). Read once from the cache.
+    removeSymptomsAndFeelings(): Promise<number> {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        let unsubscribe: Unsubscribe | null = null;
+        unsubscribe = db.observeCollection<OwnField>(
+          fields,
+          (docs) => {
+            if (done) return;
+            done = true;
+            const gone = [...docs.values()].filter((f) => f.block === 'symptoms' || f.block === 'mood');
+            for (const f of gone) void db.remove(path(f.code)).server;
+            if (unsubscribe) unsubscribe();
+            resolve(gone.length);
+          },
+          (error) => {
+            if (done) return;
+            done = true;
+            if (unsubscribe) unsubscribe();
+            reject(error);
+          },
+        );
+        if (done && unsubscribe) unsubscribe();
+      });
+    },
   };
 }
 

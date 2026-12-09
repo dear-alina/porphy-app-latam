@@ -4,24 +4,25 @@ import { emptyDay, isLogged, markNoSymptoms, normalizeDay, withErOrHospital, wit
 import { saveStatus } from './save-status';
 
 const D = '2026-12-03';
-const LABELS = new Map([
-  ['abdominal-pain', 'Dolor abdominal'],
-  ['fatigue', 'Cansancio'],
-  ['urine-color', 'Color de la orina'],
+// The symptom fields of every type and one of her own (the light and the mood are not symptoms).
+const CODES: ReadonlySet<string> = new Set([
+  'abdominal-pain', 'urine-color', 'fatigue', 'headache', 'burn-intensity', 'warning-signs', 'itch', 'skin-pain', 'own-dizzy',
 ]);
+const many = (day: ReturnType<typeof emptyDay>, entries: [string, number | boolean | string][]) =>
+  entries.reduce((d, [code, v]) => withValue(d, code, v), day);
 
 describe('daily entry', () => {
   it('never infers "no symptoms": an empty day is not logged and has no colour (RF-19)', () => {
     expect(isLogged(emptyDay(D))).toBe(false);
-    expect(dayLevel(emptyDay(D))).toBe('none');
+    expect(dayLevel(emptyDay(D), CODES)).toBe('none');
   });
 
   it('keeps what was logged when the person marks "no symptoms", and gets it back on "yes"', () => {
     const day = markNoSymptoms(withValue(emptyDay(D), 'abdominal-pain', 4));
     expect(day.symptoms).toBe('none');
     expect(day.values['abdominal-pain']).toBe(4);
-    expect(dayLevel(day)).toBe('clear');
-    expect(dayLevel(withSymptoms(day, 'some'))).toBe('mid');
+    expect(dayLevel(day, CODES)).toBe('clear');
+    expect(dayLevel(withSymptoms(day, 'some'), CODES)).toBe('low');
   });
 
   it('a symptom value answers «Sí, algunos»; the light and the mood do not', () => {
@@ -36,34 +37,39 @@ describe('daily entry', () => {
   });
 
   it.each([
-    [0, 'other'],
+    [1, 'low'],
     [2, 'low'],
     [3, 'mid'],
-    [5, 'mid'],
-    [6, 'high'],
-    [10, 'high'],
-  ] as const)('pain %i gives level %s', (pain, level) => {
-    expect(dayLevel(withValue(emptyDay(D), 'abdominal-pain', pain))).toBe(level);
+    [4, 'mid'],
+    [5, 'high'],
+    [8, 'high'],
+  ] as const)('%i symptoms give level %s', (n, level) => {
+    const codes = [...CODES].slice(0, n);
+    expect(dayLevel(many(emptyDay(D), codes.map((c) => [c, true])), CODES)).toBe(level);
+  });
+
+  it('«Muchos síntomas»: five symptoms of every kind, one of them hers, in red', () => {
+    const day = many(emptyDay(D), [['abdominal-pain', 7], ['urine-color', 9], ['fatigue', true], ['headache', 4], ['own-dizzy', true]]);
+    expect(dayLevel(day, CODES)).toBe('high');
   });
 
   it('a day without an answer has no level, even with the mood', () => {
-    expect(dayLevel({ ...emptyDay(D), mood: 4 })).toBe('none');
+    expect(dayLevel({ ...emptyDay(D), mood: 4 }, CODES)).toBe('none');
   });
 
-  it('only other symptoms reads as «Otros síntomas»', () => {
-    expect(dayLevel(withValue(emptyDay(D), 'fatigue', true))).toBe('other');
+  it('a scale in 0 does not count: «Otros síntomas»', () => {
+    expect(dayLevel(withValue(emptyDay(D), 'abdominal-pain', 0), CODES)).toBe('other');
   });
 
-  it('the burn counts the same, whatever the type is today (RF-19)', () => {
-    expect(dayLevel(withValue(emptyDay(D), 'burn-intensity', 3))).toBe('mid');
-    const both = withValue(withValue(emptyDay(D), 'skin-pain', 2), 'abdominal-pain', 7);
-    expect(dayLevel(both)).toBe('high');
+  it('same count in EPP, and the light does not count (RF-19)', () => {
+    const day = many(emptyDay(D), [['burn-intensity', 3], ['warning-signs', 'lt5'], ['itch', true]]);
+    expect(dayLevel(withValue(day, 'light-minutes', 30, false), CODES)).toBe('mid');
   });
 
   it('ER and hospital do not change the colour, and are one at a time (RF-14)', () => {
     const day = withValue(emptyDay(D), 'abdominal-pain', 2);
     const er = withErOrHospital(day, true, false);
-    expect(dayLevel(er)).toBe(dayLevel(day));
+    expect(dayLevel(er, CODES)).toBe(dayLevel(day, CODES));
     const hospital = withErOrHospital(er, false, true);
     expect(hospital.erVisit).toBe(false);
     expect(hospital.hospitalStay).toBe(true);
@@ -104,29 +110,31 @@ describe('daily entry', () => {
 });
 
 describe('day summary', () => {
-  it('says the pain and the mark, and the same for screen readers', () => {
-    const day = withErOrHospital(withValue(emptyDay(D), 'abdominal-pain', 7), true, false);
-    const s = daySummary(day, LABELS);
-    expect(s.line).toBe('Dolor abdominal 7 de 10 · Emergencia');
-    expect(s.spoken).toBe('3 de diciembre, dolor 7 de 10, emergencia');
+  it('says how many symptoms and the mark, and the same for screen readers', () => {
+    const day = withErOrHospital(many(emptyDay(D), [['abdominal-pain', 7], ['fatigue', true], ['headache', 2]]), true, false);
+    const s = daySummary(day, CODES);
+    expect(s.line).toBe('3 síntomas · Emergencia');
+    expect(s.spoken).toBe('3 de diciembre, 3 síntomas, emergencia');
   });
 
-  it('names the other symptoms', () => {
-    expect(daySummary(withValue(emptyDay(D), 'fatigue', true), LABELS).line).toBe('Cansancio');
-    expect(daySummary(withValue(emptyDay(D), 'abdominal-pain', 0), LABELS).line).toBe('Otros síntomas');
+  it('says one symptom, and «Otros síntomas» when none counts', () => {
+    expect(daySummary(withValue(emptyDay(D), 'fatigue', true), CODES).spoken).toBe('3 de diciembre, 1 síntoma');
+    expect(daySummary(withValue(emptyDay(D), 'abdominal-pain', 0), CODES).line).toBe('Otros síntomas');
   });
 
   it('says «Sin síntomas» only when she chose it', () => {
-    expect(daySummary(markNoSymptoms(emptyDay(D)), LABELS).line).toBe('Sin síntomas');
-    expect(daySummary({ ...emptyDay(D), mood: 3 }, LABELS).line).toBe('');
+    expect(daySummary(markNoSymptoms(emptyDay(D)), CODES).line).toBe('Sin síntomas');
+    expect(daySummary({ ...emptyDay(D), mood: 3 }, CODES).line).toBe('');
   });
 
-  it('keeps the pain of a type she no longer has', () => {
-    expect(daySummary(withValue(emptyDay(D), 'abdominal-pain', 7), new Map()).line).toBe('Dolor abdominal 7 de 10');
+  it('after a type change, AIP to EPP, the day keeps its count', () => {
+    const day = many(emptyDay(D), [['abdominal-pain', 7], ['fatigue', true]]);
+    expect(dayLevel(day, CODES)).toBe('low');
+    expect(daySummary(day, CODES).spoken).toBe('3 de diciembre, 2 síntomas');
   });
 
   it('says the hospital', () => {
     const day = withErOrHospital(markNoSymptoms(emptyDay(D)), false, true);
-    expect(daySummary(day, LABELS).line).toBe('Sin síntomas · Hospital');
+    expect(daySummary(day, CODES).line).toBe('Sin síntomas · Hospital');
   });
 });

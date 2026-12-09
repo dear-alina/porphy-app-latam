@@ -47,8 +47,8 @@ describe('other conditions', () => {
     expect(day.conditions).toEqual({ 'cond-diabetes': 'some' });
     expect(day.symptoms).toBeNull();
     expect(isLogged(day)).toBe(true);
-    expect(dayLevel(day)).toBe('none');
-    expect(daySummary(day, new Map()).spoken).toBe('3 de diciembre, solo otras enfermedades');
+    expect(dayLevel(day, new Set())).toBe('none');
+    expect(daySummary(day, new Set()).spoken).toBe('3 de diciembre, solo otras enfermedades');
     expect(isLogged(withCondition(emptyDay('2026-12-03'), 'cond-asma', 'none'))).toBe(true);
   });
 });

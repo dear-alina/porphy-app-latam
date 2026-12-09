@@ -62,11 +62,18 @@ function savedProfile(services: MemoryServices): PatientProfile | null {
   return profile;
 }
 
+const tap = async (role: 'button' | 'radio', name: string) => act(async () => fireEvent.press(screen.getAllByRole(role, { name }).at(-1)!));
+
+// «Cambiar» → the type → «Continuar» → what to do with what was logged → «Cambiar tipo» (or «Borrar todo» and the dialog).
 async function changeTo(label: string, records?: string) {
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cambiar' })));
-  await act(async () => fireEvent.press(screen.getByRole('radio', { name: label })));
-  if (records) await act(async () => fireEvent.press(screen.getByRole('radio', { name: records })));
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Confirmar' })));
+  await tap('button', 'Cambiar');
+  await tap('radio', label);
+  await tap('button', 'Continuar');
+  if (records) await tap('radio', records);
+  if (records === 'Borrar todo y empezar de cero') {
+    await tap('button', 'Borrar todo');
+    await tap('button', 'Borrar todo'); // the dialog's
+  } else await tap('button', 'Cambiar tipo');
 }
 
 describe('profile and care tabs', () => {
@@ -102,28 +109,47 @@ describe('profile and care tabs', () => {
 });
 
 describe('changing the type from Perfil', () => {
-  it('the sheet has the groups, the question with «Conservar todo» marked, and «Confirmar» waits for another type', async () => {
+  it('step 1 lists the eleven profiles by full name in three groups, and «Continuar» waits for another type', async () => {
     await openTab(ana().services, /Perfil/);
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cambiar' })));
+    await tap('button', 'Cambiar');
     expect(screen.getByText('Cambiar tu tipo')).toBeTruthy();
-    expect(screen.getByText('Cambiar el tipo cambia lo que ves en el Registro y en la Luz del día.')).toBeTruthy();
-    expect(screen.getByText('¿Qué hacemos con lo que ya anotaste?')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Conservar todo' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByText('Días, lesiones con sus fotos y lo anotado en tus síntomas propios. No se puede deshacer.')).toBeTruthy();
-    for (const group of ['Agudas', 'Cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
-    for (const chip of ['AIP', 'VP', 'HCP', 'ADP', 'PCT', 'CEP', 'HEP', 'EPP', 'XLP', 'Aguda', 'Cutánea']) expect(screen.getByText(chip)).toBeTruthy();
-    expect(screen.getAllByText('Porfiria cutánea, sin diagnóstico')).toHaveLength(2); // the card, and the name under the chips
-    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'VP · Porfiria variegata' })));
-    expect(screen.getByText('VP · Porfiria variegata')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' })));
-    expect(screen.getAllByRole('radio')).toHaveLength(14); // eleven types and the three answers
+    expect(screen.getByText('Paso 1 de 2 · Elige el nuevo tipo')).toBeTruthy();
+    for (const group of ['Con diagnóstico · agudas', 'Con diagnóstico · cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(11);
+    expect(screen.getByRole('radio', { name: 'ADP · Porfiria por déficit de ALA deshidratasa' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole('button', { name: 'Confirmar' }).props.accessibilityState.disabled).toBe(true);
-
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cancelar' })));
+    expect(screen.queryByText('¿Qué hacemos con lo que ya anotaste?')).toBeNull();
+    // «No cambia nada»: with her own type marked, «Continuar» is off and «Cancelar» closes without changes.
+    expect(screen.getByRole('button', { name: 'Continuar' }).props.accessibilityState.disabled).toBe(true);
+    await tap('button', 'Cancelar');
     expect(screen.queryByText('Cambiar tu tipo')).toBeNull();
     expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
-    expect(screen.queryByText('Listo, actualizamos tu tipo.')).toBeNull();
+  });
+
+  it('«La pregunta se ve en su propio paso»: the new type with «Cambiar», the three answers and «Cambiar tipo»', async () => {
+    await openTab(ana().services, /Perfil/);
+    await tap('button', 'Cambiar');
+    await tap('radio', 'VP · Porfiria variegata');
+    await tap('button', 'Continuar');
+    expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
+    expect(screen.getByLabelText('Nuevo tipo: VP · Porfiria variegata')).toBeTruthy();
+    expect(screen.getByText('¿Qué hacemos con lo que ya anotaste?')).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.getByRole('radio', { name: 'Conservar todo' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByText('Tus días, síntomas y lesiones quedan como están.')).toBeTruthy();
+    expect(screen.getByText('Se borran los síntomas de ese tipo. Tu ánimo, las marcas, los síntomas que agregaste tú y tus lesiones se quedan.')).toBeTruthy();
+    expect(screen.getByText('Tus días, tus lesiones con sus fotos y los síntomas que agregaste tú. No se puede deshacer.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cambiar tipo' })).toBeTruthy();
+    // «Borrar todo y empezar de cero» turns the main button into «Borrar todo».
+    await tap('radio', 'Borrar todo y empezar de cero');
+    expect(screen.queryByRole('button', { name: 'Cambiar tipo' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Borrar todo' })).toBeTruthy();
+    // «Cambiar» and «Atrás» go back to the list, with VP still marked.
+    await tap('button', 'Cambiar el nuevo tipo');
+    expect(screen.getByRole('radio', { name: 'VP · Porfiria variegata' }).props.accessibilityState.selected).toBe(true);
+    await tap('button', 'Continuar');
+    await tap('button', 'Atrás');
+    expect(screen.getByText('Paso 1 de 2 · Elige el nuevo tipo')).toBeTruthy();
   });
 
   it('Ana passes to PCT: the card, the saved profile and the type change; the light and her 12 days stay', async () => {
@@ -156,37 +182,59 @@ describe('changing the type from Perfil', () => {
     expect(location.calls).toBe(calls);
   });
 
-  it('passing to EPP confirms only that the type was updated', async () => {
-    await openTab(ana('PCT').services, /Perfil/);
-    await changeTo('EPP · Protoporfiria eritropoyética');
-    expect(screen.getByText('EPP · Protoporfiria eritropoyética')).toBeTruthy();
-    expect(screen.getByText('Tipo cambiado · lo anotado se queda')).toBeTruthy();
-    expect(screen.queryByText(/Luz del día/)).toBeNull();
-  });
-
-  it('«Borrar solo lo del tipo anterior» takes the old fields and keeps the mood', async () => {
+  it('«Borrar solo lo de tu tipo anterior» takes the old fields and keeps the mood and her own symptom', async () => {
     const { services } = ana('EPP');
-    services.localDb.seed(`patients/${UID}/days/2026-12-02`, { entryDate: '2026-12-02', symptoms: 'some', values: { 'burn-intensity': 5 }, mood: 4, erVisit: false, hospitalStay: false, updatedAt: 1, deviceId: 'd' });
+    services.localDb.seed(`patients/${UID}/fields/own-1`, { code: 'own-1', label: 'Dolor en el pecho', kind: 'scale', block: 'symptoms', onlyDay: null, archived: false, createdAt: 1 });
+    services.localDb.seed(`patients/${UID}/days/2026-12-02`, { entryDate: '2026-12-02', symptoms: 'some', values: { 'burn-intensity': 5, 'own-1': 3 }, mood: 4, erVisit: false, hospitalStay: false, updatedAt: 1, deviceId: 'd' });
     await openTab(services, /Perfil/);
-    await changeTo('AIP · Porfiria aguda intermitente', 'Borrar solo lo del tipo anterior');
+    await changeTo('AIP · Porfiria aguda intermitente', 'Borrar solo lo de tu tipo anterior');
     expect(screen.getByText('Tipo cambiado · se borró lo del tipo anterior')).toBeTruthy();
     let day: { values: Record<string, unknown>; mood: number | null } | null = null;
     services.localDb.observeDoc<{ values: Record<string, unknown>; mood: number | null }>(`patients/${UID}/days/2026-12-02`, (d) => (day = d), () => {})();
-    expect(day).toMatchObject({ values: {}, mood: 4 });
+    expect(day).toMatchObject({ values: { 'own-1': 3 }, mood: 4 });
   });
 
-  it('«Borrar todo» leaves 0 days on the home', async () => {
-    const { services } = ana('cutaneous-general', 12);
+  it('«Borrar todo» asks first, then leaves 0 days on the home and takes her own «Mareo»', async () => {
+    const { services } = ana('CEP', 12);
+    services.localDb.seed(`patients/${UID}/fields/own-1`, { code: 'own-1', label: 'Mareo', kind: 'yes-no', block: 'symptoms', onlyDay: null, archived: false, createdAt: 1 });
     await openTab(services, /Perfil/);
-    await changeTo('PCT · Porfiria cutánea tarda', 'Borrar todo');
+    await tap('button', 'Cambiar');
+    await tap('radio', 'HEP · Porfiria hepatoeritropoyética');
+    await tap('button', 'Continuar');
+    await tap('radio', 'Borrar todo y empezar de cero');
+    await tap('button', 'Borrar todo');
+    expect(screen.getByText('¿Borrar todo?')).toBeTruthy();
+    expect(screen.getByText('Se borrarán tus días, tus lesiones con sus fotos y los síntomas que agregaste tú. No se puede deshacer.')).toBeTruthy();
+    await tap('button', 'Borrar todo'); // the dialog's
     expect(screen.getByText('Tipo cambiado · se borró lo anotado')).toBeTruthy();
+    let fields = -1;
+    services.localDb.observeCollection(`patients/${UID}/fields`, (docs) => (fields = docs.size), () => {})();
+    expect(fields).toBe(0);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
     expect(await screen.findByText('0 días registrados')).toBeTruthy();
+  });
+
+  it('«Se arrepiente de borrar todo»: «Cancelar» in the dialog goes back to step 2 and nothing changes', async () => {
+    const { services } = ana('CEP', 12);
+    await openTab(services, /Perfil/);
+    await tap('button', 'Cambiar');
+    await tap('radio', 'HEP · Porfiria hepatoeritropoyética');
+    await tap('button', 'Continuar');
+    await tap('radio', 'Borrar todo y empezar de cero');
+    await tap('button', 'Borrar todo');
+    await tap('button', 'Cancelar');
+    expect(screen.queryByText('¿Borrar todo?')).toBeNull();
+    expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
+    expect(savedProfile(services)?.porphyria).toMatchObject({ type: 'CEP' });
+    let days = -1;
+    services.localDb.observeCollection(`patients/${UID}/days`, (docs) => (days = docs.size), () => {})();
+    expect(days).toBe(12);
   });
 
   it('the notice leaves by itself, and Perfil shows only the type when she comes back', async () => {
     await openTab(ana('PCT').services, /Perfil/);
     await changeTo('EPP · Protoporfiria eritropoyética');
+    expect(screen.queryByText(/Luz del día/)).toBeNull();
     await act(async () => jest.advanceTimersByTime(2700)); // renderRouter runs on fake timers
     expect(screen.queryByText(/Tipo cambiado/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
