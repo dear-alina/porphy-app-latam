@@ -218,7 +218,17 @@
     - Primero se guarda el tipo y después se borra, así que una falla del borrado deja el tipo nuevo y lo anotado intacto.
       El aviso dice lo que pasó; si el borrado falla: «Tipo cambiado · no se pudo borrar lo anotado».
     - La confirmación pasa del estado de la pestaña a `useToast()`, así que al volver a Perfil no queda nada.
-21. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
+21. **Ajustes de la revisión del 09-12-2026 (lienzo: G, H-a e I2).**
+    - **Botón del mes:** en `log-screen.tsx`, un `Pressable` de 44 × 44 con el ícono `calendar` y
+      `accessibilityLabel="Ver el mes"`, sin texto.
+    - **Leyenda:** `month-sheet.tsx` suma el título «Color: el dolor más alto del día» encima de las filas; las filas no
+      cambian.
+    - **Hoja de Perfil:** `profile-screen.tsx` reemplaza la lista de tarjetas por chips de filtro de Material 3 (32 dp de
+      alto, `hitSlop` hasta 48 dp, radio 8, contorno `outline` sin elegir; elegido con relleno tonal `chosen`, sin
+      contorno, y un `check` de 18 dp al inicio). `change-type.ts` suma el código corto de cada opción («AIP»,
+      «Aguda», «Cutánea»). Debajo, el nombre completo del elegido; la pregunta y sus opciones siguen en la misma hoja,
+      que deja de tener una lista larga y entra en una pantalla de 360 × 720 dp (los chips con 12 dp de relleno lateral, para que las cinco cutáneas quepan en una fila).
+22. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
     «Periodo» no se muestra.
 
 ## Risks / Trade-offs

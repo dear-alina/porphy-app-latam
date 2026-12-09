@@ -66,3 +66,10 @@
 - [x] 11.1 `dayStore.removeValuesEverywhere(codes)` y `dayStore.removeAll()`, y `useEraseRecords()` en `daily-log` (exportado por `index.ts`), con las lesiones y sus fotos. Verificar con tests en `MemoryLocalDb`: «Borrar solo lo del tipo anterior» de EPP a AIP quita «Cuánto ardor» y deja el ánimo y el campo propio; «Borrar todo» deja 0 días, ninguna lesión ni foto, y los campos propios y las otras enfermedades siguen.
 - [x] 11.2 La hoja «Cambiar tu tipo» con «¿Qué hacemos con lo que ya anotaste?», sus tres opciones y «Confirmar», y el aviso que se va solo en lugar de la confirmación fija. Verificar con tests de pantalla de los escenarios de la spec `home` (`profile-screen.test.tsx`) y `npm run verify`.
 - [ ] 11.3 Con la OTA, probar en el celular las tres opciones al cambiar el tipo (con una cuenta de prueba para «Borrar todo»), que el aviso se vaya solo y que al volver a Perfil no quede ningún mensaje. Se marca cuando Alina lo confirme.
+
+## 12. Ajustes de la revisión del 09-12-2026
+
+- [x] 12.1 Botón del mes solo con el ícono y la etiqueta «Ver el mes»; los tests que tocan «Mes» pasan a «Ver el mes». Verificar con `log-screen.test.tsx`.
+- [x] 12.2 Título «Color: el dolor más alto del día» encima de la leyenda del mes. Verificar con el test de la leyenda en `log-screen.test.tsx`.
+- [x] 12.3 Hoja «Cambiar tu tipo» con chips de filtro de Material 3 (I2), el nombre completo del elegido y la pregunta a la vista. Verificar con `profile-screen.test.tsx` (chips por código con su nombre accesible, la pregunta junto a los tipos) y en Chrome a 360 × 720 que «Confirmar» y las tres opciones se vean sin desplazar. Al final, un `npm run verify`.
+- [ ] 12.4 Con la OTA, revisar en el celular el botón del mes, la leyenda y la hoja de Perfil. Se marca cuando Alina lo confirme.

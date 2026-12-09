@@ -2,9 +2,15 @@
 
 ### Requirement: Cambiar el tipo desde Perfil
 La tarjeta «Tu tipo de porfiria» SHALL mostrar el tipo o la familia actual y un botón «Cambiar». «Cambiar» SHALL abrir una
-hoja «Cambiar tu tipo» con los nueve tipos con diagnóstico, agrupados en agudas y cutáneas, y las dos familias sin
-diagnóstico, con el actual marcado. Debajo SHALL preguntar «¿Qué hacemos con lo que ya anotaste?», con tres opciones, cada
-una con su explicación, como en el prototipo adaptado (opción F2-b del lienzo de propuestas):
+hoja «Cambiar tu tipo» que cabe en una pantalla, como en el prototipo (opción I2 del lienzo de propuestas), con los
+tipos como chips de filtro de Material 3: «Agudas» (AIP, VP, HCP, ADP), «Cutáneas» (PCT, CEP, HEP, EPP, XLP) y «Sin
+diagnóstico» («Aguda», «Cutánea»), con el actual marcado. Cada chip SHALL medir 32 dp de alto con un área táctil de al
+menos 48 dp, tener esquinas de 8 dp y, al elegirlo, el relleno tonal y una marca de verificación al inicio; su etiqueta
+accesible SHALL ser el nombre completo («VP · Porfiria variegata»). Debajo de los chips SHALL decir el nombre completo del
+tipo elegido.
+
+En la misma pantalla, sin desplazar, SHALL preguntar «¿Qué hacemos con lo que ya anotaste?», con tres opciones, cada una
+con su explicación (opción F2-b del lienzo de propuestas):
 - «Conservar todo», marcada al abrir: «Sigue en tu calendario y en tus lesiones.»;
 - «Borrar solo lo del tipo anterior»: «Se borra lo anotado en los campos de tu tipo anterior. El ánimo, las marcas, tus
   síntomas propios y tus lesiones se quedan.»;
@@ -55,6 +61,12 @@ El resto de la edición del perfil llega con el grupo G5.
 - **GIVEN** una persona que acaba de cambiar su tipo
 - **WHEN** va a otra pestaña y vuelve a Perfil
 - **THEN** la tarjeta muestra el tipo y ningún mensaje
+
+#### Scenario: La pregunta se ve al elegir el tipo
+- **GIVEN** la hoja abierta en un celular de 360 × 720 dp
+- **WHEN** la persona toca el chip «VP»
+- **THEN** ve debajo «VP · Porfiria variegata» y, sin desplazar, «¿Qué hacemos con lo que ya anotaste?» con sus tres
+  opciones y «Confirmar»
 
 #### Scenario: No cambia nada
 - **GIVEN** la hoja abierta con el tipo actual marcado

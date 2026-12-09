@@ -9,7 +9,8 @@ RF-22, RF-23, HU07 a HU10, CU-04 y CU-05).
 
 ### Requirement: Bloques del registro
 La pantalla «Registro» SHALL mostrar, en este orden, como el prototipo:
-1. el título «Registro» y el botón «Mes»;
+1. el título «Registro» y el botón del mes: solo el ícono del calendario, sin texto, con la etiqueta accesible «Ver el
+   mes»;
 2. sobre el título, en mayúsculas pequeñas, el día de la semana y la fecha para hoy y ayer («VIERNES · 4 DIC»), o solo
    el día de la semana para los demás días («MIÉRCOLES»);
 3. el título del día elegido: «Hoy», «Ayer» o la fecha («20 nov», con el año si no es el actual), y «Volver a hoy»
@@ -255,15 +256,16 @@ un anillo por fuera del círculo que no ocupa lugar.
 - **THEN** la tira va del sábado 28 de noviembre al viernes 4 de diciembre, y «Semana siguiente» está deshabilitado
 
 ### Requirement: Calendario del mes
-El botón «Mes» SHALL abrir una hoja con el mes del día elegido, la línea «Toca un día para anotarlo o corregirlo», un
+El botón del mes SHALL abrir una hoja con el mes del día elegido, la línea «Toca un día para anotarlo o corregirlo», un
 círculo por día con su nivel, las flechas «Mes anterior» y «Mes siguiente» (hasta 11 meses atrás y nunca después del mes
-actual), la leyenda y «Cerrar». La leyenda SHALL tener «Bajo», «Medio», «Alto», «Otros síntomas», «Sin síntomas»,
-«Emergencia» y «Hospital», dibujados igual que los días. Tocar un día pasado o de hoy SHALL cerrar la hoja y elegir ese
+actual), la leyenda y «Cerrar». La leyenda SHALL empezar con el título «Color: el dolor más alto del día» (opción H-a
+del lienzo), para que se entienda que el nivel es el dolor y no la cantidad de síntomas, y SHALL tener «Bajo», «Medio»,
+«Alto», «Otros síntomas», «Sin síntomas», «Emergencia» y «Hospital», dibujados igual que los días. Tocar un día pasado o de hoy SHALL cerrar la hoja y elegir ese
 día. Los días futuros SHALL verse deshabilitados.
 
 #### Scenario: Abre un día del mes pasado
 - **GIVEN** hoy es 4 de diciembre
-- **WHEN** la persona toca «Mes», luego «Mes anterior» y el 12 de noviembre
+- **WHEN** la persona toca «Ver el mes», luego «Mes anterior» y el 12 de noviembre
 - **THEN** la hoja se cierra, el título dice «12 nov» y la tira muestra esa semana
 
 #### Scenario: No va al futuro
