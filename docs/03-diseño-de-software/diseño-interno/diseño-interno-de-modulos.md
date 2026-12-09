@@ -67,7 +67,7 @@ src/
 | `log-screen.tsx` y sus piezas | Pantalla | Pintar el estado que le da el ViewModel y llamar a sus comandos | Su ViewModel y `shared/ui` |
 | `use-daily-log.ts` | ViewModel | Guardar el estado del día y el borrador, derivarlos con las reglas y exponer los comandos | Reglas y stores de la funcionalidad, `use-services.ts`, `access-profile/index.ts` |
 | `daily-entry.ts` | Reglas | Definir el día y cambiarlo sin mutarlo: un valor, el ánimo, «Sin síntomas», urgencias u hospital | Nada |
-| `day-level.ts` | Reglas | Dar el color y el número del día según el dolor (RF-19) | `daily-entry.ts` |
+| `day-level.ts` | Reglas | Dar el color del día según cuántos síntomas se anotaron (RF-19) | `daily-entry.ts` |
 | `log-layout.ts` | Reglas | Decidir los campos de cada tipo con lo que trae el paquete de contenido (RF-16, RF-17) | `shared/domain` |
 | `save-status.ts` | Reglas | Decir en cuál de los seis estados está el guardado (RNF-14) | `daily-entry.ts` |
 | `day-store.ts` | Store | Traducir el día a un documento y anotar en el diario lo que falta subir | Contratos `LocalDb` y `KeyValue` |

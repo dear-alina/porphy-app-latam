@@ -47,7 +47,7 @@ Las piezas son las de MVVM por funcionalidades con inyección de dependencias (A
 | `LogScreen` | Componente de React | Pantalla | Pinta el día y llama a los comandos |
 | `useDailyLog` | Hook | ViewModel | Guarda el día, el borrador y el estado del guardado, y expone `setValue`, `save` y `noSymptoms` |
 | `daily-entry` | Módulo de funciones puras | Reglas | Crea y cambia el día sin mutarlo |
-| `day-level` | Módulo de funciones puras | Reglas | Da el color y el número del día (RF-19) |
+| `day-level` | Módulo de funciones puras | Reglas | Da el color del día según cuántos síntomas se anotaron (RF-19) |
 | `log-layout` | Módulo de funciones puras | Reglas | Arma los campos del tipo (RF-16, RF-17) |
 | `save-status` | Módulo de funciones puras | Reglas | Da uno de los seis estados del guardado (RNF-14) |
 | `DailyEntry` | Tipo | Reglas | El día registrado |
