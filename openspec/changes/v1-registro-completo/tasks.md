@@ -27,6 +27,29 @@
 - [x] 4.7 `own-field-sheet.tsx`: «Cambiar nombre», cómo se anota, historial, «Quitar del registro diario» y «Borrar con todo su historial» con su confirmación. Verificar con tests de pantalla que cubren «Hoja del campo propio».
 - [x] 4.8 Días pasados de punta a punta: registrar el 1 de diciembre, corregir el 2 y cambiar de día sin guardar, con el doble de `LocalDb`. Verificar con tests que cubren «Registrar y corregir días pasados» y que la barra de guardado sigue la spec `daily-log-sync`, y `npm run verify` en verde.
 
-## 5. Prueba en el celular
+## 5. Ajustes al prototipo
 
-- [ ] 5.1 Publicar con el push de Alina (actualización OTA, sin APK nueva) y probar en el celular con una cuenta aguda y una cutánea: registrar hoy y un día pasado, corregir un día desde el mes, crear un campo propio, verlo al día siguiente y en su historial, marcar urgencias y periodo, y guardar en modo avión. Revisar la tira, el mes y las hojas con la letra del sistema al máximo (EQ-05).
+- [x] 5.1 Encabezado y tira: `dayHeading` en `calendar.ts` («VIERNES · 4 DIC», «Hoy», «Ayer», «20 nov»), el orden del prototipo (encabezado sobre la tira) y sin la línea del día debajo; `week-strip.tsx` y `day-circle.tsx` con las medidas de la decisión 17. Verificar con tests: el 3 de diciembre dice «Ayer», el 2 dice «2 dic», la etiqueta accesible no cambia, y se compara en Chrome con el prototipo publicado.
+- [x] 5.2 Ánimo sin «Más» y campos propios con «Mío», «Solo hoy» o «Solo ese día», «N/10» con «Nada» y «El peor», «Nota, quitar o borrar» en la fila abierta, y en la hoja el control del día con «Nota de hoy · opcional» (`notes` en `DailyEntry`, con `normalizeDay`). Verificar con tests de pantalla de «Ánimo», «Hoja del campo propio» (la nota se guarda con el día) y un día viejo sin `notes`.
+- [x] 5.3 `save-progress.ts`, `SaveBar` con el anillo y los textos, y `reward-sheet.tsx` con los días registrados, las insignias y la fila de la tarjeta con urgencias u hospital. Verificar con tests: el botón deshabilitado sin respuestas, «Guardar hoy», «Guardar 2 dic», «Actualizar», 11 → «12 días registrados», 14 → la insignia de 15, urgencias → «Guardado. Cuídate hoy.», y los escenarios de `daily-log-sync` siguen en verde.
+
+## 6. Lesiones de la piel
+
+- [x] 6.1 Contenido: `TypeLog.lesion` con el nombre, las señales y las causas de cada familia (RF-23), y la sección «Piel» de VP y HCP solo con la lesión. Verificar con tests del doble para los once perfiles: EPP, XLP y la familia cutánea sin «Ampollas nuevas», las agudas con `lesion: null`.
+- [x] 6.2 `lesion-store.ts` (decisión 13), `lesion-view.ts` y `withLesionActivity`. Verificar con tests en `MemoryLocalDb`: crear, seguir, comparar, cerrar (con horas el primer día), borrar con `deletedAt`, deshacer, `purge`, y el día queda registrado sin perder sus valores.
+- [x] 6.3 `platform/camera.ts`, `camera.expo.ts` y `camera.memory.ts`; `npx expo install expo-camera` y su plugin en `app.config.ts` con el permiso en español. Verificar con `npx expo-doctor`, `npm run verify` y un test del doble (guardar, `uriOf`, borrar, sin permiso).
+- [x] 6.4 Hoja «Lesión nueva», filas de lesiones abiertas y hoja de seguimiento con fotos, comparación, cierre y borrado con «Deshacer». Verificar con tests de pantalla de «Lesiones de la piel» y «Seguimiento y cierre de una lesión» (CEP, EPP con vidrio, VP, AIP sin lesiones).
+- [x] 6.5 Visor de fotos y el aviso de la primera foto. Verificar con tests de pantalla de «Fotos dentro de la app»: «2 de 2» con la anterior al lado, borrar y deshacer, «Foto en otro celular» y sin permiso de cámara.
+
+## 7. Otras enfermedades
+
+- [x] 7.1 `condition-store.ts` (decisión 15), `conditions` en `DailyEntry`, `seedFromProfile`, campos propios con `block: 'condition'`, `isLogged` y `dayLevel`. Verificar con tests: la enfermedad del alta aparece una sola vez, recuperar una archivada, y un día con solo otra enfermedad queda sin color.
+- [x] 7.2 Tarjetas de cada enfermedad, el rótulo «Mi porfiria» o «Porfiria (en estudio)», «Añadir un síntoma» de la enfermedad y la hoja «Añadir una enfermedad». Verificar con tests de pantalla de «Otras enfermedades en el registro».
+
+## 8. Verificación por flujo
+
+- [ ] 8.1 Una matriz de tests de pantalla para AIP, ADP, VP, HCP, EPP, XLP, CEP, HEP, PCT y las dos familias sin diagnóstico: bloques y orden, campos, sugerencias, luz, lesiones y sus palabras, una lesión de punta a punta donde corresponde, otra enfermedad y la hoja al guardar. Comparar cada flujo en Chrome con el prototipo publicado. `npm run verify` en verde.
+
+## 9. Prueba en el celular
+
+- [ ] 9.1 Con permiso de Alina, compilar la APK `preview` con EAS (por `expo-camera`) y publicar la OTA con su push. Probar en el celular con una cuenta aguda y una cutánea: registrar hoy y un día pasado, corregir un día desde el mes, crear un campo propio con nota, marcar urgencias y periodo, guardar en modo avión, ver la hoja al guardar, anotar una lesión con foto (que no aparezca en la galería), seguirla, cerrarla y borrar una foto, y añadir otra enfermedad. Revisar la tira, el mes y las hojas con la letra del sistema al máximo (EQ-05).

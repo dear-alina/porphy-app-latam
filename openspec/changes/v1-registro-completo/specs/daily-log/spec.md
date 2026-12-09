@@ -1,33 +1,51 @@
 ## Purpose
 
 La pantalla «Registro»: anotar cómo estuvo un día, hoy o uno pasado, con los campos del tipo de porfiria y los propios, y
-ver los días en un calendario de colores, sin que la app interprete nada ni dé por sin síntomas un día que la persona no
-marcó así (RF-14 a RF-19, HU07, HU08, HU09).
+ver los días en un calendario de colores, seguir las lesiones de la piel con sus fotos y anotar las otras enfermedades,
+sin que la app interprete nada ni dé por sin síntomas un día que la persona no marcó así (RF-07 en parte, RF-14 a RF-19,
+RF-22, RF-23, HU07 a HU10, CU-04 y CU-05).
 
 ## ADDED Requirements
 
 ### Requirement: Bloques del registro
-La pantalla «Registro» SHALL mostrar, en este orden:
-1. la tira de la semana y el botón «Mes»;
-2. el título del día elegido: «Hoy», o el día de la semana y la fecha («Miércoles 3 de diciembre»);
-3. las marcas del día;
-4. «¿Cómo te sientes?»;
-5. «Luz de hoy», solo para CEP, PCT, HEP, EPP, XLP y la familia cutánea sin diagnóstico;
-6. «¿Tuviste síntomas hoy?», o «¿Tuviste síntomas ese día?» en un día pasado;
-7. la barra de guardado.
+La pantalla «Registro» SHALL mostrar, en este orden, como el prototipo:
+1. el título «Registro» y el botón «Mes»;
+2. sobre el título, en mayúsculas pequeñas, el día de la semana y la fecha para hoy y ayer («VIERNES · 4 DIC»), o solo
+   el día de la semana para los demás días («MIÉRCOLES»);
+3. el título del día elegido: «Hoy», «Ayer» o la fecha («20 nov», con el año si no es el actual), y «Volver a hoy»
+   cuando no es hoy;
+4. la tira de la semana;
+5. las marcas del día;
+6. «¿Cómo te sientes?»;
+7. «Luz de hoy», solo para CEP, PCT, HEP, EPP, XLP y la familia cutánea sin diagnóstico;
+8. la tarjeta de la porfiria: «¿Tuviste síntomas hoy?» (o «¿Tuviste síntomas ese día?» en un día pasado), las lesiones
+   abiertas y, con «Sí, algunos», las secciones de síntomas;
+9. una tarjeta por cada otra enfermedad y «Añadir una enfermedad»;
+10. la barra de guardado.
 
 Al abrir la pestaña, el día elegido SHALL ser hoy.
 
 #### Scenario: Persona con AIP
 - **GIVEN** una persona con AIP
 - **WHEN** abre «Registro»
-- **THEN** ve la tira de la semana, «Hoy», las marcas, «¿Cómo te sientes?», «¿Tuviste síntomas hoy?» y la barra de
-  guardado, y no ve «Luz de hoy»
+- **THEN** ve «Registro», la fecha de hoy, «Hoy», la tira de la semana, las marcas, «¿Cómo te sientes?», «¿Tuviste
+  síntomas hoy?», «Añadir una enfermedad» y la barra de guardado, y no ve «Luz de hoy» ni lesiones
 
 #### Scenario: Persona con EPP
 - **GIVEN** una persona con EPP
 - **WHEN** abre «Registro»
 - **THEN** ve «Luz de hoy» entre «¿Cómo te sientes?» y «¿Tuviste síntomas hoy?»
+
+#### Scenario: Ayer
+- **GIVEN** hoy es viernes 4 de diciembre
+- **WHEN** la persona elige el jueves 3
+- **THEN** el título dice «Ayer», la fecha dice «JUEVES · 3 DIC» y aparece «Volver a hoy»
+
+#### Scenario: Los once perfiles
+- **GIVEN** cada uno de los once perfiles (AIP, ADP, VP, HCP, EPP, XLP, CEP, HEP, PCT y las dos familias sin
+  diagnóstico)
+- **WHEN** abre «Registro»
+- **THEN** ve los bloques en el orden de arriba, con los campos, la luz, las lesiones y las sugerencias de su tipo
 
 ### Requirement: Pregunta por los síntomas
 El bloque de síntomas SHALL preguntar si hubo síntomas, con dos respuestas: «Sin síntomas» y «Sí, algunos». Los campos de
@@ -62,7 +80,14 @@ Con «Sí, algunos», el registro SHALL mostrar los campos del tipo de la person
   hormigueo, el ardor o el picor, con las opciones «Menos de 5 min», «5 a 15 min», «15 a 30 min» y «Más de 30 min»;
 - CEP, PCT, HEP y la familia cutánea sin diagnóstico, en la sección «Piel»: «Dolor en la piel» de 0 a 10.
 
-En los tipos cutáneos, el resto de los síntomas SHALL ir en la sección «Otros síntomas».
+VP, HCP, EPP, XLP, CEP, HEP, PCT y la familia cutánea SHALL tener además, al final de la sección «Piel», el enlace para
+anotar una lesión nueva. VP y HCP SHALL tener la sección «Piel» solo con ese enlace. AIP, ADP y la familia hepática sin
+diagnóstico SHALL NOT tener sección «Piel» ni lesiones.
+
+En los tipos con sección «Piel», el resto de los síntomas SHALL ir en la sección «Otros síntomas».
+
+Una fila de 0 a 10 SHALL mostrar el valor como «N/10» y abrirse en once botones, con «Nada» en el 0 y «Lo peor» en el
+10. Un campo propio SHALL llevar la etiqueta «Mío», «Solo hoy» o «Solo ese día».
 
 Si la persona cambió su tipo desde Perfil, el registro SHALL mostrar los campos del tipo nuevo, también en los días
 pasados. Lo anotado en campos del tipo anterior SHALL conservarse, sin mostrarse, también al volver a guardar ese día.
@@ -118,15 +143,15 @@ pregunta por los síntomas, y SHALL NOT decir si el tiempo fue mucho o poco.
 
 ### Requirement: Ánimo
 El bloque «¿Cómo te sientes?» SHALL mostrar cinco caras con su nombre en texto: «Muy mal», «Mal», «Normal», «Bien» y
-«Muy bien». Tocar la cara elegida SHALL quitarla. Debajo, «Más» SHALL abrir «Ansiedad» de 0 a 10, los sentimientos propios
-y «Añadir un sentimiento», que crea un campo propio del ánimo (RF-17).
+«Muy bien». Tocar la cara elegida SHALL quitarla. Debajo, siempre a la vista, SHALL estar «Ansiedad» de 0 a 10, los
+sentimientos propios y «Añadir un sentimiento», que crea un campo propio del ánimo (RF-17).
 
 #### Scenario: Elige cómo se siente
 - **WHEN** la persona toca «Bien»
 - **THEN** «Bien» queda marcada y la barra dice «Sin guardar»
 
 #### Scenario: Añade un sentimiento
-- **WHEN** abre «Más», toca «Añadir un sentimiento», escribe «Irritable» y toca «Añadir»
+- **WHEN** toca «Añadir un sentimiento», escribe «Irritable» y toca «Añadir»
 - **THEN** «Irritable» aparece en el ánimo y no entre los síntomas
 
 ### Requirement: Marcas del día
@@ -172,16 +197,20 @@ anterior de la persona; si el día tiene más de uno, SHALL contar el más alto:
 - «Alto»: dolor de 6 a 10, en rojo.
 
 Un día con urgencias u hospital SHALL llevar además su ícono, distinto por la forma. El nivel SHALL decirse también en
-texto para los lectores de pantalla (RNF-19), y el día elegido SHALL mostrar su valor debajo de la tira («Dolor abdominal 4
-de 10», «Sin síntomas» o los nombres de los síntomas anotados, y «· Urgencias» u «· Hospital» si corresponde).
+texto para los lectores de pantalla (RNF-19): la fecha, el valor («dolor 4 de 10», «sin síntomas», «otros síntomas» o
+«sin registrar») y «urgencias» u «hospital» si corresponde.
+
+Lo anotado para otras enfermedades SHALL NOT dar color al día: un día con solo otra enfermedad anotada queda sin color.
+Guardar o seguir una lesión SHALL contar el día como registrado; si no tiene otra respuesta, el día sale como «Otros
+síntomas».
 
 #### Scenario: Dolor alto
 - **GIVEN** un día guardado con «Dolor abdominal» en 7
-- **THEN** el día sale en el nivel «Alto», en rojo, y debajo de la tira dice «Dolor abdominal 7 de 10»
+- **THEN** el día sale en el nivel «Alto», en rojo
 
 #### Scenario: Solo otros síntomas
 - **GIVEN** un día guardado con «Sí, algunos» y solo «Cansancio» en sí
-- **THEN** el día sale como «Otros síntomas» y debajo de la tira dice «Cansancio»
+- **THEN** el día sale como «Otros síntomas»
 
 #### Scenario: Mismo cálculo en EPP
 - **GIVEN** una persona con EPP y un día con «Intensidad del ardor» en 3
@@ -189,11 +218,15 @@ de 10», «Sin síntomas» o los nombres de los síntomas anotados, y «· Urgen
 
 #### Scenario: Después de cambiar el tipo
 - **GIVEN** un día guardado con «Dolor abdominal» en 7, y la persona pasó de AIP a EPP
-- **THEN** el día sigue en el nivel «Alto» y debajo de la tira dice «Dolor abdominal 7 de 10»
+- **THEN** el día sigue en el nivel «Alto», y el lector de pantalla dice «dolor 7 de 10»
 
 #### Scenario: Lector de pantalla
 - **WHEN** un lector de pantalla pasa por el 3 de diciembre, guardado con dolor 7 y «Fui a urgencias»
 - **THEN** dice la fecha, «dolor 7 de 10» y «urgencias»
+
+#### Scenario: Solo otra enfermedad
+- **GIVEN** una persona con «Diabetes» que el 3 de diciembre solo anotó «Sí, algunos» en esa enfermedad
+- **THEN** el 3 de diciembre sale sin color
 
 ### Requirement: Tira de la semana
 La tira SHALL mostrar siete días seguidos, cada uno con la inicial del día, el número y su nivel. La última página SHALL
@@ -201,10 +234,14 @@ terminar hoy, así que la tira nunca muestra días futuros. SHALL deslizarse por
 atrás, y también moverse con las flechas «Semana anterior» y «Semana siguiente». Tocar un día SHALL elegirlo. Al elegir un
 día que está en otra página, la tira SHALL moverse a esa página.
 
+La tira SHALL tener las medidas del prototipo para que los días no se vean juntos: círculos de 30 px con el número en
+13 px, la inicial del día en 12 px, flechas angostas con un área táctil de al menos 44 px, y el día elegido marcado con
+un anillo por fuera del círculo que no ocupa lugar.
+
 #### Scenario: Elige un día de la semana
 - **GIVEN** hoy es viernes 4 de diciembre
 - **WHEN** la persona toca el miércoles 2
-- **THEN** el título dice «Miércoles 2 de diciembre» y el registro muestra lo guardado ese día
+- **THEN** sobre el título dice «MIÉRCOLES», el título dice «2 dic» y el registro muestra lo guardado ese día
 
 #### Scenario: Semana anterior
 - **WHEN** la persona toca «Semana anterior»
@@ -225,7 +262,7 @@ día. Los días futuros SHALL verse deshabilitados.
 #### Scenario: Abre un día del mes pasado
 - **GIVEN** hoy es 4 de diciembre
 - **WHEN** la persona toca «Mes», luego «Mes anterior» y el 12 de noviembre
-- **THEN** la hoja se cierra, el título dice «Jueves 12 de noviembre» y la tira muestra esa semana
+- **THEN** la hoja se cierra, el título dice «12 nov» y la tira muestra esa semana
 
 #### Scenario: No va al futuro
 - **WHEN** la hoja muestra el mes actual
@@ -313,9 +350,11 @@ SHALL quedarse en el celular, igual que los días (EQ-02). Un campo propio SHALL
 - **THEN** ve «Dolor en el pecho» en su registro y lo que anotó antes
 
 ### Requirement: Hoja del campo propio
-Tocar el nombre de un campo propio SHALL abrir su hoja, con:
+Tocar el nombre de un campo propio, o «Nota, quitar o borrar» dentro de su fila abierta, SHALL abrir su hoja, con:
 - el nombre y «Cambiar nombre»;
 - cómo se anota («Se anota del 0 al 10» o «Se anota con sí o no») y «Para anotarlo de otra forma, añade uno nuevo.»;
+- el control del campo para el día elegido, con el título «Hoy» (o la fecha), y «Nota de hoy · opcional», un texto que
+  se guarda con ese día;
 - el historial: los días en que se anotó, del más nuevo al más viejo, con la fecha y el valor (RF-18), o «Todavía no lo
   anotaste.»;
 - «Quitar del registro diario», con la línea «Lo que anotaste se queda en el historial.»;
@@ -346,9 +385,208 @@ No se puede deshacer.», con «Dejarlo» y «Borrar») y, al confirmar, SHALL qu
 - **WHEN** toca «Borrar con todo su historial» y confirma con «Borrar»
 - **THEN** el campo desaparece y ninguno de los tres días conserva su valor
 
+#### Scenario: Anota una nota
+- **GIVEN** «Dolor en el pecho» en 6 hoy
+- **WHEN** abre su hoja, escribe «Empezó después del almuerzo» en «Nota de hoy · opcional» y guarda el día
+- **THEN** el día guardado tiene esa nota para «Dolor en el pecho»
+
 #### Scenario: Se arrepiente de borrar
 - **WHEN** toca «Borrar con todo su historial» y luego «Dejarlo»
 - **THEN** el campo y su historial siguen igual
+
+### Requirement: Lesiones de la piel
+Para VP, HCP, CEP, HEP, PCT, EPP, XLP y la familia cutánea sin diagnóstico, el registro SHALL permitir anotar una lesión o
+reacción de la piel que dura varios días y seguirla día a día (RF-14, HU10, CU-05). Su nombre SHALL ser «lesión» en VP,
+HCP, CEP, HEP y PCT, «reacción de ardor» en EPP y XLP, y «reacción de la piel» en la familia cutánea.
+
+El enlace «+ Anotar una lesión nueva» (o «una reacción de ardor nueva», «una reacción de la piel nueva») SHALL estar al
+final de la sección «Piel» y abrir una hoja con:
+- el título «Lesión nueva» y «Empieza hoy» (o «Empieza el 20 nov» en un día pasado);
+- «Añadir foto», primero, con la cámara dentro de la app; después de cada foto SHALL decir «1 foto · añadir otra»;
+- «Dónde»: «Manos», «Antebrazos», «Cara», «Cuello» y «+ Añadir» para escribir otra zona, de a una;
+- «Cómo empezó», de a una, con las opciones del tipo y «+ Añadir»;
+- «Señales en la piel», varias a la vez, con las palabras del tipo y «+ Añadir»;
+- «Guardar lesión» y «Cancelar».
+
+Si la luz del día no es «Nada», «Cómo empezó» SHALL venir marcado en «Sol», o en «Por una ventana» para EPP y XLP si la
+luz fue «Por un vidrio». Al guardar, la app SHALL decir «Guardado · el día cuenta como registrado» y el día SHALL quedar
+guardado sin cambiar lo demás que tenía.
+
+Las lesiones abiertas SHALL mostrarse siempre en la tarjeta de la porfiria, debajo de la pregunta, aunque la respuesta
+sea «Sin síntomas» o no haya respuesta. Cada una SHALL ser un botón con la primera foto o el ícono de la cámara, la zona
+(o «Zona sin indicar»), «día N · desde 25 nov» y su estado: «Nueva» el día que empezó, «Actualizar» si ese día no tiene
+seguimiento, «Mejor», «Igual» o «Peor» si ese día se comparó, o «Actualizada».
+
+#### Scenario: CEP anota una lesión
+- **GIVEN** una persona con CEP
+- **WHEN** responde «Sí, algunos», toca «+ Anotar una lesión nueva», toma una foto, elige «Manos», «Sol» y «Ampollas
+  nuevas», y toca «Guardar lesión»
+- **THEN** aparece una lesión abierta «Manos · día 1 · desde 4 dic · Nueva», con la foto, y el día queda guardado
+
+#### Scenario: EPP anota una reacción de ardor
+- **GIVEN** una persona con EPP que anotó la luz «Por un vidrio»
+- **WHEN** toca «+ Anotar una reacción de ardor nueva»
+- **THEN** la hoja se titula «Reacción de ardor nueva» y «Cómo empezó» viene marcado en «Por una ventana»
+
+#### Scenario: VP tiene lesiones sin dolor en la piel
+- **GIVEN** una persona con VP que respondió «Sí, algunos»
+- **THEN** ve la sección «Piel» solo con «+ Anotar una lesión nueva», y «Dolor abdominal» en «Otros síntomas»
+
+#### Scenario: Las agudas no tienen lesiones
+- **GIVEN** una persona con AIP, ADP o la familia hepática sin diagnóstico
+- **THEN** el registro no muestra lesiones ni el enlace para anotarlas
+
+#### Scenario: La lesión abierta se ve sin «Sí, algunos»
+- **GIVEN** una lesión abierta en «Antebrazos» desde hace 3 días
+- **WHEN** la persona abre el registro sin responder la pregunta
+- **THEN** ve «Antebrazos · día 4 · desde 1 dic · Actualizar»
+
+### Requirement: Seguimiento y cierre de una lesión
+Tocar una lesión abierta SHALL abrir su hoja de seguimiento, titulada con la zona y «Lesión · día N · desde 25 nov», con:
+- las fotos por fecha, de la más vieja a la más nueva, las del día marcadas, cada una un botón que abre el visor, y
+  «Añadir la foto de hoy» con la cámara;
+- «La última vez (2 dic): Ampollas nuevas», si hubo un seguimiento antes;
+- «¿Cómo se ve hoy?», con las señales del tipo y «+ Añadir»;
+- «Comparado con la última vez»: «Mejor», «Igual» o «Peor»;
+- «Guardar», que guarda el seguimiento de ese día;
+- «Cerrar esta lesión»;
+- «Borrar esta lesión».
+
+Al añadir una foto, la app SHALL decir «Foto guardada en la app, no en tu galería». «Cerrar esta lesión» SHALL cerrarla
+en el día elegido y decir «Lesión cerrada · 5 días». Si la lesión empezó ese mismo día, SHALL preguntar antes «¿Cuánto
+duró?» con «Menos de 1 h», «1 a 6 h» y «6 a 24 h», y decir, por ejemplo, «Lesión cerrada · menos de 1 hora». Una lesión
+cerrada SHALL dejar de mostrarse en el registro.
+
+«Borrar esta lesión» SHALL pedir confirmación: «¿Borrar esta lesión?», «Se borran sus 2 fotos y lo que anotaste en 3
+días. Tus días registrados se quedan.», con «Borrar lesión» y «Dejar la lesión». Al confirmar, SHALL decir «Lesión
+borrada» con «Deshacer» durante 5 segundos; después SHALL borrar la lesión, sus seguimientos y sus fotos.
+
+#### Scenario: Sigue una lesión
+- **GIVEN** una lesión en «Manos» abierta desde el 1 de diciembre
+- **WHEN** el 4 de diciembre la abre, elige «Llagas» y «Peor», y toca «Guardar»
+- **THEN** la lesión dice «Peor», y al abrirla el 5 de diciembre ve «La última vez (4 dic): Llagas»
+
+#### Scenario: Cierra una lesión
+- **GIVEN** una lesión abierta desde el 30 de noviembre
+- **WHEN** el 4 de diciembre toca «Cerrar esta lesión»
+- **THEN** la app dice «Lesión cerrada · 5 días» y la lesión deja de verse en el registro
+
+#### Scenario: Una reacción de horas
+- **GIVEN** una reacción de ardor que empezó hoy
+- **WHEN** toca «Cerrar esta reacción de ardor» y elige «1 a 6 h»
+- **THEN** la reacción queda cerrada con esa duración
+
+#### Scenario: Borra y deshace
+- **WHEN** toca «Borrar esta lesión», confirma y toca «Deshacer» antes de 5 segundos
+- **THEN** la lesión vuelve con sus fotos y sus seguimientos
+
+### Requirement: Fotos dentro de la app
+Las fotos de la piel SHALL tomarse con la cámara dentro de la app y guardarse dentro de ella, sin aparecer en la galería
+del teléfono (RF-22). En esta versión SHALL NOT salir del teléfono, ni siquiera con la copia en la nube activa; la primera
+vez que la persona añade una foto, la app SHALL avisar «Las fotos se guardan solo en este celular. Si cambias de celular,
+no vienen contigo.». Si la persona no da permiso para la cámara, la app SHALL decirlo y la lesión SHALL poder guardarse
+sin foto. Una foto que la lesión tiene pero que no está en este celular SHALL mostrarse como «Foto en otro celular».
+
+El visor SHALL ocupar toda la pantalla con fondo oscuro, y mostrar «Cerrar», «N de M», la foto, la zona y «día N», y la
+foto anterior al lado para comparar («20 nov · antes» y «22 nov · esta»). SHALL pasar de una foto a otra deslizando o con
+«Foto anterior» y «Foto siguiente». «Borrar esta foto» SHALL pedir confirmación («¿Borrar esta foto?», con «Borrar» y
+«Dejarla») y decir «Foto borrada» con «Deshacer». El visor SHALL NOT ofrecer compartir ni guardar en la galería.
+
+#### Scenario: La foto no va a la galería
+- **WHEN** la persona toma una foto de una lesión
+- **THEN** la foto se ve en la lesión y no aparece en la galería del teléfono
+
+#### Scenario: Compara dos fotos
+- **GIVEN** una lesión con fotos del 20 y del 22 de noviembre
+- **WHEN** abre la del 22 en el visor
+- **THEN** ve «2 de 2», la del 22 y al lado la del 20 marcada «20 nov · antes»
+
+#### Scenario: Sin permiso de cámara
+- **WHEN** la persona no da permiso para la cámara
+- **THEN** la app dice que sin permiso no puede tomar fotos, y la lesión se guarda sin foto
+
+### Requirement: Palabras de la piel según el tipo
+Las señales y las causas SHALL ser palabras que la persona pueda observar, sin puntuar la gravedad (RF-23):
+- VP, HCP, CEP, HEP y PCT: señales «Ampollas nuevas», «Enrojecimiento», «Piel frágil», «Desgarro» y «Llagas»; cómo
+  empezó: «Sol», «Roce», «Golpe» y «No sé»;
+- EPP y XLP: señales «Enrojecimiento», «Hinchazón» y «Tirantez»; cómo empezó: «Sol», «Por una ventana», «Luz de interior»
+  y «No sé»;
+- familia cutánea sin diagnóstico: señales «Reacción nueva en la piel», «Enrojecimiento», «Piel frágil», «Desgarro» y
+  «Llagas»; cómo empezó: «Sol», «Roce», «Golpe» y «No sé».
+
+Las palabras SHALL venir del contenido de cada tipo (RNF-17).
+
+#### Scenario: EPP nunca ve ampollas
+- **GIVEN** una persona con EPP o XLP
+- **WHEN** anota o sigue una reacción de ardor
+- **THEN** no ve «Ampollas nuevas»
+
+#### Scenario: Sin diagnóstico no se mencionan ampollas
+- **GIVEN** una persona de la familia cutánea sin diagnóstico
+- **WHEN** anota una reacción de la piel
+- **THEN** ninguna palabra menciona ampollas
+
+### Requirement: Otras enfermedades en el registro
+Debajo de la tarjeta de la porfiria, el registro SHALL mostrar una tarjeta por cada otra enfermedad de la persona (RF-07,
+RF-17), con su punto de color, su nombre, «¿Tuviste síntomas hoy?», «Sin síntomas» y «Sí, algunos», sus síntomas propios
+con «Sí, algunos», y «+ Añadir un síntoma», que abre la hoja de «Añadir un síntoma» con la línea «Para Diabetes. Ponle el
+nombre que le dirías a tu médico.» y sin «Sugeridos».
+
+Las enfermedades del alta SHALL aparecer sin que la persona haga nada. Al final SHALL estar «+ Añadir una enfermedad»,
+que abre una hoja con «Otra enfermedad con la que vives. Se guarda en Mi perfil y sale en tu tarjeta de urgencias.», el
+nombre, «Color» con seis colores, «Añadir» y «Cancelar». Al añadir SHALL decir «Enfermedad añadida»; si ya está, «Ya está
+en tu lista»; si estaba quitada, «Recuperada · vuelve a tu registro». Las enfermedades SHALL guardarse con la cuenta,
+igual que los campos propios.
+
+Con otras enfermedades, la tarjeta de la porfiria SHALL llevar el rótulo «Mi porfiria», o «Porfiria (en estudio)» sin
+diagnóstico.
+
+#### Scenario: Enfermedad del alta
+- **GIVEN** una persona que en el alta escribió «Diabetes»
+- **WHEN** abre «Registro»
+- **THEN** ve la tarjeta «Diabetes» debajo de «Mi porfiria»
+
+#### Scenario: Añade una enfermedad
+- **WHEN** toca «+ Añadir una enfermedad», escribe «Asma», elige un color y toca «Añadir»
+- **THEN** aparece la tarjeta «Asma» y la app dice «Enfermedad añadida»
+
+#### Scenario: Síntoma de otra enfermedad
+- **GIVEN** la tarjeta «Diabetes»
+- **WHEN** toca «Sí, algunos», luego «+ Añadir un síntoma», escribe «Sed» y lo añade
+- **THEN** «Sed» sale en la tarjeta de «Diabetes» y no entre los síntomas de la porfiria
+
+### Requirement: Barra de guardado y hoja de días registrados
+El botón de guardar SHALL llevar un anillo que se llena con lo respondido: 4 respuestas en un día con síntomas y 2 en un
+día sin síntomas. SHALL decir «Guardar hoy» (o «Guardar 20 nov»), «Actualizar hoy» (o «Actualizar 20 nov») con cambios en un día ya
+guardado,
+«Guardado · toca para actualizar» o «Listo por hoy», y SHALL estar deshabilitado mientras no haya nada respondido.
+Encima, el estado del guardado SHALL seguir la spec `daily-log-sync`, y «Intentar otra vez» SHALL reemplazar el texto
+del botón cuando el servidor rechazó el día.
+
+La primera vez que se guarda un día SHALL abrirse una hoja con el número de días registrados («12 días registrados»),
+«Guardado por hoy», la próxima insignia («Próxima insignia a los 15 días») y «Listo»; al volver a guardarlo, la app
+solo SHALL decir «Actualizado». Los días registrados SHALL contarse igual que en el Inicio. A los 15, 50, 100 y 365 días SHALL mostrar la insignia y
+«Llegó tu insignia de 15 días.». Si el día tiene urgencias u hospital, la hoja SHALL decir «Guardado. Cuídate hoy.» y
+sumar la fila «Tarjeta de urgencias · Para quien te atienda».
+
+#### Scenario: Guarda el día
+- **GIVEN** una persona con 11 días registrados
+- **WHEN** guarda hoy
+- **THEN** ve «12 días registrados» y «Próxima insignia a los 15 días»
+
+#### Scenario: Insignia
+- **GIVEN** una persona con 14 días registrados
+- **WHEN** guarda hoy
+- **THEN** ve la insignia y «Llegó tu insignia de 15 días.»
+
+#### Scenario: Con urgencias
+- **GIVEN** un día con «Fui a urgencias»
+- **WHEN** lo guarda
+- **THEN** la hoja dice «Guardado. Cuídate hoy.» y muestra «Tarjeta de urgencias»
+
+#### Scenario: Nada respondido
+- **WHEN** la persona abre un día sin responder nada
+- **THEN** el botón de guardar está deshabilitado
 
 ### Requirement: El registro no interpreta
 Ningún texto del registro SHALL interpretar síntomas, sugerir un diagnóstico, recomendar un tratamiento ni decir si un

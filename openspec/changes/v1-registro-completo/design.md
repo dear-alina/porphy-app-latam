@@ -24,6 +24,14 @@
   `renderMoods()`/`renderMind()`, `renderLight()`, `renderSymptoms()`, `openAddSymptom()`, `openMineSheet()` y los tonos del
   calendario (`--sev-1-tint` `#FFEAB4`/`#6B4E00`, `--sev-2-tint` `#FFD78A`/`#6B3D00` con borde `#A87400`, `--sev-3-tint`
   `#F8DCE1`/`#9C172D` con borde `#9C172D`).
+- **Prototipo publicado:** `porphyria-navigator-final-upa.vercel.app/concept-narrative.html?flow=all` tiene el mismo HTML
+  que la copia local `porphyria-navigator-vista-staging` (mismo SHA-256). Allí, `mountLogV2` (L11444) elige la familia
+  del registro (`aip`, `hgen`, `vp`, `epp`, `cep`, `cgen`) y una variante (`adp`, `hcp`, `xlp`, `hep`, `pct`) que solo
+  cambia los datos de ejemplo. Las lesiones están en `openLesionSheet` (L12676), `openLesionFollowUp` (L12325) y el visor
+  `pnPhotoViewer` (L20888); las otras enfermedades en `renderConditions` (L12197); la hoja al guardar en L12508–12566.
+  El mapa y el historial de lesiones cerradas viven en otra pantalla (Insights) y quedan fuera.
+- **Otras enfermedades del alta:** `PatientProfile.otherConditions` es una lista de nombres que escribe el alta.
+- **Cámara y archivos:** `expo-file-system` ya viene con `expo` y está en la APK; no hay módulo de cámara.
 - **Depende de** `v1-navegacion-e-inicio`: las pestañas, `(app)/home.tsx` y el Inicio que usa `useDailyLog`.
 
 ## Goals / Non-Goals
@@ -31,11 +39,14 @@
 **Goals:**
 - Que el registro sea una sola pantalla que se abre al instante y sin red, también para días pasados (ADR-001).
 - Que los campos de cada tipo vengan del contenido, no del código (RNF-17), con la forma de RF-16.
-- Que los campos propios sobrevivan a un cambio de celular sin un mecanismo de sincronización nuevo.
+- Que los campos propios, las lesiones y las otras enfermedades sobrevivan a un cambio de celular sin un mecanismo de
+  sincronización nuevo; las fotos, no (RF-47 queda para la copia en la nube de G5).
+- Que la cámara sea la única pieza nativa nueva, detrás de un contrato con su doble.
 
 **Non-Goals:**
 - Cambiar el guardado, el diario de escrituras o los estados de la barra (`daily-log-sync`).
 - Cambiar las reglas de Firestore.
+- Subir fotos a la nube o mostrarlas fuera del registro.
 - Una pantalla aparte para el calendario o para los campos propios.
 
 ## Decisions
@@ -134,7 +145,54 @@
     - La tira vuelve a montar su `FlatList` en la página del día elegido cuando esa página cambia (el mes, «Volver a
       hoy»); deslizar y las flechas solo mueven la página visible.
     - Los cuatro tonos de cada familia de la orina se llaman «claro», «medio», «intenso» y «muy intenso».
-12. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
+    - `calendar.ts` suma `dayHeading(date, today)`: lo de arriba del título («viernes · 4 dic» para hoy y ayer, el día
+      de la semana para los demás, en mayúsculas por estilo) y el título («Hoy», «Ayer» o «20 nov»).
+      La línea del día elegido debajo de la tira se quita, como en el prototipo; `daySummary` sigue dando el texto para
+      el lector de pantalla.
+13. **Lesiones.**
+    - Colección `patients/{uid}/lesions/{id}` con `{ id, startDate, place, cause, signs, followUps: { fecha: { signs,
+      compared } }, photos: [{ id, date }], closedDate, hours, deletedAt }`. `place` y `cause` pueden ser texto propio.
+    - `createLesionStore(db, uid, now)`: `observe`, `add`, `followUp`, `addPhoto`, `removePhoto`, `close`, `remove`
+      (pone `deletedAt`) y `restore`. A los 5 s sin «Deshacer», `purge` borra el documento y sus fotos.
+    - Guardar una lesión o su seguimiento guarda el día elegido con `withLesionActivity(day)`: si la pregunta no tiene
+      respuesta pasa a `'some'`; lo demás del día no cambia. Así el día cuenta como registrado y se lee «Otros síntomas».
+    - `lesion-view.ts` (regla pura): «día N · desde 25 nov», el estado de la fila, «La última vez (2 dic): …» y el texto
+      del cierre.
+    - El contenido suma `TypeLog.lesion: { noun, newTitle, signs, causes } | null`, con las palabras de cada familia
+      (RF-23) y `null` en las agudas. La sección «Piel» existe si hay campos de piel o lesión.
+14. **Fotos.**
+    - Contrato `platform/camera.ts`: `requestPermission()`, `capture(ref)` y `PhotoFiles` (`save(tempUri) → id`,
+      `uriOf(id) | null`, `remove(id)`). El adaptador `camera.expo.ts` usa `CameraView` de `expo-camera` en una hoja de
+      pantalla completa y copia la foto a `Paths.document/photos/{id}.jpg` con `expo-file-system`; nunca llama a la
+      galería. El doble `camera.memory.ts` guarda ids en memoria para los tests.
+    - Las fotos no van a Firestore ni a otra nube: la lesión solo guarda sus ids y fechas. Si `uriOf(id)` es `null`, la
+      miniatura dice «Foto en otro celular».
+    - El aviso de la primera foto se recuerda en `KeyValue` (`photos.noticeSeen`).
+    - `expo-camera` entra con `npx expo install` y su plugin en `app.config.ts`, con el permiso «Para tomar fotos de tu
+      piel dentro de la app. No van a tu galería.» y sin micrófono.
+15. **Otras enfermedades.**
+    - Colección `patients/{uid}/conditions/{id}` con `{ id, name, color, archived, createdAt }`. El id de una enfermedad
+      del alta sale de su nombre normalizado (`cond-diabetes`), así que copiarla dos veces no la duplica.
+    - `createConditionStore(db, uid, now)`: `observe`, `add` (o recuperar una archivada con el mismo nombre) y
+      `seedFromProfile(names)`, que `useLogScreen` llama una vez al leer el perfil.
+    - El día suma `conditions: Record<id, 'none' | 'some'>`. Los síntomas de una enfermedad son campos propios con
+      `block: 'condition'` y `conditionId`.
+    - `dayLevel` no los mira: un día con solo otra enfermedad queda sin color (RF-19). `isLogged` cuenta también una
+      respuesta de otra enfermedad.
+16. **Barra y hoja al guardar.**
+    - Regla pura `save-progress.ts`: las respuestas (pregunta, ánimo, un valor, una marca o la luz), la meta (4 con
+      síntomas, 2 sin ellos) y el texto del botón según el día, el estado y si hay cambios.
+    - `SaveBar` suma el anillo y el texto; los estados de `daily-log-sync` quedan encima, sin cambios.
+    - `reward-sheet.tsx`: «N días registrados» desde `observeLoggedCount`, la próxima insignia de `[15, 50, 100, 365]` y,
+      con urgencias u hospital, la fila «Tarjeta de urgencias · Para quien te atienda», que en G6 abrirá la tarjeta; hasta
+      entonces es una fila de texto, no un botón.
+17. **Medidas de la tira**, copiadas del CSS de L11446: círculos de 30 px y número de 13 px, inicial de 12 px, flechas de
+    16 px con `hitSlop` hasta 44 px, 2 px entre columnas, y el anillo del día elegido en posición absoluta (2 px de
+    separación y 2 px de índigo), así que no cambia el tamaño del día.
+18. **Notas y etiquetas de los campos propios.** El día suma `notes: Record<code, string>`. La hoja del campo propio
+    muestra el control del día y la nota; la fila dice «Mío», «Solo hoy» o «Solo ese día». `normalizeDay` pone
+    `conditions` y `notes` vacíos en los días guardados antes.
+19. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
     «Periodo» no se muestra.
 
 ## Risks / Trade-offs
@@ -149,12 +207,22 @@
 - [53 páginas en la tira] → `FlatList` con `getItemLayout` y `windowSize` corto solo monta las páginas cercanas.
 - [RF-19 habla de «un color y un número» por día] → Por D201 del prototipo, el círculo lleva la fecha y su tono; el número
   del dolor está en la línea del día elegido y en lo que lee el lector de pantalla.
+- [APK nueva por `expo-camera`] → Es el único módulo nativo nuevo. Hasta instalarla, la OTA no puede llegar a esa APK:
+  se compila la APK `preview` y se publica la OTA sobre ella.
+- [Permiso de cámara negado] → La lesión se guarda sin foto y la app lo dice; se puede dar el permiso después.
+- [Las fotos no viajan a otro celular] → Se avisa la primera vez y la miniatura dice «Foto en otro celular». La copia en
+  la nube con consentimiento llega con RF-47.
+- [Espacio de las fotos] → Se guardan en JPEG con calidad 0.7; borrar una lesión o una foto borra el archivo.
+- [Borrar con «Deshacer»] → La lesión queda con `deletedAt` 5 s; si la app se cierra antes, `purge` corre al abrir el
+  registro.
 - [La tira y el mes con la letra del sistema al máximo (EQ-05)] → Los días se ajustan al ancho y se revisan en el celular
   con la letra al máximo antes de cerrar el grupo.
 
 ## Migration Plan
 
-- Sin APK nueva: no hay módulos nativos nuevos. Se publica con la actualización OTA del workflow `preview` al hacer push.
-- Los días guardados siguen valiendo (`period` por defecto en `false`). Los campos propios empiezan vacíos, porque nada los
-  escribía.
-- Para volver atrás basta con publicar la OTA anterior: la colección `fields` queda sin usar.
+- APK nueva: `expo-camera` es nativo. Con permiso de Alina se compila la APK `preview` con EAS y se instala; después, el
+  push publica la OTA del workflow `preview` sobre esa APK.
+- Los días guardados siguen valiendo (`period` en `false`, `conditions` y `notes` vacíos). Los campos propios y las
+  lesiones empiezan vacíos; las otras enfermedades del alta se copian a su colección la primera vez.
+- Para volver atrás basta con publicar la OTA anterior: las colecciones `fields`, `lesions` y `conditions` quedan sin
+  usar, y las fotos, en la carpeta de la app.
