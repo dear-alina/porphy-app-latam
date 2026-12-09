@@ -111,15 +111,16 @@
    - `useDaySummaries()` observa `patients/{uid}/days` y devuelve un mapa `fecha → { level, er, hospital, summary }`.
      Lo usan la tira, la hoja del mes y la línea del día elegido.
    - `fieldHistory(days, code)` es una regla pura: los días con valor, del más nuevo al más viejo.
-   - `dayLevel(day)` pasa a `none | clear | other | low | mid | high`. Mira los tres campos de dolor (`PAIN_CODES` en el
-     dominio: `abdominal-pain`, `burn-intensity`, `skin-pain`) y toma el más alto que tenga el día, así que un día no
-     cambia de color si la persona cambia de tipo. La línea del día nombra ese campo. El dolor 0 cuenta como «Otros
-     síntomas», igual que en el prototipo.
+   - `dayLevel(day, symptomCodes)` pasa a `none | clear | other | low | mid | high` y cuenta los síntomas anotados
+     (opción H-a, 09-12-2026): un código cuenta si está en `symptomCodes` y su valor es una escala de 1 a 10, `true`, o
+     un color u opción elegidos. `symptomCodes` es la piel y los síntomas de todos los tipos (`allLogCodes()` sin la luz
+     ni el ánimo) más los síntomas propios, así que un día no cambia de color si la persona cambia de tipo. 1–2 es
+     `low` («Pocos»), 3–4 `mid` («Algunos»), 5 o más `high` («Muchos»); «Sí, algunos» sin nada contado es `other`.
    - Un año son unos 365 documentos pequeños en la caché: se observa entero.
 8. **La tira y el mes.**
    - `week-strip.tsx` es una `FlatList` horizontal con `pagingEnabled`, 53 páginas de siete días que terminan hoy,
      `getItemLayout` e `initialScrollIndex` en la última página. Las flechas llaman a `scrollToIndex`.
-   - Cada día es un botón con `accessibilityLabel` («3 de diciembre, dolor 7 de 10, urgencias»).
+   - Cada día es un botón con `accessibilityLabel` («3 de diciembre, 3 síntomas, emergencia»).
    - `month-sheet.tsx` es una hoja inferior con la cuadrícula del mes, de domingo a sábado como el prototipo.
 9. **Hojas y avisos en `shared/ui`.**
    - `BottomSheet`: un `Modal` con el aspecto de las hojas del prototipo (radio 16, título `sheet-title`, botones de 48 px).
@@ -208,26 +209,34 @@
     - **Android:** `borderStyle` no vuelve a `solid` solo al cambiar de estilo; `day-circle.tsx` lo pone explícito en
       cada nivel.
 20. **Cambiar el tipo con qué hacer con lo anotado (spec `home`).**
-    - `features/profile` conserva la lista de tipos y suma la elección `keep | previous-type | all`, con «Conservar
-      todo» marcada. «Confirmar» se activa con otro tipo.
+    - `features/profile` suma la elección `keep | previous-type | all`, con «Conservar todo» marcada (la hoja en dos
+      pasos está en la decisión 21).
     - `daily-log` exporta por su `index.ts` `useEraseRecords()`, que usa los stores que ya existen:
       - `previous-type`: `dayStore.removeValuesEverywhere(codes)`, que generaliza `removeValueEverywhere` a varios
         códigos. Los códigos salen de `logFor(anterior)` (luz, piel, síntomas y ánimo) menos los de `logFor(nuevo)`;
-      - `all`: `dayStore.removeAll()` (cada día y su borrador en `KeyValue`) y `lesionStore.purge` de cada lesión, que
-        borra sus fotos con `camera.files.remove`.
+      - `all`: `dayStore.removeAll()` (cada día y su borrador en `KeyValue`), `lesionStore.removeAll()` con sus fotos
+        (`camera.files.remove`) y `ownFieldStore.remove` de cada síntoma y sentimiento propio. Las otras enfermedades y
+        los síntomas propios de ellas se quedan.
     - Primero se guarda el tipo y después se borra, así que una falla del borrado deja el tipo nuevo y lo anotado intacto.
       El aviso dice lo que pasó; si el borrado falla: «Tipo cambiado · no se pudo borrar lo anotado».
     - La confirmación pasa del estado de la pestaña a `useToast()`, así que al volver a Perfil no queda nada.
 21. **Ajustes de la revisión del 09-12-2026 (lienzo: G, H-a e I2).**
     - **Botón del mes:** en `log-screen.tsx`, un `Pressable` de 44 × 44 con el ícono `calendar` y
       `accessibilityLabel="Ver el mes"`, sin texto.
-    - **Leyenda:** `month-sheet.tsx` suma el título «Color: el dolor más alto del día» encima de las filas; las filas no
-      cambian.
-    - **Hoja de Perfil:** `profile-screen.tsx` reemplaza la lista de tarjetas por chips de filtro de Material 3 (32 dp de
-      alto, `hitSlop` hasta 48 dp, radio 8, contorno `outline` sin elegir; elegido con relleno tonal `chosen`, sin
-      contorno, y un `check` de 18 dp al inicio). `change-type.ts` suma el código corto de cada opción («AIP»,
-      «Aguda», «Cutánea»). Debajo, el nombre completo del elegido; la pregunta y sus opciones siguen en la misma hoja,
-      que deja de tener una lista larga y entra en una pantalla de 360 × 720 dp (los chips con 12 dp de relleno lateral, para que las cinco cutáneas quepan en una fila).
+    - **Color y leyenda (H-a, como lo editó Alina):** el nivel cuenta síntomas (decisión 7). `month-sheet.tsx` lleva el
+      título «El color indica cuántos síntomas registraste» y las filas «Pocos», «Algunos», «Muchos», «Otros síntomas»,
+      «Sin síntomas», «Emergencia» y «Hospital». `day-summary.ts` dice «3 síntomas» en lugar de «dolor 7 de 10». El
+      requisito RF-19 de `docs/01-analisis-de-sistema/03-requisitos-funcionales.md` se actualiza para decir lo mismo.
+    - **Hoja de Perfil (tablero «I2 · ajustado a Material 3» de Alina):** `use-profile-screen.ts` suma `step: 1 | 2`.
+      - El paso 1 es la lista de radios en filas de 48 dp con el nombre completo, en una hoja casi completa, con
+        «Cancelar» / «Continuar».
+      - El paso 2 tiene el recuadro «Nuevo tipo» con el botón de texto «Cambiar», la pregunta, las tres opciones y
+        «Atrás» / «Cambiar tipo». Con «Borrar todo y empezar de cero», la opción y el botón van en rojo y el botón dice
+        «Borrar todo».
+      - Ese botón abre un `Modal` con el diálogo de Material «¿Borrar todo?», con «Cancelar» y «Borrar todo» como
+        botones de texto.
+      - El fondo de la hoja no la cierra.
+      - Se quitan los chips de `change-type.ts` (`shortLabel`) y sus estilos.
 22. **«Periodo» según el alta.** `useLogScreen` lee `sex` con `useProfileState(session.uid())`. Mientras el perfil carga,
     «Periodo» no se muestra.
 
@@ -251,8 +260,11 @@
 - [Espacio de las fotos] → Se guardan en JPEG con calidad 0.7; borrar una lesión o una foto borra el archivo.
 - [Borrar con «Deshacer»] → La lesión queda con `deletedAt` 5 s; si la app se cierra antes, `purge` corre al abrir el
   registro.
-- [Borrar todo es irreversible] → La opción va en rojo, dice «No se puede deshacer.» y no viene marcada; «Confirmar»
-  pide elegir otro tipo. Los campos propios y las otras enfermedades no se borran.
+- [Borrar todo es irreversible] → La opción va en rojo, dice «No se puede deshacer.» y no viene marcada; el botón pasa a
+  rojo con «Borrar todo» y un diálogo pide confirmarlo. Las otras enfermedades y los datos del perfil no se borran.
+- [El color pasa del dolor a la cantidad de síntomas] → Cambia RF-19; se actualiza el requisito en `docs` en la misma
+  tarea, para que la spec y los requisitos no se contradigan. Un día con mucho dolor en un solo campo sale «Pocos»: es lo
+  que eligió Alina.
 - [La tira y el mes con la letra del sistema al máximo (EQ-05)] → Los días se ajustan al ancho y se revisan en el celular
   con la letra al máximo antes de cerrar el grupo.
 

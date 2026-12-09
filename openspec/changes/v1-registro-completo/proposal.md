@@ -21,8 +21,9 @@ mayoría elegiría si tuviera que quedarse con una sola (HU08). Es el grupo G4 d
   - un mes por hoja, hasta 11 meses atrás, con la leyenda;
   - tocar un día lo abre para registrarlo o corregirlo;
   - los días futuros no se pueden elegir.
-- **Color del día (RF-19):** el mismo cálculo y la misma leyenda en los once perfiles: «Bajo» (1–2), «Medio» (3–5),
-  «Alto» (6–10, en rojo), «Otros síntomas», «Sin síntomas» y sin color si no hay registro. Urgencias y hospital llevan su
+- **Color del día (RF-19):** el mismo cálculo y la misma leyenda en los once perfiles, según cuántos síntomas se
+  anotaron: «Pocos» (1–2), «Algunos» (3–4), «Muchos» (5 o más, en rojo), «Otros síntomas», «Sin síntomas» y sin color si
+  no hay registro. La leyenda lo dice: «El color indica cuántos síntomas registraste». Urgencias y hospital llevan su
   propio ícono y no cambian el color.
 - **Campos según el tipo (RF-16, HU07, HU11 en parte):**
   - porfirias agudas: dolor abdominal de 0 a 10, color de la orina y cansancio;
@@ -44,9 +45,10 @@ mayoría elegiría si tuviera que quedarse con una sola (HU08). Es el grupo G4 d
 - **Al guardar:** el anillo de progreso, los textos del botón del prototipo y una hoja con los días registrados, la
   próxima insignia (15, 50, 100 y 365) y, con urgencias u hospital, «Cuídate hoy» con la fila de la tarjeta de urgencias.
   Los estados de subida (`daily-log-sync`) no cambian.
-- **Cambiar el tipo desde Perfil (RF-04, ajuste de la spec `home`):** la hoja pregunta «¿Qué hacemos con lo que ya
-  anotaste?» con «Conservar todo», «Borrar solo lo del tipo anterior» o «Borrar todo», y «Confirmar». El aviso se va solo
-  y la tarjeta ya no queda con «Listo, actualizamos tu tipo.».
+- **Cambiar el tipo desde Perfil (RF-04, ajuste de la spec `home`):** una hoja en dos pasos con el diseño de Material 3
+  de Alina. Primero se elige el tipo; después «¿Qué hacemos con lo que ya anotaste?», con «Conservar todo», «Borrar solo
+  lo de tu tipo anterior» o «Borrar todo y empezar de cero», que pide confirmar en un diálogo. El aviso se va solo y la
+  tarjeta ya no queda con «Listo, actualizamos tu tipo.».
 - **Campos propios (RF-17, RF-18):**
   - se crean con un nombre, de 0 a 10 o de sí o no, para todos los días o solo para el día elegido;
   - vuelven al día siguiente y en otro celular, porque se guardan con la cuenta;

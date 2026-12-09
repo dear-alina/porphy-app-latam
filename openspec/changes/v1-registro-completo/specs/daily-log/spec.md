@@ -171,7 +171,7 @@ Cada marca SHALL decir si está puesta con algo más que el color.
 #### Scenario: Fue a emergencia
 - **GIVEN** un día con «Dolor abdominal» en 4
 - **WHEN** la persona toca «Emergencia u hospital», elige «Fui a emergencia» y guarda
-- **THEN** la marca dice «Emergencia», el día sigue con el color de 4 y lleva el ícono de emergencia
+- **THEN** la marca dice «Emergencia», el día sigue en «Pocos» y lleva el ícono de emergencia
 
 #### Scenario: Se quedó en el hospital
 - **GIVEN** un día con «Fui a emergencia»
@@ -189,43 +189,50 @@ Cada marca SHALL decir si está puesta con algo más que el color.
 - **THEN** no ve «Periodo»
 
 ### Requirement: Color del día
-Cada día SHALL tener uno de estos niveles, con el mismo cálculo y la misma leyenda en los once perfiles (RF-19), según el
-campo de dolor guardado ese día («Dolor abdominal», «Cuánto ardor» o «Dolor en la piel»), aunque sea de un tipo
-anterior de la persona; si el día tiene más de uno, SHALL contar el más alto:
+Cada día SHALL tener uno de estos niveles, con el mismo cálculo y la misma leyenda en los once perfiles (RF-19), según
+cuántos síntomas anotó la persona ese día (opción H-a del lienzo, decidida por Alina el 09-12-2026). Cuenta cada campo de
+síntomas con algo anotado: un valor de 1 a 10 en una escala, «Sí» en un campo de sí o no, o un color o una opción
+elegidos; cuentan los campos del tipo, aunque sean de un tipo anterior de la persona, y sus síntomas propios. No cuentan la
+luz, el ánimo, las marcas ni lo anotado para otras enfermedades:
 - sin color: no hay nada guardado, o no se respondió la pregunta por los síntomas;
 - «Sin síntomas»: la persona eligió «Sin síntomas»;
-- «Otros síntomas»: «Sí, algunos» sin dolor, o con dolor 0;
-- «Bajo»: dolor 1 o 2;
-- «Medio»: dolor de 3 a 5;
-- «Alto»: dolor de 6 a 10, en rojo.
+- «Otros síntomas»: «Sí, algunos» sin ningún síntoma contado (por ejemplo, solo una lesión);
+- «Pocos»: 1 o 2 síntomas;
+- «Algunos»: de 3 a 4 síntomas;
+- «Muchos»: 5 síntomas o más, en rojo.
 
 Un día con emergencia u hospital SHALL llevar además su ícono, distinto por la forma. El nivel SHALL decirse también en
-texto para los lectores de pantalla (RNF-19): la fecha, el valor («dolor 4 de 10», «sin síntomas», «otros síntomas» o
-«sin registrar») y «emergencia» u «hospital» si corresponde.
+texto para los lectores de pantalla (RNF-19): la fecha, la cantidad («1 síntoma», «3 síntomas», «sin síntomas», «otros
+síntomas» o «sin registrar») y «emergencia» u «hospital» si corresponde.
 
 Lo anotado para otras enfermedades SHALL NOT dar color al día: un día con solo otra enfermedad anotada queda sin color.
 Guardar o seguir una lesión SHALL contar el día como registrado; si no tiene otra respuesta, el día sale como «Otros
 síntomas».
 
-#### Scenario: Dolor alto
-- **GIVEN** un día guardado con «Dolor abdominal» en 7
-- **THEN** el día sale en el nivel «Alto», en rojo
+#### Scenario: Muchos síntomas
+- **GIVEN** un día guardado con «Dolor abdominal» en 7, «Color de la orina», «Cansancio» en sí, «Dolor de cabeza» en 4 y
+  «Mareo» (suyo) en sí
+- **THEN** el día sale en el nivel «Muchos», en rojo
 
-#### Scenario: Solo otros síntomas
+#### Scenario: Pocos síntomas
 - **GIVEN** un día guardado con «Sí, algunos» y solo «Cansancio» en sí
+- **THEN** el día sale en el nivel «Pocos»
+
+#### Scenario: Una escala en 0 no cuenta
+- **GIVEN** un día con «Sí, algunos», «Dolor abdominal» en 0 y nada más
 - **THEN** el día sale como «Otros síntomas»
 
 #### Scenario: Mismo cálculo en EPP
-- **GIVEN** una persona con EPP y un día con «Cuánto ardor» en 3
-- **THEN** el día sale en el nivel «Medio»
+- **GIVEN** una persona con EPP y un día con «Cuánto ardor» en 3, «Tiempo hasta el hormigueo» y «Picazón» en sí
+- **THEN** el día sale en el nivel «Algunos»; la luz anotada ese día no cuenta
 
 #### Scenario: Después de cambiar el tipo
-- **GIVEN** un día guardado con «Dolor abdominal» en 7, y la persona pasó de AIP a EPP
-- **THEN** el día sigue en el nivel «Alto», y el lector de pantalla dice «dolor 7 de 10»
+- **GIVEN** un día guardado con «Dolor abdominal» en 7 y «Cansancio» en sí, y la persona pasó de AIP a EPP
+- **THEN** el día sigue en el nivel «Pocos», y el lector de pantalla dice «2 síntomas»
 
 #### Scenario: Lector de pantalla
-- **WHEN** un lector de pantalla pasa por el 3 de diciembre, guardado con dolor 7 y «Fui a emergencia»
-- **THEN** dice la fecha, «dolor 7 de 10» y «emergencia»
+- **WHEN** un lector de pantalla pasa por el 3 de diciembre, guardado con 3 síntomas y «Fui a emergencia»
+- **THEN** dice la fecha, «3 síntomas» y «emergencia»
 
 #### Scenario: Solo otra enfermedad
 - **GIVEN** una persona con «Diabetes» que el 3 de diciembre solo anotó «Sí, algunos» en esa enfermedad
@@ -258,9 +265,9 @@ un anillo por fuera del círculo que no ocupa lugar.
 ### Requirement: Calendario del mes
 El botón del mes SHALL abrir una hoja con el mes del día elegido, la línea «Toca un día para anotarlo o corregirlo», un
 círculo por día con su nivel, las flechas «Mes anterior» y «Mes siguiente» (hasta 11 meses atrás y nunca después del mes
-actual), la leyenda y «Cerrar». La leyenda SHALL empezar con el título «Color: el dolor más alto del día» (opción H-a
-del lienzo), para que se entienda que el nivel es el dolor y no la cantidad de síntomas, y SHALL tener «Bajo», «Medio»,
-«Alto», «Otros síntomas», «Sin síntomas», «Emergencia» y «Hospital», dibujados igual que los días. Tocar un día pasado o de hoy SHALL cerrar la hoja y elegir ese
+actual), la leyenda y «Cerrar». La leyenda SHALL empezar con el título «El color indica cuántos síntomas registraste»
+(opción H-a del lienzo) y SHALL tener «Pocos», «Algunos», «Muchos», «Otros síntomas», «Sin síntomas», «Emergencia» y
+«Hospital», dibujados igual que los días. Tocar un día pasado o de hoy SHALL cerrar la hoja y elegir ese
 día. Los días futuros SHALL verse deshabilitados.
 
 #### Scenario: Abre un día del mes pasado
@@ -280,7 +287,7 @@ SHALL mostrarse «Volver a hoy». Lo escrito y sin guardar en un día SHALL cons
 #### Scenario: Registra un día olvidado
 - **GIVEN** el 1 de diciembre sin registro
 - **WHEN** la persona lo elige, responde «Sí, algunos», pone «Dolor abdominal» en 5 y toca «Guardar»
-- **THEN** el 1 de diciembre queda guardado y sale en el nivel «Medio»
+- **THEN** el 1 de diciembre queda guardado y sale en el nivel «Pocos»
 
 #### Scenario: Corrige un día
 - **GIVEN** el 2 de diciembre guardado con «Dolor abdominal» en 8

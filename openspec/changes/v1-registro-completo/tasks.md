@@ -67,9 +67,10 @@
 - [x] 11.2 La hoja «Cambiar tu tipo» con «¿Qué hacemos con lo que ya anotaste?», sus tres opciones y «Confirmar», y el aviso que se va solo en lugar de la confirmación fija. Verificar con tests de pantalla de los escenarios de la spec `home` (`profile-screen.test.tsx`) y `npm run verify`.
 - [ ] 11.3 Con la OTA, probar en el celular las tres opciones al cambiar el tipo (con una cuenta de prueba para «Borrar todo»), que el aviso se vaya solo y que al volver a Perfil no quede ningún mensaje. Se marca cuando Alina lo confirme.
 
-## 12. Ajustes de la revisión del 09-12-2026
+## 12. Ajustes de la revisión del 09-12-2026 (lienzo, con las ediciones de Alina)
 
 - [x] 12.1 Botón del mes solo con el ícono y la etiqueta «Ver el mes»; los tests que tocan «Mes» pasan a «Ver el mes». Verificar con `log-screen.test.tsx`.
-- [x] 12.2 Título «Color: el dolor más alto del día» encima de la leyenda del mes. Verificar con el test de la leyenda en `log-screen.test.tsx`.
-- [x] 12.3 Hoja «Cambiar tu tipo» con chips de filtro de Material 3 (I2), el nombre completo del elegido y la pregunta a la vista. Verificar con `profile-screen.test.tsx` (chips por código con su nombre accesible, la pregunta junto a los tipos) y en Chrome a 360 × 720 que «Confirmar» y las tres opciones se vean sin desplazar. Al final, un `npm run verify`.
-- [ ] 12.4 Con la OTA, revisar en el celular el botón del mes, la leyenda y la hoja de Perfil. Se marca cuando Alina lo confirme.
+- [x] 12.2 El color del día cuenta síntomas (decisión 7): `dayLevel` y `day-summary.ts` («3 síntomas»), la leyenda con «El color indica cuántos síntomas registraste» y «Pocos», «Algunos», «Muchos», y RF-19 actualizado en `docs/01-analisis-de-sistema/03-requisitos-funcionales.md` (leyendo antes la «Guía de documentación»). Verificar con tests de `day-level`, `day-summary`, la leyenda y la matriz `flows.test.tsx`.
+- [x] 12.3 La hoja «Cambiar tu tipo» en dos pasos del tablero «I2 · ajustado a Material 3»: lista de radios, «Continuar», «Nuevo tipo» con «Cambiar», las tres opciones con sus textos nuevos, «Cambiar tipo» que pasa a rojo y «Borrar todo», el diálogo «¿Borrar todo?» y el fondo que no cierra; se quitan los chips. Verificar con `profile-screen.test.tsx` (los escenarios de la spec `home`) y en Chrome a 360 × 720.
+- [x] 12.4 «Borrar todo» quita también los síntomas y sentimientos propios (`useEraseRecords`). Verificar con `use-erase-records.test.tsx`: no quedan campos propios y las otras enfermedades siguen. Al final, un `npm run verify`.
+- [ ] 12.5 Con la OTA, revisar en el celular el botón del mes, el color y la leyenda, y la hoja de Perfil en dos pasos. Se marca cuando Alina lo confirme.
