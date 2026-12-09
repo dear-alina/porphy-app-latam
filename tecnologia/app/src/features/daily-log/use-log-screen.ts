@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useProfileState } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
 import type { OwnField } from '@/shared/domain/profile';
-import { useToast } from '@/shared/ui/toast';
+import { useSnackbar } from '@/shared/ui/snackbar';
 import { isLogged, type LocalDate } from './daily-entry';
 import { dayHeading } from './calendar';
 import { emptySummary } from './day-summary';
@@ -29,7 +29,7 @@ export function useLogScreen() {
   const [selected, setSelected] = useState<LocalDate>(today);
   const log = useDailyLog(selected);
   const profile = useProfileState(session.current()?.uid ?? null);
-  const toast = useToast();
+  const toast = useSnackbar();
 
   const [monthOpen, setMonthOpen] = useState(false);
   // The sheet «Añadir un síntoma» and where it adds: the porphyria's symptoms, the mood, or another condition.

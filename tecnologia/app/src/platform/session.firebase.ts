@@ -9,11 +9,22 @@ import {
   signInWithEmailLink,
   signOut,
 } from '@react-native-firebase/auth';
+import { clearPersistence, terminate, type Firestore } from '@react-native-firebase/firestore';
 import { GoogleSignin, isCancelledResponse, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin';
 import { randomUUID } from 'expo-crypto';
+import { Directory, Paths } from 'expo-file-system';
+import { reloadAsync } from 'expo-updates';
 import { innerSignInLink } from './email-link';
 import type { KeyValue } from './key-value';
-import { DEVICE_ID_KEY, PENDING_EMAIL_KEY, requireUid, type Session, type SessionUser } from './session';
+import {
+  ACCESS_NOTICE_KEY,
+  DEVICE_ID_KEY,
+  KEPT_ON_DELETE,
+  PENDING_EMAIL_KEY,
+  requireUid,
+  type Session,
+  type SessionUser,
+} from './session';
 
 // Values app.config.ts reads from google-services.json at build time; nothing is hard-coded here.
 export type FirebaseAuthConfig = { linkHost: string; webClientId: string; androidPackage: string };
@@ -25,8 +36,13 @@ function errorCode(error: unknown): string {
 }
 
 // Identity Platform through Firebase Auth on the patient project. Adapted from the English app's
-// gateway (porphy-app, data/session/firebase-session-gateway.ts), without account deletion yet.
-export function createFirebaseSession(kv: KeyValue, config: FirebaseAuthConfig): Session {
+// gateway (porphy-app, data/session/firebase-session-gateway.ts). The account itself is deleted by our own
+// service (AccountService); here only what the phone keeps is emptied.
+export function createFirebaseSession(
+  kv: KeyValue,
+  config: FirebaseAuthConfig,
+  firestore: Firestore,
+): Session {
   // Google is asked for the email only; Firebase needs the ID token, hence the web client id.
   GoogleSignin.configure({ webClientId: config.webClientId, scopes: ['email'] });
   const auth = getAuth();
@@ -108,6 +124,23 @@ export function createFirebaseSession(kv: KeyValue, config: FirebaseAuthConfig):
     async signOut() {
       await GoogleSignin.signOut().catch(() => {});
       await signOut(auth);
+    },
+    async deleteLocalData(notice) {
+      // Each step goes on even if the one before fails: what matters is that nothing of the person stays.
+      await GoogleSignin.signOut().catch(() => {});
+      await signOut(auth).catch(() => {});
+      await terminate(firestore).catch(() => {});
+      await clearPersistence(firestore).catch(() => {});
+      try {
+        const photos = new Directory(Paths.document, 'photos');
+        if (photos.exists) photos.delete();
+      } catch {
+        // A folder that cannot be deleted now is emptied again on the next deletion.
+      }
+      kv.clearAll(KEPT_ON_DELETE);
+      kv.set(ACCESS_NOTICE_KEY, notice);
+      // Firestore cannot be used again after terminate: the app starts clean.
+      await reloadAsync();
     },
   };
 }

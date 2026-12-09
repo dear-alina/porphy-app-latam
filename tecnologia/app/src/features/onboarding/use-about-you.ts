@@ -3,7 +3,7 @@ import { todayLocal } from '@/features/daily-log'; // another feature, only thro
 import { useServices } from '@/platform/use-services';
 import type { Division } from '@/shared/domain/country';
 import type { Sex } from '@/shared/domain/profile';
-import { formatBirthDateInput } from './birth-date';
+import { formatBirthDateInput } from '@/shared/domain/birth-date';
 import type { Role } from './draft';
 import { aboutYouStatus, missingLine } from './missing';
 import { createOnboardingDraftStore } from './onboarding-draft-store';

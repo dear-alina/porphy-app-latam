@@ -76,6 +76,16 @@ export function createExpoCamera(): Camera {
         const file = fileOf(id);
         if (file.exists) file.delete();
       },
+      async bytesOf(id) {
+        const file = fileOf(id);
+        return file.exists ? file.bytes() : null;
+      },
+      async put(id, bytes) {
+        folder().create({ intermediates: true, idempotent: true });
+        const file = fileOf(id);
+        if (!file.exists) file.create();
+        await file.write(bytes);
+      },
     },
   };
 }

@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFieldJump } from '@/shared/ui/field-jump';
-import { Button, Chip, Chips, MissingLine, Note, Question, Segmented, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Button, Chip, Chips, ConnectedButtons, MissingLine, Note, Question, RequiredNote, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
-import { colors, sizes } from '@/shared/ui/theme';
+import { makeStyles, sizes } from '@/shared/ui/theme';
 import { useYourPorphyria } from './use-your-porphyria';
 
 const YES_NOT_YET = [
@@ -45,6 +45,7 @@ const FAMILIES = [
 // Step 2 of the prototype's «details» screen: the porphyria, or the family without a diagnosis, and other
 // conditions. «Continuar» opens the policy and terms sheet.
 export function YourPorphyriaScreen() {
+  const styles = useStyles();
   const vm = useYourPorphyria(); // the only logic the screen knows
   const router = useRouter();
   const yearInput = useRef<TextFieldRef>(null);
@@ -69,25 +70,31 @@ export function YourPorphyriaScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <StepHeader step={2} total={2} title="Tu porfiria" subtitle={subtitle} />
+        <RequiredNote />
 
         <View onLayout={at('diagnosed')} style={styles.field}>
           <Question required>¿Tienes un diagnóstico?</Question>
-          <Segmented label="¿Tienes un diagnóstico?" options={YES_NOT_YET} value={diagnosed} onChange={(v) => vm.setDiagnosed(v === 'yes')} />
+          <ConnectedButtons label="¿Tienes un diagnóstico?" options={YES_NOT_YET} value={diagnosed} onChange={(v) => vm.setDiagnosed(v === 'yes')} />
         </View>
 
         {vm.draft.diagnosed === true && (
           <>
             <View onLayout={at('type')} style={styles.field}>
-              <Question required hint="Si tienes dudas, pregúntale a tu médico.">
-                Tipo de porfiria
-              </Question>
-              <SelectField controlRef={typeField} label="Tipo de porfiria" placeholder="Elige tu tipo" options={TYPES} value={vm.draft.type} onChange={(code) => vm.setType(code as (typeof TYPES)[number]['code'])} />
+              <SelectField
+                controlRef={typeField}
+                required
+                label="Tipo de porfiria"
+                placeholder="Elige tu tipo"
+                supporting="Si tienes dudas, pregúntale a tu médico."
+                options={TYPES}
+                value={vm.draft.type}
+                onChange={(code) => vm.setType(code as (typeof TYPES)[number]['code'])}
+              />
             </View>
             <View onLayout={at('year')} style={styles.field}>
-              <Question required>Año del diagnóstico</Question>
               <View style={styles.yearRow}>
                 <View style={styles.year}>
-                  <TextField inputRef={yearInput} label="Año del diagnóstico" value={vm.draft.year} onChangeText={vm.setYear} keyboardType="number-pad" maxLength={4} placeholder="Año" editable={!vm.draft.yearUnknown} />
+                  <TextField inputRef={yearInput} required label="Año del diagnóstico" value={vm.draft.year} onChangeText={vm.setYear} keyboardType="number-pad" maxLength={4} placeholder="Año" editable={!vm.draft.yearUnknown} />
                 </View>
                 <Chip label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
               </View>
@@ -106,7 +113,7 @@ export function YourPorphyriaScreen() {
             <Question required hint="Cuando tengas el diagnóstico, actualízalo en Mi perfil.">
               ¿Cómo son tus síntomas?
             </Question>
-            <Segmented label="¿Cómo son tus síntomas?" options={FAMILIES} value={vm.draft.family} onChange={vm.setFamily} />
+            <ConnectedButtons label="¿Cómo son tus síntomas?" options={FAMILIES} value={vm.draft.family} onChange={vm.setFamily} />
             <Note>Verás información general. No es un diagnóstico.</Note>
           </View>
         )}
@@ -116,7 +123,7 @@ export function YourPorphyriaScreen() {
             <Question optional hint="Salen en tu tarjeta de urgencias.">
               ¿Tienes otras enfermedades?
             </Question>
-            <Segmented label="¿Tienes otras enfermedades?" options={YES_NO} value={others} onChange={(v) => vm.setHasOtherConditions(v === 'yes')} />
+            <ConnectedButtons label="¿Tienes otras enfermedades?" options={YES_NO} value={others} onChange={(v) => vm.setHasOtherConditions(v === 'yes')} />
             {vm.draft.hasOtherConditions &&
               vm.conditions.map((name, i) => (
                 <TextField key={i} label={`Enfermedad ${i + 1}`} value={name} onChangeText={(t) => vm.setCondition(i, t)} placeholder="Por ejemplo, asma" />
@@ -150,12 +157,12 @@ export function YourPorphyriaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
   field: { gap: 8 },
   yearRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  year: { width: 110 },
+  year: { flex: 1 },
   actions: { flexDirection: 'row', gap: 8 },
   action: { flex: 1 },
-});
+}));

@@ -14,6 +14,9 @@ export function createMmkvKeyValue(id = 'porphyapp'): KeyValue {
     remove(key) {
       storage.remove(key);
     },
+    clearAll(keep) {
+      for (const key of storage.getAllKeys()) if (!keep.includes(key)) storage.remove(key);
+    },
     subscribe(key, listener) {
       const sub = storage.addOnValueChangedListener((changed) => {
         if (changed === key) listener();

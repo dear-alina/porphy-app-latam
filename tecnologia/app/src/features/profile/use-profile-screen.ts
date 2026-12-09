@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { createPatientProfileStore, createProfileStore, useProfileState } from '@/features/access-profile';
 import { useEraseRecords, type EraseChoice } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
-import { profileTypeOf, type PorphyriaType } from '@/shared/domain/profile';
-import { useToast } from '@/shared/ui/toast';
+import { profileTypeOf, type PatientProfile, type PorphyriaType } from '@/shared/domain/profile';
+import { useSnackbar } from '@/shared/ui/snackbar';
 import { TYPE_GROUPS, choiceLabel, porphyriaFor } from './change-type';
 import { typeLabel } from './type-label';
 
@@ -29,12 +29,26 @@ const DONE: Record<EraseChoice, string> = {
   all: 'Tipo cambiado · se borró lo anotado',
 };
 
-// The «Perfil» tab: the name, the type card with «Cambiar», and signing out. The rest of the profile
-// editing arrives with G5.
+export type PanelName = 'about' | 'health' | 'emergency';
+
+// What each panel's ViewModel gets: the saved profile, whether it is the one being edited, and whether
+// another one is (one panel at a time).
+export type PanelArgs = {
+  readonly profile: PatientProfile;
+  readonly uid: string;
+  readonly editing: boolean;
+  readonly locked: boolean;
+  readonly open: () => void;
+  readonly close: () => void;
+};
+
+// «Mi perfil»: four panels in order (Sobre mí, Mi salud, Para urgencias, App y cuenta), one being edited at
+// a time, and the sheet «Cambiar tu tipo» opened from «Mi salud».
 export function useProfileScreen() {
   const { session, localDb, keyValue } = useServices();
   const uid = session.current()?.uid ?? null;
   const state = useProfileState(uid);
+  const [editing, setEditing] = useState<PanelName | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
@@ -43,7 +57,7 @@ export function useProfileScreen() {
   const [choice, setChoice] = useState<EraseChoice>('keep');
   const [busy, setBusy] = useState(false);
   const erase = useEraseRecords();
-  const toast = useToast(); // the confirmation leaves by itself: coming back to Perfil shows only the type
+  const toast = useSnackbar(); // the confirmation leaves by itself: coming back to Perfil shows only the type
   const profile = state.status === 'ready' || state.status === 'terms-outdated' ? state.profile : null;
   const current = profile ? profileTypeOf(profile.porphyria) : null;
 
@@ -65,7 +79,23 @@ export function useProfileScreen() {
     }
   };
 
+  const panel = (name: PanelName) =>
+    profile && uid
+      ? {
+          profile,
+          uid,
+          editing: editing === name,
+          locked: editing !== null && editing !== name,
+          open: () => setEditing((now) => now ?? name),
+          close: () => setEditing((now) => (now === name ? null : now)),
+        }
+      : null;
+
   return {
+    about: panel('about'),
+    health: panel('health'),
+    emergency: panel('emergency'),
+    account: profile && uid ? { profile, uid } : null,
     name: profile ? `${profile.givenNames} ${profile.familyNames}`.trim() : null,
     type: profile ? typeLabel(profile.porphyria) : null,
     signingOut,
@@ -121,3 +151,5 @@ export function useProfileScreen() {
     },
   };
 }
+
+export type ProfileScreenViewModel = ReturnType<typeof useProfileScreen>;

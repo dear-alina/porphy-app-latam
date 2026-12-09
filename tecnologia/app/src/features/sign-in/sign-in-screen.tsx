@@ -1,16 +1,18 @@
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Note, Question, TextField } from '@/shared/ui/form';
 import { GoogleButton } from '@/shared/ui/google-button';
 import { Porphy } from '@/shared/ui/porphy';
-import { colors, fonts, sizes, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, sizes, useTheme } from '@/shared/ui/theme';
 import { useSignIn } from './use-sign-in';
 
 // The prototype's «auth» screen, adapted: Porphy instead of a logo, a real email instead of the demo
 // account, and Google only (Android).
 export function SignInScreen() {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const vm = useSignIn(); // the only logic the screen knows
   const busy = vm.busy !== null;
 
@@ -101,7 +103,7 @@ export function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 28, paddingBottom: 24, gap: 24 },
   brand: { alignItems: 'center', gap: 4 },
@@ -115,4 +117,4 @@ const styles = StyleSheet.create({
   reassureText: { flexShrink: 1 },
   legal: { ...type.hint, textAlign: 'center' },
   legalLink: { fontFamily: fonts.bodySemi, color: colors.link },
-});
+}));

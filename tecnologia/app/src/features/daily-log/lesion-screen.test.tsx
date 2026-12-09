@@ -281,6 +281,106 @@ describe('skin lesions on the log', () => {
     });
   });
 
+  describe('photos in the cloud (spec photo-backup)', () => {
+    const consented = (s: MemoryServices) => {
+      const path = `patients/${UID}`;
+      s.localDb.seed(path, { ...(s.localDb.peek(path) as object), photoConsent: { version: 'fotos-2026-12', at: 1 } });
+    };
+    async function takePhoto(s: MemoryServices) {
+      seedLesion(s, lesion({}));
+      await renderLog(s);
+      await press(/^Antebrazos/);
+      await press('Añadir la foto de hoy');
+      await flush();
+      await press('Tomar foto');
+      await flush();
+    }
+
+    it('Sin consentimiento de fotos: the photo stays on the phone, with the first-photo notice', async () => {
+      const s = services('CEP');
+      await takePhoto(s);
+      expect(screen.getByText('Las fotos se guardan solo en este celular. Si cambias de celular, no vienen contigo.')).toBeTruthy();
+      expect(s.photoBackup.cloud.size).toBe(0);
+      const [saved] = await lesions(s);
+      expect(saved.photos).toEqual([{ id: 'photo-1', date: '2026-12-04' }]);
+    });
+
+    it('with the consent the photo goes up encrypted, is marked inCloud, and the notice does not say «solo en este celular»', async () => {
+      const s = services('CEP');
+      consented(s);
+      await takePhoto(s);
+      expect(screen.queryByText(/solo en este celular/)).toBeNull();
+      expect(screen.getByText('Foto guardada en la app, no en tu galería')).toBeTruthy();
+      expect([...s.photoBackup.cloud.keys()]).toEqual(['photo-1']);
+      const [saved] = await lesions(s);
+      expect(saved.photos).toEqual([{ id: 'photo-1', date: '2026-12-04', inCloud: true }]);
+    });
+
+    it('Sin red: the photo shows at once and goes up when the connection comes back', async () => {
+      const s = services('CEP');
+      consented(s);
+      s.photoBackup.goOffline();
+      await takePhoto(s);
+      expect(screen.getByLabelText(/^Foto del (hoy|4 dic)$/)).toBeTruthy();
+      expect(s.photoBackup.cloud.size).toBe(0);
+      expect(s.keyValue.get('photos.pending')).toEqual([{ op: 'upload', id: 'photo-1' }]);
+      s.photoBackup.goOnline();
+      await act(async () => s.localDb.goOnline());
+      await flush();
+      expect([...s.photoBackup.cloud.keys()]).toEqual(['photo-1']);
+      expect(s.keyValue.get('photos.pending')).toEqual([]);
+    });
+
+    it('Cambia de celular: a photo with a copy comes down, with «Cargando foto» meanwhile', async () => {
+      const s = services('CEP');
+      consented(s);
+      const id = await s.camera.files.save('memory://x');
+      await s.photoBackup.ensureKey();
+      await s.photoBackup.upload(id);
+      s.camera.files.remove(id); // the new phone does not have it
+      seedLesion(s, lesion({ photos: [{ id, date: '2026-12-02', inCloud: true }] }));
+      await renderLog(s);
+      await press(/^Antebrazos/);
+      await flush();
+      expect(s.camera.files.uriOf(id)).not.toBeNull();
+      expect(screen.getByLabelText('Foto del 2 dic')).toBeTruthy();
+    });
+
+    it('without a copy it still says «Foto en otro celular»', async () => {
+      const s = services('CEP');
+      consented(s);
+      seedLesion(s, lesion({ photos: [{ id: 'gone', date: '2026-12-02' }] }));
+      await renderLog(s);
+      await press(/^Antebrazos/);
+      await flush();
+      expect(screen.getByLabelText('Foto del 2 dic, en otro celular')).toBeTruthy();
+    });
+
+    it('Borra una foto con copia: after «Deshacer» had its time, it goes from the phone and the cloud', async () => {
+      jest.useFakeTimers();
+      try {
+        const s = services('CEP');
+        consented(s);
+        s.keyValue.set('photos.noticeSeen', true);
+        const id = await s.camera.files.save('memory://x');
+        await s.photoBackup.ensureKey();
+        await s.photoBackup.upload(id);
+        seedLesion(s, lesion({ photos: [{ id, date: '2026-12-02', inCloud: true }] }));
+        await renderLog(s);
+        await press(/^Antebrazos/);
+        await press('Foto del 2 dic');
+        await pressText('Borrar esta foto');
+        await pressText('Borrar');
+        await act(async () => jest.advanceTimersByTime(5000));
+        await flush();
+        expect(s.camera.files.uriOf(id)).toBeNull();
+        expect(s.photoBackup.cloud.size).toBe(0);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
   describe('closed lesions', () => {
     const closed = (over: Partial<Lesion> = {}) =>
       lesion({

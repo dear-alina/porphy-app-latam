@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
+import { ColorPicker } from '@/shared/ui/color-picker';
 import { TextField } from '@/shared/ui/form';
-import { colors, fonts, radii, type } from '@/shared/ui/theme';
 import type { ConditionColor } from './use-log-screen';
 
 // «Añadir una enfermedad» (LOG-V2 openAddCondition): a name and one of six colors, each with its name.
@@ -35,29 +34,8 @@ export function AddConditionSheet({
         </>
       }
     >
-      <TextField label="Nombre de la enfermedad" placeholder="Nombre de la enfermedad" value={name} onChangeText={setName} autoFocus />
-      <Text style={styles.q}>Color</Text>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Color" style={styles.swatches}>
-        {colorsList.map((c) => {
-          const on = c.id === color;
-          return (
-            <Pressable key={c.id} accessibilityRole="radio" accessibilityLabel={c.label} accessibilityState={{ selected: on }} onPress={() => setColor(c.id)} style={[styles.swatch, on && styles.swatchOn]}>
-              <View style={[styles.dot, { backgroundColor: c.dot }]} />
-              <Text style={[styles.swatchText, on && styles.swatchTextOn]}>{c.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TextField label="Nombre de la enfermedad" value={name} onChangeText={setName} autoFocus />
+      <ColorPicker label="Color" options={colorsList} value={color} onChange={setColor} />
     </BottomSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  q: { ...type.question, marginTop: 8 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  swatch: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, borderWidth: 1.5, borderColor: colors.line, borderRadius: radii.pill, paddingHorizontal: 12 },
-  swatchOn: { borderColor: colors.primary, backgroundColor: colors.soft },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  swatchText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
-  swatchTextOn: { color: colors.primary },
-});

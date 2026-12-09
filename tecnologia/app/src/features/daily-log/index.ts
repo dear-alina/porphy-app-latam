@@ -5,3 +5,8 @@ export { todayLocal } from './today';
 export { useDailyLog, type DailyLogViewModel } from './use-daily-log';
 export { useEraseRecords, type EraseChoice } from './use-erase-records';
 export { useLoggedCount } from './use-logged-count';
+export { CONDITION_COLORS, PORPHYRIA_DOT, conditionId, conditionName, dotOf, nextColor, type Condition, type ConditionColor } from './condition';
+export { useConditions } from './use-conditions';
+export { useLastHospitalStay } from './use-last-hospital-stay';
+export { hasPhotoConsent, usePhotoBackup } from './use-photo-backup';
+export { useLesions } from './use-lesions';

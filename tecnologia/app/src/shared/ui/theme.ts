@@ -1,28 +1,46 @@
-import type { TextStyle, ViewStyle } from 'react-native';
+import { createContext, createElement, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { StyleSheet, useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
+import type { KeyValue } from '@/platform/key-value';
 
-// The look of the approved prototype (concept-narrative.html, decision of 03-12-2026): UPA indigo,
-// Josefin Sans for titles and buttons, Inter for the rest, and the prototype's exact sizes. Each change
-// adds only the tokens its screens use. Text always follows the phone's font size setting (RNF-19).
-export const colors = {
-  // Brand
-  primary: '#352A6F', // indigo: primary buttons, chosen controls
-  primaryPressed: '#221B47',
-  link: '#63499F', // violet: links and text actions
-  lilac: '#A79BCB',
+// The look of the approved prototype (concept-narrative.html, decision of 03-12-2026) with Material 3 since
+// 09-12-2026: UPA indigo, Josefin Sans for titles and buttons, Inter for the rest, and the app's own corners
+// (12 fields and buttons, 16 cards, 28 sheets and dialogs, pill chips). Two palettes with the same keys, light
+// and dark; each key is named for its use, and the Material 3 roles are keys too (decision 4). Text always
+// follows the phone's font size setting (RNF-19).
+export const lightColors = {
+  // Material 3 roles
+  surface: '#FFFFFF', // screens
+  logSurface: '#FBFAF6', // the log's warm paper (LOG-V2)
+  scrim: 'rgba(20,16,40,0.32)', // behind sheets and dialogs (M3: 32 %)
+  surfaceContainerLow: '#F5F4FA', // sheets
+  surfaceContainer: '#EFEDF7', // tab bar, menus
+  surfaceContainerHigh: '#EAE7F5', // dialogs
+  onSurface: '#14121F',
+  onSurfaceVariant: '#424362',
+  outline: '#827C95', // outlines of controls you can tap, 3:1 also on dialogs
+  outlineVariant: '#E7E5F0', // dividers, card outlines
+  primary: '#352A6F', // indigo: filled buttons, chosen controls, switches, field errors
   onPrimary: '#FFFFFF',
-  // Surfaces
-  surface: '#FFFFFF',
+  secondaryContainer: '#E0DBF2', // the tab pill, a chosen chip
+  onSecondaryContainer: '#221B47',
+  error: '#9C172D', // only what deletes
+  onError: '#FFFFFF',
+  inverseSurface: '#221B47', // snackbar, tooltip
+  inverseOnSurface: '#F2F0FA',
+  inversePrimary: '#C4B8F0', // the snackbar's action
+  link: '#63499F', // violet: text buttons
+  // The app's own names, kept so each screen reads the same as before
+  primaryPressed: '#221B47',
+  lilac: '#A79BCB',
   lavender: '#E6E3F2',
   chosen: '#EAE7F5',
   soft: '#F5F4FA',
-  // Text
   title: '#221B47',
   text: '#14121F',
   text2: '#424362',
   muted: '#6E6585',
-  // Lines
   line: '#E7E5F0', // cards and dividers
-  border: '#8F8AA0', // outlines of controls you can tap
+  border: '#827C95', // outlines of controls you can tap
   // Today's light (D189): the UV scale of the strip and its legend, and the caution of an old reading.
   uvLow: '#8FAE7E',
   uvMid: '#E2B33C',
@@ -49,14 +67,85 @@ export const colors = {
   calHighEdge: '#9C172D',
   calOther: '#E6E3F2',
   calClearEdge: '#8C86A0',
+  calFuture: '#C9C6D2', // the number of a day still to come
   lineStrong: '#D9D6E2',
   // The 0–10 scale fills up to the chosen number with the step of its level.
   scaleLow: '#FFEAB4',
   scaleMid: '#FFA505',
   scaleHigh: '#9C172D',
+  successSoft: '#E3F3EA', // a lesion that is better
+  successInk: '#1F6B43',
   crimson: '#9C172D', // ER, hospital and the period mark; «Borrar»
   dangerSoft: '#FBE6E9',
   toast: '#221B47',
+};
+
+export type Colors = typeof lightColors;
+
+// The dark palette approved on the canvas (boards F and M5): surfaces told apart by tone, never by shadow.
+export const darkColors: Colors = {
+  surface: '#14121F',
+  logSurface: '#14121F',
+  scrim: 'rgba(0,0,0,0.5)',
+  surfaceContainerLow: '#1E1A33',
+  surfaceContainer: '#231E3B',
+  surfaceContainerHigh: '#2A2447',
+  onSurface: '#ECEAF5',
+  onSurfaceVariant: '#CFCAE3',
+  outline: '#7A7399',
+  outlineVariant: '#2E2850',
+  primary: '#A79BCB',
+  onPrimary: '#14121F',
+  secondaryContainer: '#3A3366',
+  onSecondaryContainer: '#F2F0FA',
+  error: '#F08A9B',
+  onError: '#14121F',
+  inverseSurface: '#ECEAF5',
+  inverseOnSurface: '#221B47',
+  inversePrimary: '#352A6F',
+  link: '#C4B8F0',
+  primaryPressed: '#C4B8F0',
+  lilac: '#A79BCB',
+  lavender: '#2E2850',
+  chosen: '#2E2850',
+  soft: '#1E1A33',
+  title: '#F2F0FA',
+  text: '#ECEAF5',
+  text2: '#CFCAE3',
+  muted: '#A9A3C2',
+  line: '#2E2850',
+  border: '#7A7399',
+  uvLow: '#8FAE7E',
+  uvMid: '#E2B33C',
+  uvHigh: '#E0705A',
+  uvLowSoft: '#22301C',
+  uvMidSoft: '#3A3010',
+  uvHighSoft: '#3D1C16',
+  nightSoft: '#231E3B',
+  uvLowInk: '#B9D9A8',
+  uvMidInk: '#F0CD6E',
+  uvHighInk: '#F4A08E',
+  caution: '#F0CD6E',
+  calLow: '#4A3D12',
+  calLowInk: '#FFE08A',
+  calMid: '#5A3A0A',
+  calMidInk: '#FFC56B',
+  calMidEdge: '#E0A030',
+  calHigh: '#4A1A24',
+  calHighInk: '#FF9EAE',
+  calHighEdge: '#FF9EAE',
+  calOther: '#2E2850',
+  calClearEdge: '#8C86A0',
+  calFuture: '#5A5480',
+  lineStrong: '#3A3460',
+  scaleLow: '#8A7428',
+  scaleMid: '#E0A030',
+  scaleHigh: '#FF9EAE',
+  successSoft: '#1C3328',
+  successInk: '#9FD9B8',
+  crimson: '#F08A9B',
+  dangerSoft: '#4A1A24',
+  toast: '#ECEAF5',
 };
 
 export const fonts = {
@@ -68,39 +157,113 @@ export const fonts = {
   bodyBold: 'Inter_700Bold',
 };
 
-// Type roles of the prototype (size / line height in px).
-export const type = {
-  title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 33, color: colors.title },
-  screenTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 29, color: colors.title },
-  brand: { fontFamily: fonts.display, fontSize: 21, lineHeight: 25, color: colors.title },
-  sheetTitle: { fontFamily: fonts.display, fontSize: 18, lineHeight: 23, color: colors.title },
-  section: { fontFamily: fonts.displayBold, fontSize: 12, lineHeight: 17, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.muted },
-  button: { fontFamily: fonts.displayBold, fontSize: 14, lineHeight: 17 },
-  subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: colors.text2 },
-  question: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.title },
-  body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
-  control: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: colors.text },
-  hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
-  caption: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.muted },
-} satisfies Record<string, TextStyle>;
+// Type roles of the prototype (size / line height in px), with the palette's colors.
+export function makeType(c: Colors) {
+  return {
+    title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 33, color: c.title },
+    screenTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 29, color: c.title },
+    brand: { fontFamily: fonts.display, fontSize: 21, lineHeight: 25, color: c.title },
+    sheetTitle: { fontFamily: fonts.display, fontSize: 18, lineHeight: 23, color: c.title },
+    section: { fontFamily: fonts.displayBold, fontSize: 12, lineHeight: 17, letterSpacing: 1.4, textTransform: 'uppercase', color: c.muted },
+    button: { fontFamily: fonts.displayBold, fontSize: 14, lineHeight: 17 },
+    subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: c.text2 },
+    question: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: c.title },
+    body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: c.text },
+    control: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 17, color: c.text },
+    hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: c.muted },
+    caption: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: c.muted },
+  } satisfies Record<string, TextStyle>;
+}
 
-export const radii = { control: 12, card: 16, pill: 999 };
+export type TypeRoles = ReturnType<typeof makeType>;
 
-export const sizes = { button: 44, sheetButton: 48, field: 48, roleCard: 56, screenPadding: 20 };
+export const radii = { control: 12, card: 16, sheet: 28, pill: 999 };
 
-export const shadow = {
-  primary: {
-    shadowColor: '#352A6F',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  sheet: {
-    shadowColor: '#20162E',
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    elevation: 12,
-  },
-} satisfies Record<string, ViewStyle>;
+// Material 3 sizes: 48 dp touch targets everywhere, 40 dp visible buttons, 56 dp fields and list items.
+export const sizes = { button: 40, touch: 48, sheetButton: 48, field: 56, listItem: 56, roleCard: 56, screenPadding: 20 };
+
+// Only the light sheets keep a soft shadow; in dark, surfaces are told apart by tone. The filled button has none.
+function makeShadow(scheme: Scheme) {
+  return {
+    sheet:
+      scheme === 'dark'
+        ? ({} as ViewStyle)
+        : ({
+            shadowColor: '#20162E',
+            shadowOffset: { width: 0, height: -8 },
+            shadowOpacity: 0.16,
+            shadowRadius: 14,
+            elevation: 12,
+          } satisfies ViewStyle),
+  };
+}
+
+export type Scheme = 'light' | 'dark';
+export type Appearance = 'system' | 'light' | 'dark';
+export const APPEARANCE_KEY = 'appearance';
+
+export type Theme = { scheme: Scheme; colors: Colors; type: TypeRoles; shadow: ReturnType<typeof makeShadow> };
+
+const buildTheme = (scheme: Scheme): Theme => {
+  const colors = scheme === 'dark' ? darkColors : lightColors;
+  return { scheme, colors, type: makeType(colors), shadow: makeShadow(scheme) };
+};
+export const lightTheme = buildTheme('light');
+export const darkTheme = buildTheme('dark');
+
+// «Sistema» follows the phone; «Claro» and «Oscuro» win over it.
+export function resolveScheme(choice: Appearance, system: string | null | undefined): Scheme {
+  if (choice === 'light' || choice === 'dark') return choice;
+  return system === 'dark' ? 'dark' : 'light';
+}
+
+type ThemeContextValue = { theme: Theme; appearance: Appearance; setAppearance: (next: Appearance) => void };
+
+// Without a provider (a component tested alone), the light theme and a choice that changes nothing.
+const ThemeContext = createContext<ThemeContextValue>({ theme: lightTheme, appearance: 'system', setAppearance: () => {} });
+
+const isAppearance = (value: unknown): value is Appearance => value === 'system' || value === 'light' || value === 'dark';
+
+// Reads and keeps the choice in the phone's KeyValue, so the first screen already comes out in its mode.
+export function ThemeProvider({ keyValue, children }: { keyValue: KeyValue; children: ReactNode }) {
+  const system = useColorScheme();
+  const subscribe = useCallback((listener: () => void) => keyValue.subscribe(APPEARANCE_KEY, listener), [keyValue]);
+  const stored = useSyncExternalStore(subscribe, () => keyValue.get<string>(APPEARANCE_KEY));
+  const appearance: Appearance = isAppearance(stored) ? stored : 'system';
+  const scheme = resolveScheme(appearance, system);
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme: scheme === 'dark' ? darkTheme : lightTheme,
+      appearance,
+      setAppearance: (next) => keyValue.set(APPEARANCE_KEY, next),
+    }),
+    [scheme, appearance, keyValue],
+  );
+  return createElement(ThemeContext.Provider, { value }, children);
+}
+
+export function useTheme(): Theme {
+  return useContext(ThemeContext).theme;
+}
+
+export function useAppearance(): [Appearance, (next: Appearance) => void] {
+  const { appearance, setAppearance } = useContext(ThemeContext);
+  return [appearance, setAppearance];
+}
+
+// StyleSheet.create once per theme: `const useStyles = makeStyles((t) => ({ … }))`, then `useStyles()` inside
+// the component.
+// The same constraint as StyleSheet.create, so 'row' stays 'row' and not a plain string.
+type Styles = Parameters<typeof StyleSheet.create>[0];
+export function makeStyles<T extends Styles>(build: (theme: Theme) => T & Styles): () => Readonly<T> {
+  const cache = new Map<Scheme, Readonly<T>>();
+  return function useStyles() {
+    const theme = useTheme();
+    let styles = cache.get(theme.scheme);
+    if (!styles) {
+      styles = StyleSheet.create(build(theme));
+      cache.set(theme.scheme, styles);
+    }
+    return styles;
+  };
+}

@@ -1,6 +1,16 @@
 import type { KeyValue } from './key-value';
 import { createMemoryKeyValue } from './key-value.memory';
-import { PENDING_EMAIL_KEY, requireUid, type SendLinkOutcome, type Session, type SessionUser, type SignInOutcome } from './session';
+import {
+  ACCESS_NOTICE_KEY,
+  KEPT_ON_DELETE,
+  PENDING_EMAIL_KEY,
+  requireUid,
+  type LocalDataNotice,
+  type SendLinkOutcome,
+  type Session,
+  type SessionUser,
+  type SignInOutcome,
+} from './session';
 
 // The double of the session, for tests, the web preview and Expo Go. Each next* call programs the
 // outcome of the following attempt; otherwise every attempt succeeds.
@@ -11,10 +21,20 @@ export type MemorySession = Session & {
   readonly sentTo: string[];
   // Every link completeEmailLink received, as it arrived.
   readonly completedWith: string[];
+  // Every notice deleteLocalData received.
+  readonly deletedWith: LocalDataNotice[];
 };
 
 export function createMemorySession(
-  opts: { keyValue?: KeyValue; signedIn?: boolean; uid?: string; email?: string; deviceId?: string } = {},
+  opts: {
+    keyValue?: KeyValue;
+    signedIn?: boolean;
+    uid?: string;
+    email?: string;
+    deviceId?: string;
+    // Empties the other doubles (the documents and the photos), as the adapter empties the Firestore cache.
+    onDeleteLocalData?: () => void;
+  } = {},
 ): MemorySession {
   const kv = opts.keyValue ?? createMemoryKeyValue();
   const uid = opts.uid ?? 'synthetic-patient-01';
@@ -24,6 +44,7 @@ export function createMemorySession(
   const listeners = new Set<() => void>();
   const sentTo: string[] = [];
   const completedWith: string[] = [];
+  const deletedWith: LocalDataNotice[] = [];
   let google: SignInOutcome | null = null;
   let send: SendLinkOutcome | null = null;
   let complete: SignInOutcome | null = null;
@@ -76,10 +97,18 @@ export function createMemorySession(
     async signOut() {
       setUser(null);
     },
+    async deleteLocalData(notice) {
+      deletedWith.push(notice);
+      setUser(null);
+      opts.onDeleteLocalData?.();
+      kv.clearAll(KEPT_ON_DELETE);
+      kv.set(ACCESS_NOTICE_KEY, notice);
+    },
     nextGoogle: (outcome) => (google = outcome),
     nextSend: (outcome) => (send = outcome),
     nextComplete: (outcome) => (complete = outcome),
     sentTo,
     completedWith,
+    deletedWith,
   };
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useServices } from '@/platform/use-services';
 import { shortDayLabel } from '@/shared/domain/date-label';
 import type { LesionWords } from '@/shared/domain/profile';
-import type { ToastAction } from '@/shared/ui/toast';
+import type { SnackbarAction } from '@/shared/ui/snackbar';
 import type { FieldValue, LocalDate } from './daily-entry';
 import {
   capitalWord,
@@ -20,8 +20,10 @@ import {
   type Compared,
   type Duration,
   type Lesion,
+  type LesionPhoto,
 } from './lesion';
 import { useLesions } from './use-lesions';
+import { usePhotoBackup } from './use-photo-backup';
 
 const NOTICE_KEY = 'photos.noticeSeen';
 const UNDO_MS = 5000;
@@ -29,8 +31,9 @@ const NEW = 'new'; // the viewer showing the photos of the lesion being created
 
 type CaptureTarget = { kind: 'new' } | { kind: 'lesion'; id: string };
 
-// A photo as the screen draws it: its file on this phone, or null when it was taken on another phone.
-export type PhotoView = { id: string; date: LocalDate; dateText: string; uri: string | null; isToday: boolean };
+// A photo as the screen draws it: its file on this phone, or null when it is not here. `loading`: it is being
+// brought from the cloud («Cargando foto»); otherwise a missing one reads «Foto en otro celular».
+export type PhotoView = { id: string; date: LocalDate; dateText: string; uri: string | null; isToday: boolean; loading: boolean };
 
 // Everything about the skin lesions on the log (RF-14, RF-22, RF-23): the open ones of the chosen day, the
 // new-lesion sheet, the follow-up sheet, the camera and the photo viewer. Part of the log's ViewModel.
@@ -40,12 +43,15 @@ export function useLesionLog(args: {
   words: LesionWords | null;
   values: Readonly<Record<string, FieldValue>>;
   saveDayQuietly: () => boolean; // true when the day was saved for the first time
-  toast: { show: (text: string, action?: ToastAction | null) => void };
+  toast: { show: (text: string, action?: SnackbarAction | null) => void };
   onFirstSave: (date: LocalDate) => void;
 }) {
   const { selected, today, words, values, saveDayQuietly, toast, onFirstSave } = args;
   const { camera, keyValue, clock } = useServices();
   const { store, lesions } = useLesions();
+  const backup = usePhotoBackup();
+  // Photos asked to the cloud: 'loading' while they come, 'done' afterwards (found or not), so each is asked once.
+  const [fetched, setFetched] = useState<ReadonlyMap<string, 'loading' | 'done'>>(new Map());
   const [newOpen, setNewOpen] = useState(false);
   const [pending, setPending] = useState<readonly string[]>([]); // photos of the lesion being created
   const [openId, setOpenId] = useState<string | null>(null);
@@ -57,7 +63,10 @@ export function useLesionLog(args: {
 
   const all = lesions ?? [];
   const purge = (lesion: Lesion) => {
-    for (const p of lesion.photos) camera.files.remove(p.id);
+    for (const p of lesion.photos) {
+      camera.files.remove(p.id);
+      backup.photoRemoved(p);
+    }
     store.purge(lesion);
   };
   // A lesion deleted while the app was closed, past its «Deshacer», is purged when the log opens.
@@ -75,6 +84,7 @@ export function useLesionLog(args: {
     dateText: shortDayLabel(p.date, today),
     uri: camera.files.uriOf(p.id),
     isToday: p.date === selected,
+    loading: fetched.get(p.id) === 'loading',
   });
 
   const noun = words?.noun ?? 'lesión';
@@ -84,9 +94,10 @@ export function useLesionLog(args: {
     return first;
   };
 
-  // The first photo ever says where photos live; the next ones say they are not in the gallery.
+  // The first photo ever says where photos live, when they do not go to the cloud; the next ones say they
+  // are not in the gallery.
   const photoSaved = () => {
-    if (keyValue.get<boolean>(NOTICE_KEY) !== true) {
+    if (!backup.consented && keyValue.get<boolean>(NOTICE_KEY) !== true) {
       keyValue.set(NOTICE_KEY, true);
       toast.show('Las fotos se guardan solo en este celular. Si cambias de celular, no vienen contigo.');
     } else toast.show('Foto guardada en la app, no en tu galería');
@@ -114,6 +125,19 @@ export function useLesionLog(args: {
 
   const open = openId ? all.find((l) => l.id === openId && l.deletedAt === null) ?? null : null;
   const viewing = viewer ? all.find((l) => l.id === viewer.lesionId) ?? null : null;
+
+  // Opening a lesion whose photos are not on this phone brings the ones with a copy in the cloud.
+  const shown = [open, viewing, closedOne].flatMap((l) => l?.photos ?? []);
+  const toBring = shown.filter((p) => p.inCloud && backup.consented && !camera.files.uriOf(p.id) && !fetched.has(p.id));
+  useEffect(() => {
+    const mark = (id: string, state: 'loading' | 'done') => setFetched((m) => new Map(m).set(id, state));
+    for (const p of toBring) {
+      void Promise.resolve()
+        .then(() => mark(p.id, 'loading'))
+        .then(() => backup.download(p))
+        .finally(() => mark(p.id, 'done'));
+    }
+  }, [toBring.map((p) => p.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps -- only when other photos are missing
   const light = values['light-minutes'];
   const sunToday = typeof light === 'number' && light > 0;
   const defaultCause = !sunToday ? null : values['light-where'] === 'glass' && words?.causes.some((c) => c.code === 'window') ? 'window' : 'sun';
@@ -154,6 +178,7 @@ export function useLesionLog(args: {
     },
     saveNewLesion: (input: { place: string | null; cause: string | null; signs: readonly string[] }) => {
       store.add({ startDate: selected, ...input, photos: pending.map((id) => ({ id, date: selected })) });
+      for (const id of pending) backup.photoSaved(id);
       setPending([]);
       setNewOpen(false);
       toast.show(counted() ? 'Guardado · el día cuenta como registrado' : 'Guardado');
@@ -243,7 +268,10 @@ export function useLesionLog(args: {
       if (target.kind === 'new') setPending((p) => [...p, id]);
       else {
         const lesion = all.find((l) => l.id === target.id);
-        if (lesion) store.addPhoto(lesion, { id, date: selected });
+        if (lesion) {
+          store.addPhoto(lesion, { id, date: selected });
+          backup.photoSaved(id);
+        }
       }
       photoSaved();
     },
@@ -286,7 +314,10 @@ export function useLesionLog(args: {
       const after = store.removePhoto(viewing, photo.id);
       if (after.photos.length === 0) setViewer(null);
       else setViewer({ ...viewer, index: Math.min(viewer.index, after.photos.length - 1) });
-      const timer = setTimeout(() => camera.files.remove(photo.id), UNDO_MS);
+      const timer = setTimeout(() => {
+        camera.files.remove(photo.id);
+        backup.photoRemoved(photo as LesionPhoto);
+      }, UNDO_MS);
       toast.show('Foto borrada', {
         label: 'Deshacer',
         onPress: () => {

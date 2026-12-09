@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
-import { colors, fonts, radii, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import { COMPARED, DURATIONS, PLACES, type Compared, type FieldOption, type LesionLog, type PhotoView } from './use-log-screen';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -24,6 +24,8 @@ function OptionChips({
   placeholder: string;
   onChange: (chosen: string[]) => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [extra, setExtra] = useState<FieldOption[]>([]);
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
@@ -87,6 +89,8 @@ function OptionChips({
 }
 
 function Thumb({ photo, size }: { photo: PhotoView | null; size: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const box = { width: size, height: size, borderRadius: size / 4 };
   if (!photo) {
     return (
@@ -97,25 +101,27 @@ function Thumb({ photo, size }: { photo: PhotoView | null; size: number }) {
   }
   if (!photo.uri) {
     return (
-      <View style={[styles.thumbEmpty, box]}>
-        <Feather name="smartphone" size={size / 2.8} color={colors.muted} />
+      <View accessibilityLabel={photo.loading ? 'Cargando foto' : undefined} style={[styles.thumbEmpty, box]}>
+        <Feather name={photo.loading ? 'download-cloud' : 'smartphone'} size={size / 2.8} color={colors.muted} />
       </View>
     );
   }
   return <Image source={{ uri: photo.uri }} accessible={false} contentFit="cover" style={box} />;
 }
 
-const TONES = {
+const tonesOf = (colors: Colors) => ({
   new: { bg: colors.lavender, ink: colors.link },
   todo: { bg: colors.lavender, ink: colors.link },
-  better: { bg: '#E3F3EA', ink: '#1F6B43' },
+  better: { bg: colors.successSoft, ink: colors.successInk },
   same: { bg: colors.soft, ink: colors.text2 },
   worse: { bg: colors.dangerSoft, ink: colors.crimson },
   done: { bg: colors.soft, ink: colors.text2 },
-} as const;
+});
 
 // The open lesions of the chosen day, always in view under the question (LOG-V2 lesionRow).
 export function OpenLesions({ lesions }: { lesions: LesionLog }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   if (!lesions.words || (lesions.openLesions.length === 0 && !lesions.closedLink)) return null;
   return (
     <View>
@@ -135,7 +141,7 @@ export function OpenLesions({ lesions }: { lesions: LesionLog }) {
             </Text>
             <Text style={type.hint}>{l.since}</Text>
           </View>
-          <Text style={[styles.status, { backgroundColor: TONES[l.status.tone].bg, color: TONES[l.status.tone].ink }]}>{l.status.label}</Text>
+          <Text style={[styles.status, { backgroundColor: tonesOf(colors)[l.status.tone].bg, color: tonesOf(colors)[l.status.tone].ink }]}>{l.status.label}</Text>
           <Feather name="chevron-right" size={16} color={colors.border} />
         </Pressable>
       ))}
@@ -152,6 +158,8 @@ export function OpenLesions({ lesions }: { lesions: LesionLog }) {
 
 // The closed lesions, the newest first (A1). Each opens in read only.
 export function ClosedLesionsSheet({ lesions }: { lesions: LesionLog }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   return (
     <BottomSheet
       visible={lesions.closedListOpen}
@@ -187,6 +195,8 @@ export function ClosedLesionsSheet({ lesions }: { lesions: LesionLog }) {
 // A closed lesion in read only (as the prototype's closed lesion): its photos, what was noted each day, «Listo»
 // and «Borrar esta lesión». Mounted again for each lesion (its key).
 export function ClosedLesionSheet({ lesions }: { lesions: LesionLog }) {
+  const styles = useStyles();
+  const { type } = useTheme();
   const [confirming, setConfirming] = useState(false);
   const lesion = lesions.closedLesion;
   const noun = lesions.words?.noun ?? 'lesión';
@@ -198,7 +208,7 @@ export function ClosedLesionSheet({ lesions }: { lesions: LesionLog }) {
       ) : (
         <View style={styles.photos}>
           {lesion.photos.map((p, i) => (
-            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Foto del ${p.dateText}${p.uri ? '' : ', en otro celular'}`} onPress={() => lesions.openViewer(lesion.id, i)} style={styles.tile}>
+            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Foto del ${p.dateText}${p.uri ? '' : p.loading ? ', cargando foto' : ', en otro celular'}`} onPress={() => lesions.openViewer(lesion.id, i)} style={styles.tile}>
               <Thumb photo={p} size={58} />
               <Text style={styles.tileText}>{p.dateText}</Text>
             </Pressable>
@@ -233,6 +243,8 @@ export function ClosedLesionSheet({ lesions }: { lesions: LesionLog }) {
 
 // «Lesión nueva» (LOG-V2 openLesionSheet). Mounted again each time it opens (its key).
 export function NewLesionSheet({ lesions }: { lesions: LesionLog }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const words = lesions.words;
   const [place, setPlace] = useState<string[]>([]);
   const [cause, setCause] = useState<string[]>(lesions.defaultCause ? [lesions.defaultCause] : []);
@@ -263,7 +275,7 @@ export function NewLesionSheet({ lesions }: { lesions: LesionLog }) {
               <Pressable accessibilityRole="button" accessibilityLabel={`Foto ${i + 1}`} onPress={() => lesions.openNewPhoto(i)}>
                 <Thumb photo={p} size={72} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Quitar la foto ${i + 1}`} hitSlop={10} onPress={() => lesions.removeNewPhoto(p.id)} style={styles.remove}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Quitar la foto ${i + 1}`} hitSlop={12} onPress={() => lesions.removeNewPhoto(p.id)} style={styles.remove}>
                 <Feather name="x" size={14} color="#fff" />
               </Pressable>
             </View>
@@ -284,6 +296,8 @@ export function NewLesionSheet({ lesions }: { lesions: LesionLog }) {
 // The follow-up of an open lesion (LOG-V2 openLesionFollowUp): photos, how it looks, compared with last
 // time, close it or delete it. Mounted again for each lesion (its key).
 export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const lesion = lesions.lesion;
   const words = lesions.words;
   const [signs, setSigns] = useState<string[]>([...(lesion?.followUp?.signs ?? [])]);
@@ -306,7 +320,7 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
           <Pressable
             key={p.id}
             accessibilityRole="button"
-            accessibilityLabel={`Foto del ${p.dateText}${p.uri ? '' : ', en otro celular'}`}
+            accessibilityLabel={`Foto del ${p.dateText}${p.uri ? '' : p.loading ? ', cargando foto' : ', en otro celular'}`}
             onPress={() => lesions.openViewer(lesion.id, i)}
             style={styles.tile}
           >
@@ -375,7 +389,7 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   sec: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted, marginTop: 18, marginBottom: 2 },
   lesRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 10 },
   lesRowLine: { borderTopWidth: 1, borderTopColor: colors.line },
@@ -386,15 +400,15 @@ const styles = StyleSheet.create({
   group: { gap: 8, marginTop: 4 },
   q: { ...type.question },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
+  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
   chipTextOn: { color: colors.primary },
   chipAdd: { borderStyle: 'dashed' },
   chipAddText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  addInput: { flex: 1, minHeight: 44, borderWidth: 1.5, borderColor: colors.line, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 15, color: colors.text },
-  addButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  addInput: { flex: 1, minHeight: 48, borderWidth: 1.5, borderColor: colors.line, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 15, color: colors.text },
+  addButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },
   addButtonText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.link },
   photoHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   pending: { position: 'relative' },
@@ -412,11 +426,11 @@ const styles = StyleSheet.create({
   closedLinkText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
   notes: { gap: 8 },
   note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
-  dangerLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  danger: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.crimson, borderRadius: radii.control },
+  dangerLink: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  danger: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.crimson, borderRadius: radii.control },
   dangerText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.crimson },
   confirm: { backgroundColor: colors.dangerSoft, borderRadius: radii.control, padding: 12, gap: 10 },
   confirmTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.crimson },
   confirmText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.crimson },
   confirmRow: { flexDirection: 'row', gap: 8 },
-});
+}));

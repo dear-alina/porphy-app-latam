@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { todayLocal } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
 import type { DiagnosedType, DiagnosisTest, Family } from '@/shared/domain/profile';
-import { parseBirthDate } from './birth-date';
+import { parseBirthDate } from '@/shared/domain/birth-date';
 import { missingLine, yourPorphyriaMissing } from './missing';
 import { createOnboardingDraftStore } from './onboarding-draft-store';
 

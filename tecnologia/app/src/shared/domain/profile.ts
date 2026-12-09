@@ -68,8 +68,29 @@ export type Porphyria =
   | { readonly diagnosed: true; readonly type: DiagnosedType; readonly year: number | null; readonly tests: readonly DiagnosisTest[] }
   | { readonly diagnosed: false; readonly family: Family };
 
-// The patient's profile document, written once at the end of onboarding (patients/{uid}). Blood type,
-// allergies and surgeries are asked by the emergency card the first time it opens (D160 of the prototype).
+export type BloodType = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'unknown';
+
+// A person to call, at most three (RF-10).
+export type EmergencyContact = { readonly givenNames: string; readonly familyNames: string; readonly phone: string };
+
+// «Para urgencias», all optional in this version. `hasAllergies` null: not answered; false: «No»; true: the
+// list has at least one. Fixed units: cm and kg.
+export type EmergencyInfo = {
+  readonly bloodType: BloodType | null;
+  readonly hasAllergies: boolean | null;
+  readonly allergies: readonly string[];
+  readonly heightCm: number | null;
+  readonly weightKg: number | null;
+  readonly contacts: readonly EmergencyContact[];
+};
+
+export type Specialist = { readonly name: string; readonly phone: string };
+
+// A past surgery: its name, and the month only with a year.
+export type Surgery = { readonly name: string; readonly year: number | null; readonly month: number | null };
+
+// The patient's profile document, written at the end of onboarding (patients/{uid}) and edited in «Mi perfil».
+// What «Mi perfil» added is optional, so the profiles saved before it still read.
 export type PatientProfile = {
   readonly givenNames: string;
   readonly familyNames: string;
@@ -81,6 +102,11 @@ export type PatientProfile = {
   readonly otherConditions: readonly string[];
   readonly termsAccepted: { readonly version: string; readonly at: number };
   readonly cloudCopyAuthorizedAt: number | null; // null: everything stays on the phone (EQ-02)
+  readonly emergency?: EmergencyInfo;
+  readonly specialist?: Specialist | null;
+  readonly surgeries?: readonly Surgery[];
+  readonly photoConsent?: { readonly version: string; readonly at: number } | null; // photos in the cloud
+  readonly photoConsentRevokedAt?: number | null;
 };
 
 // The profile the app adapts to: the confirmed type, or the general family without a diagnosis.

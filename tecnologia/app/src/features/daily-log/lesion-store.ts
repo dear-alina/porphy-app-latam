@@ -42,6 +42,32 @@ export function createLesionStore(db: LocalDb, uid: string, now: () => number) {
     purge(lesion: Lesion): void {
       void db.remove(`${lesions}/${lesion.id}`).server;
     },
+    // Marks photos as having a copy in the cloud, or not ('all': every photo, when the consent is revoked).
+    // Reads the lesions as they are now, so a photo saved a moment ago is found too.
+    setInCloud(ids: readonly string[] | 'all', inCloud: boolean): Promise<void> {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        let unsubscribe: Unsubscribe | null = null;
+        unsubscribe = db.observeCollection<Lesion>(
+          lesions,
+          (docs) => {
+            if (done) return;
+            done = true;
+            for (const l of docs.values()) {
+              const touched = l.photos.some((p) => (ids === 'all' || ids.includes(p.id)) && !!p.inCloud !== inCloud);
+              if (touched) write({ ...l, photos: l.photos.map((p) => (ids === 'all' || ids.includes(p.id) ? { ...p, inCloud } : p)) });
+            }
+            setTimeout(() => unsubscribe?.(), 0);
+            resolve();
+          },
+          (error) => {
+            done = true;
+            setTimeout(() => unsubscribe?.(), 0);
+            reject(error);
+          },
+        );
+      });
+    },
     // «Borrar todo» al cambiar el tipo: every lesion goes; answers them so their photos can go too.
     removeAll(): Promise<readonly Lesion[]> {
       return new Promise((resolve, reject) => {

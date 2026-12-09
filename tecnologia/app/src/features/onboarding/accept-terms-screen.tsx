@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Button, Checkbox, Note } from '@/shared/ui/form';
 import { LegalSheet } from '@/shared/ui/legal-sheet';
-import { fonts, type } from '@/shared/ui/theme';
+import { fonts, makeStyles } from '@/shared/ui/theme';
 import { useAcceptTerms, type AcceptTermsViewModel } from './use-accept-terms';
 
 type Existing = Parameters<typeof useAcceptTerms>[0];
@@ -10,6 +10,7 @@ type Existing = Parameters<typeof useAcceptTerms>[0];
 // The end of onboarding, as the prototype's sheet: «Acepto» turns on at the end of the texts; the copy
 // in the cloud is a separate, unticked box (EQ-02). With `existing`, only a newer version is accepted.
 export function AcceptTermsScreen({ existing = null }: { existing?: Existing }) {
+  const styles = useStyles();
   const vm: AcceptTermsViewModel = useAcceptTerms(existing); // the only logic the screen knows
   const router = useRouter();
 
@@ -72,7 +73,7 @@ export function AcceptTermsScreen({ existing = null }: { existing?: Existing }) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ type }) => ({
   endText: { ...type.caption, fontFamily: fonts.body, textAlign: 'center', marginTop: 12 },
   action: { flex: 1 },
-});
+}));

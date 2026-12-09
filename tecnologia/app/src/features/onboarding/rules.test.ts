@@ -1,8 +1,8 @@
 import { PERU } from '@/platform/synthetic/country';
-import { ageOn, isAdult } from './age';
-import { formatBirthDateInput, parseBirthDate } from './birth-date';
+import { ageOn, isAdult } from '@/shared/domain/age';
+import { formatBirthDateInput, parseBirthDate } from '@/shared/domain/birth-date';
 import { buildProfile } from './build-profile';
-import { isValidDiagnosisYear } from './diagnosis';
+import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
 import { EMPTY_DRAFT, type OnboardingDraft } from './draft';
 import { aboutYouStatus, missingLine, yourPorphyriaMissing } from './missing';
 

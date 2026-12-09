@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { Checkbox, TextField } from '@/shared/ui/form';
-import { colors, fonts, radii } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
 import type { LogField, OwnField } from './use-log-screen';
 
 type Shape = 'scale' | 'yes-no';
@@ -28,6 +28,8 @@ export function AddSymptomSheet({
   onAdd: (input: { label: string; kind: OwnField['kind']; code?: string; keep: boolean }) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [shape, setShape] = useState<Shape>('scale');
   const [keep, setKeep] = useState(true);
@@ -79,11 +81,11 @@ export function AddSymptomSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   group: { gap: 8 },
   subQ: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.text2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, borderRadius: radii.pill, paddingHorizontal: 13 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, borderRadius: radii.pill, paddingHorizontal: 13 },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
   shapes: { gap: 8 },
   shape: { borderWidth: 1.5, borderColor: colors.line, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, gap: 2 },
@@ -91,4 +93,4 @@ const styles = StyleSheet.create({
   shapeTitle: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.title },
   shapeHelp: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted },
   warn: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted },
-});
+}));

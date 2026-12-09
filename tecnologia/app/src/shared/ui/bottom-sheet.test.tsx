@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { BottomSheet, SheetButton } from './bottom-sheet';
-import { Toast } from './toast';
+import { Snackbar } from './snackbar';
 
 function Harness() {
   const [open, setOpen] = useState(false);
@@ -28,10 +28,10 @@ describe('BottomSheet', () => {
     expect(screen.queryByText('Contenido')).toBeNull();
   });
 
-  it('a toast shows its text, and nothing without one', async () => {
-    const { rerender } = await render(<Toast message={null} />);
+  it('a snackbar shows its text, and nothing without one', async () => {
+    const { rerender } = await render(<Snackbar message={null} />);
     expect(screen.toJSON()).toBeNull();
-    await rerender(<Toast message="Nombre cambiado. Lo anotado se queda." />);
+    await rerender(<Snackbar message="Nombre cambiado. Lo anotado se queda." />);
     expect(screen.getByText('Nombre cambiado. Lo anotado se queda.')).toBeTruthy();
   });
 });

@@ -1,8 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
-import { colors, fonts, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, useTheme } from '@/shared/ui/theme';
 import { DayCircle, LevelSample, MarkIcon } from './day-circle';
 import { MONTHS_BACK, monthOf, monthOffsetOf, type DaySummary, type LocalDate } from './use-log-screen';
 
@@ -25,6 +25,8 @@ export function MonthSheet({
   onPick: (date: LocalDate) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   // Mounted again each time it opens (its key), so it starts on the chosen day's month.
   const [offset, setOffset] = useState(() => monthOffsetOf(selected, today));
   const { title, weeks } = monthOf(offset, today);
@@ -104,6 +106,7 @@ export function MonthSheet({
 }
 
 function Legend({ sample, text }: { sample: React.ReactNode; text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.legendItem}>
       {sample}
@@ -112,21 +115,21 @@ function Legend({ sample, text }: { sample: React.ReactNode; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   headText: { flex: 1, gap: 2 },
   sub: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted },
   nav: { flexDirection: 'row', gap: 6 },
-  navButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
+  navButton: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.35 },
   grid: { gap: 2 },
   row: { flexDirection: 'row' },
   dw: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.muted, paddingBottom: 6 },
-  cell: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  cell: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   legend: { alignItems: 'center', gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
   // Says what the level measures: how many symptoms were noted (H-a, 09-12-2026).
   legendTitle: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title, textAlign: 'center' },
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.text2 },
-});
+}));

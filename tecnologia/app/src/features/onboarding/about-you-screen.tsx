@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { createRef, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFieldJump } from '@/shared/ui/field-jump';
-import { Button, LinkRow, MissingLine, Note, Question, RoleCard, Segmented, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { BirthDateField } from '@/shared/ui/birth-date-field';
+import { Button, ConnectedButtons, LinkRow, MissingLine, Note, Question, RequiredNote, RoleCard, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
-import { colors, sizes } from '@/shared/ui/theme';
+import { makeStyles, sizes } from '@/shared/ui/theme';
 import { useAboutYou } from './use-about-you';
 
 const SEXES = [
@@ -18,6 +19,7 @@ const SEXES = [
 // state and ZIP code, and no cycle tracking. Names and surnames each have their own row, so compound
 // names fit.
 export function AboutYouScreen() {
+  const styles = useStyles();
   const vm = useAboutYou(); // the only logic the screen knows
   const router = useRouter();
   const { scrollRef, at, jump } = useFieldJump();
@@ -41,6 +43,7 @@ export function AboutYouScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <StepHeader step={1} total={2} title="Sobre ti" subtitle="Tu nombre y tu fecha de nacimiento salen en tu tarjeta de urgencias." />
+        <RequiredNote />
 
         {vm.signedInAs && <Note done>Entraste con {vm.signedInAs}</Note>}
 
@@ -57,41 +60,33 @@ export function AboutYouScreen() {
         {vm.draft.role === 'patient' && (
           <>
             <View onLayout={at('givenNames')} style={styles.field}>
-              <Question required>Nombres</Question>
-              <TextField inputRef={givenNamesRef} label="Nombres" value={vm.draft.givenNames} onChangeText={vm.setGivenNames} autoComplete="given-name" textContentType="givenName" />
+              <TextField inputRef={givenNamesRef} required label="Nombres" value={vm.draft.givenNames} onChangeText={vm.setGivenNames} autoComplete="given-name" textContentType="givenName" />
             </View>
             <View onLayout={at('familyNames')} style={styles.field}>
-              <Question required>Apellidos</Question>
-              <TextField inputRef={familyNamesRef} label="Apellidos" value={vm.draft.familyNames} onChangeText={vm.setFamilyNames} autoComplete="family-name" textContentType="familyName" />
+              <TextField inputRef={familyNamesRef} required label="Apellidos" value={vm.draft.familyNames} onChangeText={vm.setFamilyNames} autoComplete="family-name" textContentType="familyName" />
             </View>
 
             <View onLayout={at('birthDate')} style={styles.field}>
-              <Question required>Fecha de nacimiento</Question>
-              <TextField
+              <BirthDateField
                 inputRef={birthDateRef}
-                label="Fecha de nacimiento"
+                required
                 value={vm.draft.birthDate}
-                onChangeText={vm.setBirthDate}
-                placeholder="DD/MM/AAAA"
-                keyboardType="number-pad"
-                autoComplete="birthdate-full"
-                maxLength={10}
+                onChange={vm.setBirthDate}
+                error={vm.stop === 'underage' ? `Necesitas tener ${vm.adultAge} años o más.` : null}
               />
             </View>
-            {vm.stop === 'underage' && <Note>Necesitas tener {vm.adultAge} años o más.</Note>}
 
             <View onLayout={at('sex')} style={styles.field}>
               <Question required>Sexo asignado al nacer</Question>
-              <Segmented label="Sexo asignado al nacer" options={SEXES} value={vm.draft.sex} onChange={vm.setSex} />
+              <ConnectedButtons label="Sexo asignado al nacer" options={SEXES} value={vm.draft.sex} onChange={vm.setSex} />
             </View>
 
             {vm.levels.map((level, i) => (
               <View key={level.label} onLayout={at(`division-${i}`)} style={styles.field}>
-                <Question required={level.required} optional={!level.required}>
-                  {level.label}
-                </Question>
                 <SelectField
                   controlRef={levelRefs[i]}
+                  required={level.required}
+                  supporting={level.required ? undefined : 'opcional'}
                   label={level.label}
                   options={level.options}
                   value={level.value}
@@ -114,8 +109,8 @@ export function AboutYouScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
   field: { gap: 8 },
-});
+}));

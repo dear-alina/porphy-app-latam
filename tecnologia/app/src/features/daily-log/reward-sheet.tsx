@@ -1,14 +1,16 @@
 import { Feather } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { Porphy } from '@/shared/ui/porphy';
-import { colors, fonts, radii, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
 import { MILESTONES, type Reward } from './use-log-screen';
 
 // After saving a day for the first time (LOG-V2 openReward and openHospitalSaved): the days logged, the badge
 // reached or the next one; with ER or hospital, «Guardado. Cuídate hoy.» and the row of the ER card, which
 // opens it once the card exists (G6).
 export function RewardSheet({ reward, onClose }: { reward: Reward | null; onClose: () => void }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   if (!reward) return <BottomSheet visible={false} onClose={onClose}>{null}</BottomSheet>;
   const done = <SheetButton title="Listo" onPress={onClose} />;
   const days = `${reward.after} ${reward.after === 1 ? 'día registrado' : 'días registrados'}`;
@@ -75,7 +77,7 @@ export function RewardSheet({ reward, onClose }: { reward: Reward | null; onClos
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 25, color: colors.title, textAlign: 'center', marginTop: 8 },
   sub: { ...type.hint, textAlign: 'center' },
   countBox: { alignItems: 'center' },
@@ -93,4 +95,4 @@ const styles = StyleSheet.create({
   milestones: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 4 },
   ms: { ...type.caption, minWidth: 40, textAlign: 'center', paddingVertical: 4, borderRadius: radii.pill, backgroundColor: colors.soft, overflow: 'hidden' },
   msGot: { backgroundColor: colors.primary, color: colors.onPrimary },
-});
+}));

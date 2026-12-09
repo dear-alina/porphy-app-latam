@@ -4,21 +4,30 @@ import { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View, type AccessibilityActionEvent, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/shared/ui/form';
-import { colors, fonts, radii, sizes, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
 import { hourAt, hourText, SCALE_LABELS, type LevelRow } from './light-level';
 import { useTodaysLightScreen, type LightScreenViewModel } from './use-todays-light';
 
 type Tone = 'low' | 'moderate' | 'high' | 'night';
-const LEVEL_COLOR = { low: colors.uvLow, moderate: colors.uvMid, high: colors.uvHigh, none: colors.line, night: colors.line } as const;
-// White reads on the high red; the title color on the green, the yellow and the night.
-const ON_LEVEL: Record<Tone, string> = { low: colors.title, moderate: colors.title, high: colors.onPrimary, night: colors.title };
-const SOFT: Record<Tone, string> = { low: colors.uvLowSoft, moderate: colors.uvMidSoft, high: colors.uvHighSoft, night: colors.nightSoft };
-const INK: Record<Tone, string> = { low: colors.uvLowInk, moderate: colors.uvMidInk, high: colors.uvHighInk, night: colors.text2 };
+// The UV scale's colors in the light or dark palette. The text on a level: the title color on the green, the
+// yellow and the night, and white on the high red; in dark, the dark surface on every level.
+function useTones() {
+  const { colors, scheme } = useTheme();
+  const onLight = scheme === 'dark' ? colors.surface : colors.title;
+  return {
+    level: { low: colors.uvLow, moderate: colors.uvMid, high: colors.uvHigh, none: colors.line, night: colors.line } as const,
+    on: { low: onLight, moderate: onLight, high: scheme === 'dark' ? colors.surface : colors.onPrimary, night: scheme === 'dark' ? colors.text2 : colors.title } as Record<Tone, string>,
+    soft: { low: colors.uvLowSoft, moderate: colors.uvMidSoft, high: colors.uvHighSoft, night: colors.nightSoft } as Record<Tone, string>,
+    ink: { low: colors.uvLowInk, moderate: colors.uvMidInk, high: colors.uvHighInk, night: colors.text2 } as Record<Tone, string>,
+  };
+}
 
 function LevelPill({ level, text, big }: { level: Tone; text: string; big?: boolean }) {
+  const tones = useTones();
+  const styles = useStyles();
   return (
-    <View style={[styles.pill, big && styles.pillBig, { backgroundColor: LEVEL_COLOR[level] }]}>
-      <Text style={[styles.pillText, big && styles.pillTextBig, { color: ON_LEVEL[level] }]}>{text}</Text>
+    <View style={[styles.pill, big && styles.pillBig, { backgroundColor: tones.level[level] }]}>
+      <Text style={[styles.pillText, big && styles.pillTextBig, { color: tones.on[level] }]}>{text}</Text>
     </View>
   );
 }
@@ -31,6 +40,8 @@ const BUBBLE_HALF = 60;
 // finger reaches another one, and on release the mark springs to the hour's center. For screen readers it
 // is an adjustable control; «Hora anterior» and «Hora siguiente» do the same without dragging.
 export function HourStrip({ vm }: { vm: Pick<LightScreenViewModel, 'hours' | 'hour' | 'now' | 'detail' | 'setHour' | 'nextHour' | 'previousHour'> }) {
+  const tones = useTones();
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const [x] = useState(() => new Animated.Value(0));
   const [dragging, setDragging] = useState(false);
@@ -82,7 +93,7 @@ export function HourStrip({ vm }: { vm: Pick<LightScreenViewModel, 'hours' | 'ho
     >
       <View pointerEvents="none" style={styles.strip}>
         {hours.map((level, hour) => (
-          <View key={hour} style={[styles.hour, { backgroundColor: LEVEL_COLOR[level] }]} />
+          <View key={hour} style={[styles.hour, { backgroundColor: tones.level[level] }]} />
         ))}
       </View>
       <View pointerEvents="none" testID="now-mark" style={[styles.now, { left: `${vm.now * 100}%` }]} />
@@ -101,6 +112,8 @@ export function HourStrip({ vm }: { vm: Pick<LightScreenViewModel, 'hours' | 'ho
 }
 
 function SquareButton({ label, icon, onPress, disabled }: { label: string; icon: 'chevron-left' | 'chevron-right'; onPress: () => void; disabled: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -116,6 +129,9 @@ function SquareButton({ label, icon, onPress, disabled }: { label: string; icon:
 }
 
 function LevelsSheet({ rows, onClose }: { rows: LevelRow[]; onClose: () => void }) {
+  const tones = useTones();
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   return (
     <View style={styles.backdrop}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar niveles de hoy" onPress={onClose} style={StyleSheet.absoluteFill} />
@@ -132,7 +148,7 @@ function LevelsSheet({ rows, onClose }: { rows: LevelRow[]; onClose: () => void 
         <View style={styles.levelList}>
           {rows.map((row, i) => (
             <View key={row.level} style={[styles.levelRow, i > 0 && styles.levelRowLine, row.now && styles.levelRowNow]}>
-              <View style={[styles.swatch, { backgroundColor: LEVEL_COLOR[row.level] }, row.level === 'night' && styles.nightSwatch]} />
+              <View style={[styles.swatch, { backgroundColor: tones.level[row.level] }, row.level === 'night' && styles.nightSwatch]} />
               <View style={styles.levelText}>
                 <View style={styles.levelTitleRow}>
                   <Text style={styles.levelTitle}>{row.title}</Text>
@@ -155,6 +171,9 @@ function LevelsSheet({ rows, onClose }: { rows: LevelRow[]; onClose: () => void 
 // «Luz del día»: the day's maximum with its level, how it changes hour by hour and, in a sheet, the hours
 // of each level today, with its source, its time and the approximate place. Never says it is safe to go out.
 export function TodaysLightScreen() {
+  const tones = useTones();
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const vm = useTodaysLightScreen();
   const router = useRouter();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
@@ -197,7 +216,7 @@ export function TodaysLightScreen() {
               <View
                 accessible
                 accessibilityLabel={`Índice UV máximo de hoy, ${vm.place}: ${vm.main.uvMax}, ${vm.main.levelText}`}
-                style={[styles.hero, { backgroundColor: stale ? colors.soft : SOFT[vm.main.level] }]}
+                style={[styles.hero, { backgroundColor: stale ? colors.soft : tones.soft[vm.main.level] }]}
               >
                 <View style={styles.heroText}>
                   <Text style={styles.heroLabel}>Índice UV máximo de hoy</Text>
@@ -258,8 +277,8 @@ export function TodaysLightScreen() {
                 <SquareButton label="Hora siguiente" icon="chevron-right" onPress={vm.nextHour} disabled={vm.hour === 23} />
               </View>
               <View style={styles.detailBody}>
-                <View style={[styles.chip, { backgroundColor: SOFT[vm.detail.level] }]}>
-                  <Text accessibilityLabel={`Índice UV ${vm.detail.uv}`} style={[styles.chipText, { color: INK[vm.detail.level] }]}>
+                <View style={[styles.chip, { backgroundColor: tones.soft[vm.detail.level] }]}>
+                  <Text accessibilityLabel={`Índice UV ${vm.detail.uv}`} style={[styles.chipText, { color: tones.ink[vm.detail.level] }]}>
                     {vm.detail.uv}
                   </Text>
                 </View>
@@ -307,10 +326,10 @@ export function TodaysLightScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, minHeight: 48 },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 80, minHeight: 44 },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 80, minHeight: 48 },
   backText: { ...type.control, color: colors.link },
   navTitle: { ...type.sheetTitle, textAlign: 'center' },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 8, paddingBottom: 32, gap: 24 },
@@ -348,10 +367,10 @@ const styles = StyleSheet.create({
   detailLines: { flex: 1, gap: 2 },
   detailCaption: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: colors.title },
   detailLine: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2 },
-  hourButton: { width: 44, height: 44, borderRadius: radii.control, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  hourButton: { width: 48, height: 48, borderRadius: radii.control, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   hourButtonPressed: { backgroundColor: colors.chosen },
   disabled: { opacity: 0.4 },
-  iconButton: { width: 44, height: 44, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { width: 48, height: 48, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center' },
   sunNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   sunNoteText: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: -8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 4, marginRight: -12 },
@@ -371,4 +390,4 @@ const styles = StyleSheet.create({
   levelTitle: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.title },
   nowTag: { borderRadius: radii.pill, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: colors.primary },
   nowTagText: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 14, color: colors.onPrimary },
-});
+}));

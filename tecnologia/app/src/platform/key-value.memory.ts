@@ -20,6 +20,13 @@ export function createMemoryKeyValue(seed: Record<string, unknown> = {}): KeyVal
       values.delete(key);
       notify(key);
     },
+    clearAll(keep) {
+      for (const key of [...values.keys()]) {
+        if (keep.includes(key)) continue;
+        values.delete(key);
+        notify(key);
+      }
+    },
     subscribe(key, fn) {
       const entry = { key, fn };
       listeners.add(entry);

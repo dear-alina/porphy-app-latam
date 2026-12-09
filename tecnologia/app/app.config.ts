@@ -50,7 +50,8 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
-  userInterfaceStyle: 'light',
+  // Light, dark or the phone's choice, from «Apariencia» (RF-37). The native views follow the phone.
+  userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: APP_ID,
     supportsTablet: false,
@@ -114,6 +115,8 @@ const config: ExpoConfig = {
     ['expo-build-properties', { ios: { useFrameworks: 'static' }, android: { kotlinVersion: '2.3.21' } }],
     ...(firebaseConfigured.android || firebaseConfigured.ios ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
     ...(firebaseConfigured.android ? ['@react-native-google-signin/google-signin'] : []),
+    // The Material 3 date picker of the birth date needs a Material 3 Android theme.
+    './plugins/with-material3-theme',
   ],
   experiments: { typedRoutes: true },
   // Over-the-air updates (EAS Update). The fingerprint policy ties each update to the native code of

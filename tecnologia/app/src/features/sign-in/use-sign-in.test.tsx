@@ -117,4 +117,15 @@ describe('useCompleteSignIn', () => {
     expect(result.current.step).toBe('failed');
     expect(services.session.current()).toBeNull();
   });
+
+  it('shows once why the phone was left as new: «Tu cuenta se borró.» or the session closed elsewhere', async () => {
+    const services = createMemoryServices({ signedIn: false });
+    services.keyValue.set('access.notice', 'deleted');
+    const { result } = await signIn(services);
+    expect(result.current.notice).toBe('Tu cuenta se borró.');
+    expect(services.keyValue.get('access.notice')).toBeNull();
+    const other = createMemoryServices({ signedIn: false });
+    other.keyValue.set('access.notice', 'closed');
+    expect((await signIn(other)).result.current.notice).toBe('Se cerró tu sesión desde otro celular.');
+  });
 });

@@ -1,7 +1,7 @@
 import type { CountryProfile } from '@/shared/domain/country';
-import { isAdult } from './age';
-import { parseBirthDate } from './birth-date';
-import { isValidDiagnosisYear } from './diagnosis';
+import { isAdult } from '@/shared/domain/age';
+import { parseBirthDate } from '@/shared/domain/birth-date';
+import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
 import type { OnboardingDraft } from './draft';
 
 // A field still needed, with the words of «Falta: …» and the field the line takes the focus to.

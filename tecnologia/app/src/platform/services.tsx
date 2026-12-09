@@ -1,6 +1,7 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useMemo, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { unavailableAccountService } from './account-service';
 import { systemClock } from './clock';
 import { createMemoryContentSource } from './content-source.memory';
 import { createMemoryLightSource } from './light-source.memory';
@@ -26,14 +27,21 @@ function createNativeServices(): Services {
   const { createExpoLocation } = require('./location.expo') as typeof import('./location.expo');
   const { createHttpLightSource } = require('./light-source.http') as typeof import('./light-source.http');
   const { createExpoCamera } = require('./camera.expo') as typeof import('./camera.expo');
+  const { createHttpAccountService } = require('./account-service.http') as typeof import('./account-service.http');
+  const { createFirestoreDevices } = require('./devices.firestore') as typeof import('./devices.firestore');
+  const { createFirebasePhotoBackup } = require('./photo-backup.firebase') as typeof import('./photo-backup.firebase');
+  const { getStorage } = require('@react-native-firebase/storage') as typeof import('@react-native-firebase/storage');
   const authConfig = Constants.expoConfig?.extra?.auth as FirebaseAuthConfig | undefined;
   if (!authConfig) throw new Error('app.config.ts did not read the auth settings from google-services.json');
   const keyValue = createMmkvKeyValue();
   const db = getFirestore();
   // First, before anything can write: without authorization Firestore's network stays off (EQ-02).
   const cloudSync = createFirestoreCloudSync(db, keyValue);
-  const session = createFirebaseSession(keyValue, authConfig); // Identity Platform: Google and email link (ADR-006)
+  const session = createFirebaseSession(keyValue, authConfig, db); // Identity Platform: Google and email link (ADR-006)
   const servicesUrl = Constants.expoConfig?.extra?.servicesUrl as string | null | undefined;
+  const camera = createExpoCamera();
+  const uid = () => session.uid();
+  const deviceId = () => session.deviceId();
   return {
     mode: 'native',
     localDb: createFirestoreLocalDb(db), // the persistent cache is on by default (ADR-001)
@@ -47,7 +55,13 @@ function createNativeServices(): Services {
     light: servicesUrl
       ? createHttpLightSource({ servicesUrl, idToken: () => session.idToken() })
       : createMemoryLightSource({ mode: 'fails' }),
-    camera: createExpoCamera(),
+    camera,
+    account: servicesUrl
+      ? createHttpAccountService({ servicesUrl, idToken: () => session.idToken(), deviceId })
+      : unavailableAccountService,
+    devices: createFirestoreDevices({ db, uid, deviceId, keyValue, clock: systemClock }),
+    // The encrypted photos go to the project's default bucket (decision 10).
+    photoBackup: createFirebasePhotoBackup({ db, storage: getStorage(), files: camera.files, uid, clock: systemClock }),
   };
 }
 /* eslint-enable @typescript-eslint/no-require-imports */

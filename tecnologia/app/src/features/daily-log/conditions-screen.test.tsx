@@ -46,7 +46,10 @@ describe('other conditions on the log', () => {
     expect(screen.getByText('Otra enfermedad con la que vives. Se guarda en Mi perfil y sale en tu tarjeta de urgencias.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Añadir' }).props.accessibilityState.disabled).toBe(true);
     await fireEvent.changeText(screen.getByLabelText('Nombre de la enfermedad'), 'asma');
+    // Each color is a radio with its name and its state, not only a dot.
+    for (const name of ['Durazno', 'Miel', 'Menta', 'Cielo', 'Rosa', 'Arena']) expect(screen.getByRole('radio', { name })).toBeTruthy();
     await press('Cielo');
+    expect(screen.getByRole('radio', { name: 'Cielo', selected: true })).toBeTruthy();
     await pressText('Añadir');
     expect(screen.getByText('Asma')).toBeTruthy();
     expect(screen.getByText('Enfermedad añadida')).toBeTruthy();

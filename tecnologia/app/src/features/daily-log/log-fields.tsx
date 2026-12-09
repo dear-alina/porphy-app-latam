@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fonts, radii } from '@/shared/ui/theme';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { fonts, makeStyles, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import type { ShownField } from './use-daily-log';
 import { URINE, valueText, type FieldValue } from './use-log-screen';
 
@@ -11,9 +11,10 @@ import { URINE, valueText, type FieldValue } from './use-log-screen';
 type RowProps = { field: ShownField; value: FieldValue | undefined; onChange: (v: FieldValue | null) => void; onOpenOwn?: (code: string) => void };
 
 const SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const stepColor = (n: number) => (n <= 2 ? colors.scaleLow : n <= 5 ? colors.scaleMid : colors.scaleHigh);
+const stepColor = (colors: Colors, n: number) => (n <= 2 ? colors.scaleLow : n <= 5 ? colors.scaleMid : colors.scaleHigh);
 
 function Mine({ tag }: { tag: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.mine}>
       <Text style={styles.mineText}>{tag}</Text>
@@ -23,6 +24,7 @@ function Mine({ tag }: { tag: string }) {
 
 // The name; for her own fields it opens the field's sheet.
 function Name({ field, onOpenOwn }: { field: ShownField; onOpenOwn?: (code: string) => void }) {
+  const styles = useStyles();
   const body = (
     <View style={styles.nameBox}>
       <View style={styles.nameLine}>
@@ -41,6 +43,7 @@ function Name({ field, onOpenOwn }: { field: ShownField; onOpenOwn?: (code: stri
 }
 
 export function YesNo({ label, value, onChange }: { label: string; value: FieldValue | undefined; onChange: (v: FieldValue | null) => void }) {
+  const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.seg}>
       {([false, true] as const).map((v) => {
@@ -63,6 +66,8 @@ export function YesNo({ label, value, onChange }: { label: string; value: FieldV
 }
 
 export function ScaleBar({ label, value, onChange }: { label: string; value: FieldValue | undefined; onChange: (v: number | null) => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const v = typeof value === 'number' ? value : null;
   return (
     <View>
@@ -76,7 +81,7 @@ export function ScaleBar({ label, value, onChange }: { label: string; value: Fie
               accessibilityLabel={`${label} ${n} de 10`}
               accessibilityState={{ selected: n === v }}
               onPress={() => onChange(n === v ? null : n)}
-              style={[styles.step, filled && { backgroundColor: stepColor(v!) }, n === v && styles.stepCur]}
+              style={[styles.step, filled && { backgroundColor: stepColor(colors, v!) }, n === v && styles.stepCur]}
             >
               <Text style={[styles.stepText, filled && v! >= 3 && v! <= 5 && styles.stepTextMid, filled && v! >= 6 && styles.stepTextHigh]}>{n}</Text>
             </Pressable>
@@ -92,6 +97,7 @@ export function ScaleBar({ label, value, onChange }: { label: string; value: Fie
 }
 
 export function UrinePicker({ label, value, onChange }: { label: string; value: FieldValue | undefined; onChange: (v: number | null) => void }) {
+  const styles = useStyles();
   const current = typeof value === 'number' ? URINE.shade(value) : null;
   const [open, setOpen] = useState<number | null>(current?.family ?? null);
   return (
@@ -139,6 +145,7 @@ export function UrinePicker({ label, value, onChange }: { label: string; value: 
 }
 
 export function Chips({ label, options, value, onChange }: { label: string; options: NonNullable<ShownField['options']>; value: FieldValue | undefined; onChange: (code: string | null) => void }) {
+  const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.chips}>
       {options.map((o) => {
@@ -155,6 +162,8 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
 
 // «Luz de hoy»: the options, and «Otro», which takes her own minutes.
 export function MinutesPicker({ field, value, onChange }: { field: ShownField; value: FieldValue | undefined; onChange: (v: number | null) => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const options = field.options ?? [];
   const minutes = typeof value === 'number' ? value : null;
   const isOther = minutes !== null && !options.some((o) => Number(o.code) === minutes);
@@ -209,6 +218,8 @@ export function MinutesPicker({ field, value, onChange }: { field: ShownField; v
 }
 
 export function FieldRow({ field, value, onChange, onOpenOwn }: RowProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   if (field.kind === 'yes-no') {
     return (
@@ -239,7 +250,7 @@ export function FieldRow({ field, value, onChange, onOpenOwn }: RowProps) {
           {!field.own && <Name field={field} />}
           <View style={styles.valueBox}>
             {field.kind === 'scale' && typeof value === 'number' && (
-              <View style={[styles.pill, value >= 1 && { backgroundColor: stepColor(value) }]}>
+              <View style={[styles.pill, value >= 1 && { backgroundColor: stepColor(colors, value) }]}>
                 <Text style={[styles.pillText, value >= 6 && styles.pillTextHigh]}>{value}/10</Text>
               </View>
             )}
@@ -266,10 +277,10 @@ export function FieldRow({ field, value, onChange, onOpenOwn }: RowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   row: { borderTopWidth: 1, borderTopColor: colors.line },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingVertical: 8 },
-  toggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  toggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
   toggleOwn: { flex: 0, marginLeft: 'auto' },
   nameBox: { flex: 1, minWidth: 0 },
   nameLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
@@ -284,16 +295,16 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.title },
   pillTextHigh: { color: colors.onPrimary },
   chevOpen: { transform: [{ rotate: '90deg' }] },
-  ownLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  ownLink: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   ownLinkText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link, textDecorationLine: 'underline' },
   body: { paddingBottom: 16, paddingTop: 2 },
   seg: { flexDirection: 'row', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radii.pill, padding: 2 },
-  segButton: { minWidth: 50, height: 40, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  segButton: { minWidth: 50, height: 48, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   segOn: { backgroundColor: colors.primary },
   segText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.muted },
   segTextOn: { color: colors.onPrimary },
   scale: { flexDirection: 'row', gap: 3 },
-  step: { flex: 1, height: 40, borderRadius: 8, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  step: { flex: 1, height: 48, borderRadius: 8, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   stepCur: { transform: [{ scaleY: 1.12 }] },
   stepText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2 },
   stepTextMid: { color: colors.title },
@@ -303,7 +314,7 @@ const styles = StyleSheet.create({
   urine: { gap: 8 },
   swatches: { flexDirection: 'row', gap: 8 },
   shades: { flexDirection: 'row', gap: 8 },
-  sw: { flex: 1, minHeight: 46, borderRadius: 12, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  sw: { flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   swOn: { borderColor: colors.primary, borderWidth: 2 },
   swOpen: { borderColor: colors.primary, borderStyle: 'dashed' },
   shade: { minHeight: 56, gap: 3, paddingVertical: 4 },
@@ -311,14 +322,14 @@ const styles = StyleSheet.create({
   shadeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, paddingHorizontal: 2 },
   shadeTextOn: { color: colors.primary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
+  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
   chipTextOn: { color: colors.primary },
   chipAdd: { borderStyle: 'dashed' },
   chipAddText: { color: colors.link },
   otherRow: { flexDirection: 'row', gap: 6, flexBasis: '100%' },
-  otherInput: { flex: 1, minHeight: 40, borderWidth: 1.5, borderColor: colors.primary, borderRadius: radii.pill, paddingHorizontal: 14, fontFamily: fonts.body, fontSize: 14, color: colors.text },
-  otherOk: { minHeight: 40, borderRadius: radii.pill, backgroundColor: colors.primary, paddingHorizontal: 16, justifyContent: 'center' },
+  otherInput: { flex: 1, minHeight: 48, borderWidth: 1.5, borderColor: colors.primary, borderRadius: radii.pill, paddingHorizontal: 14, fontFamily: fonts.body, fontSize: 14, color: colors.text },
+  otherOk: { minHeight: 48, borderRadius: radii.pill, backgroundColor: colors.primary, paddingHorizontal: 16, justifyContent: 'center' },
   otherOkText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onPrimary },
-});
+}));

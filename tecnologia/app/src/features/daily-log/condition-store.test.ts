@@ -14,6 +14,27 @@ function setup() {
   return { store, list: () => latest };
 }
 
+describe('editing a condition from Perfil', () => {
+  it('changes its name and color and keeps its id; another one\'s name is refused', () => {
+    const { store, list } = setup();
+    store.add(list(), 'Diabetes', 'mint');
+    store.add(list(), 'Asma', 'sky');
+    expect(store.update(list(), 'cond-diabetes', { name: 'diabetes tipo 2', color: 'sky' })).toBe('saved');
+    expect(list().find((c) => c.id === 'cond-diabetes')).toMatchObject({ name: 'Diabetes tipo 2', color: 'sky' });
+    expect(store.update(list(), 'cond-diabetes', { name: 'asma', color: 'sky' })).toBe('exists');
+    expect(store.update(list(), 'cond-nada', { name: 'x', color: 'sky' })).toBe('missing');
+  });
+
+  it('archives and restores, keeping the condition', () => {
+    const { store, list } = setup();
+    store.add(list(), 'Asma', 'sky');
+    store.archive(list(), 'cond-asma');
+    expect(list()[0]).toMatchObject({ name: 'Asma', archived: true });
+    store.restore(list(), 'cond-asma');
+    expect(list()[0]).toMatchObject({ name: 'Asma', archived: false });
+  });
+});
+
 describe('other conditions', () => {
   it('the same name is the same condition', () => {
     expect(conditionId('Diabetes')).toBe('cond-diabetes');

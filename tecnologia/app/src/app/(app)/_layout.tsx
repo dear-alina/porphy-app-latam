@@ -1,37 +1,51 @@
 import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text, View, type ColorValue } from 'react-native';
-import { colors, fonts, type } from '@/shared/ui/theme';
+import { useThisPhone } from '@/features/profile';
+import { Text, View } from 'react-native';
+import { fonts, makeStyles, useTheme } from '@/shared/ui/theme';
 
 type IconName = keyof typeof Feather.glyphMap;
 
-// The prototype's .tab-bar: a white bar with a top line, 22 px icons and the label in the caption role.
-// The active tab is violet, its label bold and a short bar marks it, so it never depends on color alone.
+function TabIcon({ icon, focused }: { icon: IconName; focused: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.pill, focused && styles.pillOn]}>
+      <Feather name={icon} size={22} color={focused ? colors.onSecondaryContainer : colors.onSurfaceVariant} />
+    </View>
+  );
+}
+
+function TabLabel({ title, focused }: { title: string; focused: boolean }) {
+  const styles = useStyles();
+  return <Text style={[styles.label, focused && styles.labelOn]}>{title}</Text>;
+}
+
+// Material 3 navigation bar: each tab with its icon and its name, and the active one with a pill behind
+// the icon and its name in bold, so it never depends on color alone.
 function tab(title: string, icon: IconName) {
   return {
     title,
-    tabBarIcon: ({ focused }: { focused: boolean }) => (
-      <View style={styles.icon}>
-        <View style={[styles.mark, focused && styles.markOn]} />
-        <Feather name={icon} size={22} color={focused ? colors.link : colors.muted} />
-      </View>
-    ),
-    tabBarLabel: ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-      <Text style={[styles.label, { color }, focused && styles.labelOn]}>{title}</Text>
-    ),
+    tabBarIcon: ({ focused }: { focused: boolean }) => <TabIcon icon={icon} focused={focused} />,
+    tabBarLabel: ({ focused }: { focused: boolean }) => <TabLabel title={title} focused={focused} />,
   };
 }
 
 // Route only: the four tabs. The light opens above them, from the root Stack, with «Volver».
 export default function AppTabs() {
+  useThisPhone();
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.link,
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: colors.onSurface,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
         tabBarStyle: styles.bar,
         tabBarItemStyle: styles.item,
+        tabBarLabelPosition: 'below-icon', // also on a wide screen
+        sceneStyle: { backgroundColor: colors.surface },
       }}
     >
       <Tabs.Screen name="home" options={tab('Inicio', 'home')} />
@@ -42,12 +56,12 @@ export default function AppTabs() {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 },
+const useStyles = makeStyles(({ colors, type }) => ({
+  // No fixed height: the navigator adds the phone's bottom inset to it.
+  bar: { backgroundColor: colors.surfaceContainer, borderTopWidth: 0, paddingTop: 12, minHeight: 80 },
   item: { minHeight: 48 },
-  icon: { alignItems: 'center', gap: 3 },
-  mark: { width: 20, height: 3, borderRadius: 2 },
-  markOn: { backgroundColor: colors.link },
-  label: { ...type.caption, letterSpacing: 0.24 },
-  labelOn: { fontFamily: fonts.bodyBold },
-});
+  pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pillOn: { backgroundColor: colors.secondaryContainer },
+  label: { ...type.caption, color: colors.onSurfaceVariant, letterSpacing: 0.24, marginTop: 4 },
+  labelOn: { fontFamily: fonts.bodyBold, color: colors.onSurface },
+}));

@@ -1,8 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radii } from '@/shared/ui/theme';
+import { Pressable, Text, View } from 'react-native';
+import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
 import { OpenLesions } from './lesion-sheets';
 import { FieldRow, MinutesPicker } from './log-fields';
 import type { LogScreenViewModel } from './use-log-screen';
@@ -23,6 +23,8 @@ const FACES = [
 const MOODS = ['Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'];
 
 export function MarksBlock({ vm }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const { erVisit, hospitalStay, period } = vm.day;
   const marked = erVisit || hospitalStay;
@@ -91,6 +93,7 @@ export function MarksBlock({ vm }: Props) {
 
 // The faces, then always in view «Ansiedad», her own feelings and «Añadir un sentimiento» (LOG-V2 renderMind).
 export function MoodBlock({ vm }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.h3}>
@@ -120,6 +123,7 @@ export function MoodBlock({ vm }: Props) {
 }
 
 export function LightBlock({ vm }: Props) {
+  const styles = useStyles();
   const light = vm.layout.light;
   if (!light) return null;
   const [time, ...rest] = light;
@@ -141,6 +145,7 @@ export function LightBlock({ vm }: Props) {
 }
 
 export function SymptomsBlock({ vm }: Props) {
+  const styles = useStyles();
   const answer = vm.day.symptoms;
   const skin = vm.layout.skin;
   const lesion = vm.layout.lesion; // the type's lesions: VP, HCP and the skin types
@@ -194,6 +199,7 @@ export function SymptomsBlock({ vm }: Props) {
 }
 
 function CardLabel({ name, dot }: { name: string; dot: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.label}>
       <View style={[styles.labelDot, { backgroundColor: dot }]} />
@@ -205,6 +211,7 @@ function CardLabel({ name, dot }: { name: string; dot: string }) {
 // A card for each other condition, its own question and symptoms, and «Añadir una enfermedad» (LOG-V2
 // renderConditions). What is logged here never gives the day a colour (RF-19).
 export function ConditionsBlock({ vm }: Props) {
+  const styles = useStyles();
   const question = vm.isToday ? '¿Tuviste síntomas hoy?' : '¿Tuviste síntomas ese día?';
   return (
     <View style={styles.conditions}>
@@ -250,6 +257,8 @@ export function ConditionsBlock({ vm }: Props) {
 }
 
 function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.act}>
       <View style={styles.plus}>
@@ -260,7 +269,7 @@ function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   quick: { gap: 8 },
   qstrip: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.surface, overflow: 'hidden' },
   qc: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8 },
@@ -271,7 +280,7 @@ const styles = StyleSheet.create({
   qTextOn: { color: colors.primary },
   qdot: { position: 'absolute', top: 10, right: 12, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.crimson },
   qopts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
+  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
   chipTextOn: { color: colors.primary },
@@ -283,7 +292,7 @@ const styles = StyleSheet.create({
   face: { width: 36, height: 36 },
   moodText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   moodTextOn: { color: colors.primary },
-  more: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, alignSelf: 'flex-start' },
   moreText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
   rows: {},
   condRows: { marginTop: 14 },
@@ -301,4 +310,4 @@ const styles = StyleSheet.create({
   act: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 8 },
   plus: { width: 26, height: 26, borderRadius: 8, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   actText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
-});
+}));

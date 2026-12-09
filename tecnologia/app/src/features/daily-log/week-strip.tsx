@@ -1,13 +1,13 @@
 import { Feather } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { colors, fonts, sizes } from '@/shared/ui/theme';
+import { FlatList, Pressable, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { fonts, makeStyles, sizes, useTheme } from '@/shared/ui/theme';
 import { DayCircle } from './day-circle';
 import { WEEK_PAGES, daysOfPage, pageOf, type DaySummary, type LocalDate } from './use-log-screen';
 
-const ARROW = 16; // narrow, as the prototype; its hitSlop makes the touch area 44 px
+const ARROW = 16; // narrow, as the prototype; its hitSlop makes the touch area 48 dp
 const SIDE = 6; // the strip reaches 6 px into the screen's padding on each side
-const HIT = { top: 4, bottom: 4, left: 14, right: 14 };
+const HIT = { top: 4, bottom: 4, left: 16, right: 16 };
 const PAGES = Array.from({ length: WEEK_PAGES }, (_, i) => i);
 
 // The prototype's week strip: 53 pages of seven days, the last one ending today, swiped with the finger or
@@ -23,6 +23,8 @@ export function WeekStrip({
   summaryOf: (date: LocalDate) => DaySummary;
   onSelect: (date: LocalDate) => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const pageWidth = Math.max(1, width - sizes.screenPadding * 2 + SIDE * 2 - ARROW * 2);
   const list = useRef<FlatList<number>>(null);
@@ -97,12 +99,12 @@ export function WeekStrip({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // The prototype's .week, .wk-page, .wd and .wk-arrow (L11446).
   week: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -SIDE, marginTop: 2 },
-  arrow: { width: ARROW, height: 36, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  arrow: { width: ARROW, height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
   arrowOff: { opacity: 0.25 },
   page: { flexDirection: 'row', gap: 2, paddingTop: 2, paddingHorizontal: 4, paddingBottom: 4 },
-  day: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, paddingBottom: 8, minHeight: 44 },
+  day: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, paddingBottom: 8, minHeight: 48 },
   dow: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.muted },
-});
+}));

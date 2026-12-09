@@ -4,6 +4,8 @@ export type CloudSync = {
   isEnabled(): boolean;
   enable(): Promise<void>;
   disable(): Promise<void>;
+  // Whether writes are still waiting to go up: true until the server has all of them («se sube con conexión»).
+  observePending(listener: (pending: boolean) => void): () => void;
 };
 
 // Stored in KeyValue; false until the person ticks the box at the end of onboarding.

@@ -16,5 +16,6 @@ export function createMemoryCloudSync(localDb: MemoryLocalDb, kv: KeyValue): Clo
       kv.set(SYNC_ENABLED_KEY, false);
       localDb.setNetworkEnabled(false);
     },
+    observePending: (listener) => localDb.observePending(listener),
   };
 }

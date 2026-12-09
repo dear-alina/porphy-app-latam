@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { useRef, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Toast } from '@/shared/ui/toast';
-import { colors, fonts, radii, sizes, type } from '@/shared/ui/theme';
+import { Snackbar } from '@/shared/ui/snackbar';
+import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
 import { AddSymptomSheet } from './add-symptom-sheet';
 import { AddConditionSheet } from './add-condition-sheet';
 import { ConditionsBlock, LightBlock, MarksBlock, MoodBlock, SymptomsBlock } from './log-blocks';
@@ -19,6 +19,8 @@ import { WeekStrip } from './week-strip';
 // The prototype's «log» (LOG-V2): the week and the month, the chosen day, its marks, the mood, the light
 // for the skin types, the symptoms, and the save bar of G2. The log never interprets (RNF-07).
 export function LogScreen() {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const vm = useLogScreen(); // the only logic the screen knows
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -69,17 +71,17 @@ export function LogScreen() {
       <ClosedLesionSheet key={`closed:${vm.lesions.closedLesion?.id ?? ''}`} lesions={vm.lesions} />
       <PhotoViewer lesions={vm.lesions} />
       <vm.lesions.CaptureView visible={vm.lesions.captureOpen} onPhoto={vm.lesions.photoTaken} onClose={vm.lesions.closeCapture} />
-      <Toast message={vm.toast.message} action={vm.toast.action} onAction={vm.toast.hide} />
+      <Snackbar message={vm.toast.message} action={vm.toast.action} onAction={vm.toast.hide} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FBFAF6' },
+const useStyles = makeStyles(({ colors, type }) => ({
+  safe: { flex: 1, backgroundColor: colors.logSurface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 8, paddingBottom: 24, gap: 12 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // Only the calendar, as the prototype's button (revision of 09-12-2026).
-  monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radii.control, backgroundColor: colors.lavender },
+  monthButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.control, backgroundColor: colors.lavender },
   // The prototype's .day-sub, .day-title and .back-today.
   subRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, marginTop: 2 },
   sub: { ...type.section, flex: 1 },
@@ -87,5 +89,5 @@ const styles = StyleSheet.create({
   back: { marginLeft: 'auto' },
   backText: { ...type.caption, color: colors.primary, backgroundColor: colors.lavender, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radii.pill, overflow: 'hidden' },
   notice: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  saveBar: { paddingHorizontal: sizes.screenPadding, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: '#FBFAF6' },
-});
+  saveBar: { paddingHorizontal: sizes.screenPadding, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.logSurface },
+}));

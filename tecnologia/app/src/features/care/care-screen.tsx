@@ -1,9 +1,11 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, sizes, type } from '@/shared/ui/theme';
+import { makeStyles, sizes, useTheme } from '@/shared/ui/theme';
 
 // The «Cuidados» tab: its title and what it is for. Treatments and reminders arrive with their own change.
 export function CareScreen() {
+  const styles = useStyles();
+  const { type } = useTheme();
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -16,8 +18,8 @@ export function CareScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
   content: { padding: sizes.screenPadding, paddingTop: 12 },
   line: { marginTop: 6 },
-});
+}));

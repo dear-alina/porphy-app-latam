@@ -1,4 +1,4 @@
-import { disableNetwork, enableNetwork, type Firestore } from '@react-native-firebase/firestore';
+import { disableNetwork, enableNetwork, onSnapshotsInSync, waitForPendingWrites, type Firestore } from '@react-native-firebase/firestore';
 import { SYNC_ENABLED_KEY, type CloudSync } from './cloud-sync';
 import type { KeyValue } from './key-value';
 
@@ -17,6 +17,26 @@ export function createFirestoreCloudSync(db: Firestore, kv: KeyValue): CloudSync
     async disable() {
       kv.set(SYNC_ENABLED_KEY, false);
       await disableNetwork(db);
+    },
+    // Pending until waitForPendingWrites resolves (it waits while there is no network); asked again each time
+    // the listeners are in sync, which happens after every local write.
+    observePending(listener) {
+      let stopped = false;
+      let round = 0;
+      const check = () => {
+        const mine = (round += 1);
+        listener(true);
+        void waitForPendingWrites(db).then(
+          () => !stopped && mine === round && listener(false),
+          () => {},
+        );
+      };
+      check();
+      const unsubscribe = onSnapshotsInSync(db, check);
+      return () => {
+        stopped = true;
+        unsubscribe();
+      };
     },
   };
 }

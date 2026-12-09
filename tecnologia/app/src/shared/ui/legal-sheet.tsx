@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, sizes, type } from './theme';
+import { fonts, makeStyles, sizes, useTheme } from './theme';
 
 // The prototype's «Privacy policy and Terms» sheet: title, version, both texts, and actions below.
 // `onReachEnd` fires once the person scrolled to within 8 px of the end (or the text fits on screen).
@@ -30,6 +30,8 @@ export function LegalSheet({
   // Shown as a whole screen (renewing the terms) instead of a sheet: it also clears the status bar.
   fullScreen?: boolean;
 }) {
+  const styles = useStyles();
+  const { type } = useTheme();
   const size = useRef({ viewport: 0, content: 0 });
   const check = (offset: number) => {
     const { viewport, content } = size.current;
@@ -77,7 +79,7 @@ export function LegalSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   sheet: { flex: 1, backgroundColor: colors.surface },
   header: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 8, gap: 4 },
   subtitle: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.text2 },
@@ -86,4 +88,4 @@ const styles = StyleSheet.create({
   body: { ...type.body, color: colors.text2 },
   pinned: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.line },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, minHeight: sizes.sheetButton },
-});
+}));

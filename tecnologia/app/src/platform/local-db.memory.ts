@@ -7,6 +7,9 @@ export type MemoryLocalDb = LocalDb & {
   rejectNext(): void; // the next uploaded write is rejected, as the security rules would
   setNetworkEnabled(enabled: boolean): void; // like Firestore's disableNetwork/enableNetwork
   seed(path: string, data: object): void; // a document already on the phone and on the server, for tests
+  wipeLocal(): void; // empties the phone's cache and its pending writes, as clearPersistence does
+  peek(path: string): object | null; // what the phone has at that path, for tests
+  observePending(listener: (pending: boolean) => void): () => void; // whether writes wait to go up
   readonly uploaded: number; // writes the server received, to check nothing left the phone
 };
 
@@ -22,6 +25,10 @@ export function createMemoryLocalDb(): MemoryLocalDb {
   let networkEnabled = true;
   let rejectFlag = false;
   let uploaded = 0;
+  const pendingListeners = new Set<(pending: boolean) => void>();
+  const tellPending = () => {
+    for (const l of pendingListeners) l(queue.length > 0);
+  };
 
   const isPending = (path: string) => queue.some((p) => p.path === path);
   const meta = (pendingUpload: boolean): DocMeta => ({ pendingUpload, fromCache: !(online && networkEnabled) });
@@ -56,6 +63,7 @@ export function createMemoryLocalDb(): MemoryLocalDb {
         next.settle('accepted');
       }
     }
+    tellPending();
   };
 
   const write = (path: string, data: object | null) => {
@@ -98,6 +106,19 @@ export function createMemoryLocalDb(): MemoryLocalDb {
       local.set(path, data);
       server.set(path, data);
       emit(path);
+    },
+    wipeLocal() {
+      const paths = [...local.keys()];
+      local.clear();
+      queue.length = 0;
+      tellPending();
+      for (const path of paths) emit(path);
+    },
+    peek: (path) => local.get(path) ?? null,
+    observePending(listener) {
+      pendingListeners.add(listener);
+      listener(queue.length > 0);
+      return () => pendingListeners.delete(listener);
     },
     setNetworkEnabled(enabled) {
       networkEnabled = enabled;

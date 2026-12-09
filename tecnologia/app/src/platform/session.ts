@@ -26,7 +26,17 @@ export type Session = {
   // it is about to expire; without network and an expired token, it rejects.
   idToken(): Promise<string>;
   signOut(): Promise<void>;
+  // Leaves the phone as new after the account is deleted or the session is closed from another phone
+  // (RF-08, RF-09): signs out, empties the Firestore cache and the photos, and keeps only the appearance
+  // and the notice the sign-in screen shows once. The native adapter then restarts the app.
+  deleteLocalData(notice: LocalDataNotice): Promise<void>;
 };
+
+// Why the phone was emptied: the sign-in screen shows «Tu cuenta se borró.» or «Se cerró tu sesión desde otro celular.».
+export type LocalDataNotice = 'deleted' | 'closed';
+export const ACCESS_NOTICE_KEY = 'access.notice';
+// The only values that survive deleteLocalData: the light or dark choice, and the notice.
+export const KEPT_ON_DELETE = ['appearance', ACCESS_NOTICE_KEY] as const;
 
 export const PENDING_EMAIL_KEY = 'session.pendingEmail';
 export const DEVICE_ID_KEY = 'session.deviceId';

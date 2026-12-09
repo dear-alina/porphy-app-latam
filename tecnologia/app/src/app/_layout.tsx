@@ -3,16 +3,18 @@ import { JosefinSans_600SemiBold, JosefinSans_700Bold } from '@expo-google-fonts
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet, Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { Platform, Text } from 'react-native';
 import { useProfileState } from '@/features/access-profile';
 import { useSignedIn } from '@/features/sign-in';
 import { ServicesProvider } from '@/platform/services';
 import { useServices, type Services } from '@/platform/use-services';
-import { colors, type } from '@/shared/ui/theme';
+import { makeStyles, ThemeProvider, useTheme } from '@/shared/ui/theme';
 
 // Without the phone's store (web, Expo Go, a build without Firebase) the app runs on the in-memory
 // doubles, and says so: nothing written here survives closing the app.
 function DemoNotice() {
+  const styles = useStyles();
   const { mode } = useServices();
   if (mode !== 'demo') return null;
   return <Text style={styles.demo}>Modo de demostración: los datos no se guardan al cerrar la app.</Text>;
@@ -24,6 +26,7 @@ const SHEET = { presentation: 'formSheet' as const, sheetAllowedDetents: [0.9], 
 // Four states decide what can be reached: no session → sign-in; a session without a profile →
 // onboarding; a profile with older terms → accept the new ones; everything done → the app.
 export function RootNavigator() {
+  const { colors } = useTheme();
   const signedIn = useSignedIn();
   const { session } = useServices();
   const profile = useProfileState(signedIn ? (session.current()?.uid ?? null) : null);
@@ -31,7 +34,7 @@ export function RootNavigator() {
   // Always the Stack, even while the profile loads: replacing it with a spinner would lose the link that
   // opened the app. While loading, no protected group is open and `index` waits before redirecting.
   return (
-    <Stack>
+    <Stack screenOptions={{ contentStyle: { backgroundColor: colors.surface } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={signedIn && profile.status === 'ready'}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
@@ -62,13 +65,26 @@ const useWebFonts = Platform.OS === 'web' ? () => useFonts(FONTS) : () => undefi
 
 // The navigator must exist on the very first render, or Expo Router loses the link that opened the app
 // (bug of 03-12-2026, a cold start from the email link): nothing here waits before rendering it.
+// The light or dark mode from «Apariencia», kept on the phone (RF-37). The status bar follows it.
+export function ServicesThemeProvider({ children }: { children: ReactNode }) {
+  const { keyValue } = useServices();
+  return <ThemeProvider keyValue={keyValue}>{children}</ThemeProvider>;
+}
+
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
 export function AppShell({ services }: { services?: Services }) {
   useWebFonts();
   return (
     <ServicesProvider services={services}>
-      <StatusBar style="dark" />
-      <DemoNotice />
-      <RootNavigator />
+      <ServicesThemeProvider>
+        <ThemedStatusBar />
+        <DemoNotice />
+        <RootNavigator />
+      </ServicesThemeProvider>
     </ServicesProvider>
   );
 }
@@ -77,6 +93,6 @@ export default function RootLayout() {
   return <AppShell />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   demo: { ...type.caption, backgroundColor: colors.soft, color: colors.text2, padding: 8, textAlign: 'center' },
-});
+}));

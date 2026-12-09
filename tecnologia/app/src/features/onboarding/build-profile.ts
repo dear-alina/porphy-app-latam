@@ -1,5 +1,5 @@
 import type { PatientProfile, Porphyria } from '@/shared/domain/profile';
-import { parseBirthDate } from './birth-date';
+import { parseBirthDate } from '@/shared/domain/birth-date';
 import type { OnboardingDraft } from './draft';
 
 // The profile document from a complete draft. Only called once both steps have nothing missing.

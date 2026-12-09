@@ -11,8 +11,8 @@ function Photo({ photo, style }: { photo: PhotoView; style: object }) {
   if (!photo.uri) {
     return (
       <View style={[style, styles.missing]}>
-        <Feather name="smartphone" size={28} color="#bbb" />
-        <Text style={styles.missingText}>Foto en otro celular</Text>
+        <Feather name={photo.loading ? 'download-cloud' : 'smartphone'} size={28} color="#bbb" />
+        <Text style={styles.missingText}>{photo.loading ? 'Cargando foto' : 'Foto en otro celular'}</Text>
       </View>
     );
   }
@@ -125,7 +125,7 @@ export function PhotoViewer({ lesions }: { lesions: LesionLog }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0E0B1F', paddingHorizontal: 16, paddingBottom: 16 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 },
-  pill: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center' },
+  pill: { minHeight: 48, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center' },
   pillText: { color: '#fff', fontSize: 15, fontWeight: '600' },
   count: { color: '#ddd', fontSize: 14, fontWeight: '600' },
   stage: { flex: 1, justifyContent: 'center' },
@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
   confirmText: { color: '#fff', fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: 12 },
   delete: { backgroundColor: '#9C172D' },
-  deleteLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  deleteLink: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   deleteText: { color: '#FF9DAE', fontSize: 14, fontWeight: '600' },
 });

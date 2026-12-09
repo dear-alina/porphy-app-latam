@@ -1,8 +1,11 @@
 import type { PatientProfile, Porphyria, PorphyriaType } from '@/shared/domain/profile';
+import { createMemoryAccountService, type MemoryAccountService } from './account-service.memory';
 import { systemClock, type Clock } from './clock';
 import { SYNC_ENABLED_KEY } from './cloud-sync';
 import { createMemoryCloudSync } from './cloud-sync.memory';
 import { createMemoryContentSource } from './content-source.memory';
+import { createMemoryDevices, type MemoryDevices } from './devices.memory';
+import { createMemoryPhotoBackup, type MemoryPhotoBackup } from './photo-backup.memory';
 import { createMemoryLightSource, type MemoryLightSource } from './light-source.memory';
 import { createMemoryCamera, type MemoryCamera } from './camera.memory';
 import { createMemoryLocation, type MemoryLocation } from './location.memory';
@@ -13,9 +16,19 @@ import { createMemorySession, type MemorySession } from './session.memory';
 import { PROVISIONAL_LEGAL_TEXTS } from './synthetic/country';
 import type { Services } from './use-services';
 
-export type MemoryServices = Services & { localDb: MemoryLocalDb; session: MemorySession; location: MemoryLocation; light: MemoryLightSource; camera: MemoryCamera };
+export type MemoryServices = Services & {
+  localDb: MemoryLocalDb;
+  session: MemorySession;
+  location: MemoryLocation;
+  light: MemoryLightSource;
+  camera: MemoryCamera;
+  account: MemoryAccountService;
+  devices: MemoryDevices;
+  photoBackup: MemoryPhotoBackup;
+};
 
 const SYNTHETIC_UID = 'synthetic-patient-01';
+export const SYNTHETIC_DEVICE = 'synthetic-device-01';
 
 // A complete synthetic profile for the given type (RNF-10: never real data).
 export function syntheticProfile(type: PorphyriaType): PatientProfile {
@@ -53,6 +66,8 @@ export function createMemoryServices(
     location?: MemoryLocation;
     light?: MemoryLightSource;
     camera?: MemoryCamera;
+    devices?: MemoryDevices;
+    photoBackup?: MemoryPhotoBackup;
   } = {},
 ): MemoryServices {
   const clock = opts.clock ?? systemClock;
@@ -63,16 +78,39 @@ export function createMemoryServices(
     localDb.seed(`patients/${SYNTHETIC_UID}`, syntheticProfile(opts.type));
   }
   if (keyValue.get(SYNC_ENABLED_KEY) === null) keyValue.set(SYNC_ENABLED_KEY, opts.syncEnabled ?? true);
+  const camera = opts.camera ?? createMemoryCamera();
+  const devices = opts.devices ?? createMemoryDevices({ deviceId: SYNTHETIC_DEVICE, keyValue, clock });
+  // Our service closes the phones; the double does it on the devices double, never this phone.
+  const account = createMemoryAccountService({
+    onClose: (target) => {
+      if (target === undefined) return devices.closeOthers(SYNTHETIC_DEVICE);
+      if (target === SYNTHETIC_DEVICE) return [];
+      devices.close(target);
+      return [target];
+    },
+  });
   return {
     mode: 'demo',
     localDb,
     cloudSync: createMemoryCloudSync(localDb, keyValue),
     keyValue,
     content: createMemoryContentSource(),
-    session: createMemorySession({ keyValue, signedIn: opts.signedIn, uid: SYNTHETIC_UID }),
+    session: createMemorySession({
+      keyValue,
+      signedIn: opts.signedIn,
+      uid: SYNTHETIC_UID,
+      deviceId: SYNTHETIC_DEVICE,
+      onDeleteLocalData: () => {
+        localDb.wipeLocal();
+        camera.wipe();
+      },
+    }),
     clock,
     location: opts.location ?? createMemoryLocation(),
     light: opts.light ?? createMemoryLightSource({ clock }),
-    camera: opts.camera ?? createMemoryCamera(),
+    camera,
+    account,
+    devices,
+    photoBackup: opts.photoBackup ?? createMemoryPhotoBackup({ files: camera.files }),
   };
 }

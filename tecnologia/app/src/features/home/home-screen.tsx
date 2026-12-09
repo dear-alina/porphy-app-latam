@@ -1,14 +1,16 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Porphy } from '@/shared/ui/porphy';
-import { colors, fonts, radii, sizes, type } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
 import { useHome } from './use-home';
 
 // The prototype's «home»: .home-hero, the indigo «Today» card (.status-card) with Porphy on its light strip
 // (.porphy-card), and the quick access below.
 export function HomeScreen() {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const vm = useHome();
   const router = useRouter();
   const openLight = () => router.push('/light');
@@ -84,13 +86,13 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, type }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
   content: { padding: sizes.screenPadding, paddingTop: 12 },
   date: { ...type.caption, color: colors.text2, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
   card: { backgroundColor: colors.primary, borderRadius: 24, paddingTop: 18, paddingHorizontal: 18, marginTop: 16, overflow: 'hidden' },
   label: { ...type.caption, fontSize: 11, color: colors.onPrimary, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 1.3 },
-  factRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, minHeight: 44 },
+  factRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, minHeight: 48 },
   fact: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.onPrimary, flexShrink: 1 },
   factLong: { fontSize: 20, lineHeight: 26, marginTop: 4 },
   chevron: { opacity: 0.7 },
@@ -119,4 +121,4 @@ const styles = StyleSheet.create({
   rowPressed: { backgroundColor: colors.soft },
   rowIcon: { width: 36, height: 36, borderRadius: radii.control, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   rowBody: { flex: 1, gap: 2 },
-});
+}));

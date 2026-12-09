@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { TextField } from '@/shared/ui/form';
-import { colors, fonts, radii } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii } from '@/shared/ui/theme';
 import { ScaleBar, UrinePicker, YesNo } from './log-fields';
 import type { FieldValue, OwnField } from './use-log-screen';
 
@@ -41,6 +41,7 @@ export function OwnFieldSheet({
   onDelete: (field: OwnField) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -129,10 +130,10 @@ export function OwnFieldSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flex: 1, fontFamily: fonts.display, fontSize: 18, lineHeight: 23, color: colors.title },
-  link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 },
   linkText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
   renameRow: { gap: 8 },
   renameField: {},
@@ -145,9 +146,9 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', marginTop: 8 },
   yesNo: { alignItems: 'flex-start' },
   warn: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.muted, textAlign: 'center' },
-  danger: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  danger: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   dangerText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.crimson },
   confirm: { backgroundColor: colors.dangerSoft, borderRadius: radii.control, padding: 12, gap: 10 },
   confirmText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.crimson },
   confirmRow: { flexDirection: 'row', gap: 8 },
-});
+}));

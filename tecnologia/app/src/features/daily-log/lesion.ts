@@ -6,7 +6,8 @@ import type { LocalDate } from './daily-entry';
 // causes are option codes, or her own words when she added one with «+ Añadir».
 export type Compared = 'better' | 'same' | 'worse';
 export type Duration = 'lt1' | '1-6' | '6-24'; // how long a lesion closed on its first day lasted
-export type LesionPhoto = { readonly id: string; readonly date: LocalDate };
+// `inCloud`: the photo has an encrypted copy in the cloud (spec photo-backup), so a new phone can bring it.
+export type LesionPhoto = { readonly id: string; readonly date: LocalDate; readonly inCloud?: boolean };
 export type FollowUp = { readonly signs: readonly string[]; readonly compared: Compared | null };
 
 export type Lesion = {

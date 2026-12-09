@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fonts, radii, sizes } from './theme';
+import { Pressable, Text } from 'react-native';
+import { fonts, makeStyles, radii, sizes } from './theme';
 
 const GOOGLE_G = require('../../../assets/google-g.svg');
 
 // «Continuar con Google» as the prototype draws it: white, a light border and Google's own «G».
 export function GoogleButton({ title, disabled, onPress }: { title: string; disabled?: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +20,7 @@ export function GoogleButton({ title, disabled, onPress }: { title: string; disa
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   button: {
     minHeight: sizes.button,
     flexDirection: 'row',
@@ -37,4 +38,4 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text },
   pressed: { transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.4 },
-});
+}));

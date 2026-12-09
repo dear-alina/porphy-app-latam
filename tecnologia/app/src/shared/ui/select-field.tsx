@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useImperativeHandle, useMemo, useState, type RefObject } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fonts, radii, sizes, type } from './theme';
+import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { useSurfaceColor } from './surface';
+import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
 
 // Lets a screen open the list itself, e.g. when «Falta: …» points at this field.
 export type SelectFieldHandle = { open: () => void };
@@ -15,8 +16,8 @@ export function normalizeSearch(text: string): string {
 
 type Row = { kind: 'header'; key: string; title: string } | { kind: 'option'; key: string; option: SelectOption };
 
-// A long list (types, departments, districts) in a modal with search and 48 px rows. The field looks
-// like the other inputs of the prototype.
+// A long list (types, departments, districts) in a modal with search and 48 dp rows. The field looks like
+// the outlined text field: the label inside, and on the border once there is a value.
 export function SelectField({
   label,
   options,
@@ -25,6 +26,8 @@ export function SelectField({
   placeholder = 'Elegir',
   disabled,
   controlRef,
+  required,
+  supporting,
 }: {
   label: string;
   options: readonly SelectOption[];
@@ -33,7 +36,12 @@ export function SelectField({
   placeholder?: string;
   disabled?: boolean;
   controlRef?: RefObject<SelectFieldHandle | null>;
+  required?: boolean;
+  supporting?: string; // a line of help under the field
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const notch = useSurfaceColor();
   const [open, setOpen] = useState(false);
   useImperativeHandle(controlRef, () => ({ open: () => !disabled && setOpen(true) }), [disabled]);
   const [query, setQuery] = useState('');
@@ -66,9 +74,19 @@ export function SelectField({
         disabled={disabled}
         onPress={() => setOpen(true)}
         style={[styles.field, disabled && styles.disabled]}>
-        <Text style={selected ? styles.value : styles.placeholder}>{selected?.name ?? placeholder}</Text>
-        <Feather name="chevron-down" size={18} color={colors.muted} />
+        {selected && (
+          <Text numberOfLines={1} style={[styles.label, { backgroundColor: notch }]}>
+            {label}
+            {required && <Text style={styles.required}> *</Text>}
+          </Text>
+        )}
+        <Text style={selected ? styles.value : styles.placeholder}>
+          {selected?.name ?? label}
+          {!selected && required && <Text style={styles.required}> *</Text>}
+        </Text>
+        <Feather name="chevron-down" size={20} color={colors.onSurfaceVariant} />
       </Pressable>
+      {supporting ? <Text style={styles.supporting}>{supporting}</Text> : null}
       <Modal visible={open} animationType="slide" onRequestClose={close}>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -111,20 +129,23 @@ export function SelectField({
   );
 }
 
-const styles = StyleSheet.create({
-  field: { minHeight: sizes.field, borderWidth: 1, borderColor: colors.border, borderRadius: radii.control, paddingHorizontal: 12, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  disabled: { backgroundColor: 'rgba(0,0,0,0.04)' },
-  value: { ...type.body, flex: 1 },
-  placeholder: { ...type.body, color: colors.muted, flex: 1 },
+const useStyles = makeStyles(({ colors, type }) => ({
+  field: { minHeight: sizes.field, borderWidth: 1, borderColor: colors.outline, borderRadius: radii.control, paddingLeft: 16, paddingRight: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  disabled: { opacity: 0.5 },
+  label: { position: 'absolute', left: 12, top: -9, paddingHorizontal: 4, fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant },
+  required: { color: colors.primary },
+  supporting: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant, paddingHorizontal: 16, marginTop: 4 },
+  value: { ...type.body, fontSize: 16, color: colors.onSurface, flex: 1 },
+  placeholder: { ...type.body, fontSize: 16, color: colors.onSurfaceVariant, flex: 1 },
   sheet: { flex: 1, backgroundColor: colors.surface, paddingTop: 48 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sizes.screenPadding },
   title: { ...type.sheetTitle, flex: 1 },
-  close: { minHeight: sizes.button, justifyContent: 'center', paddingHorizontal: 8 },
+  close: { minHeight: sizes.touch, justifyContent: 'center', paddingHorizontal: 8 },
   closeText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
-  search: { marginHorizontal: sizes.screenPadding, marginVertical: 12, minHeight: sizes.field, borderWidth: 1, borderColor: colors.border, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 14, color: colors.text },
+  search: { marginHorizontal: sizes.screenPadding, marginVertical: 12, minHeight: sizes.field, borderWidth: 1, borderColor: colors.outline, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 14, color: colors.text },
   group: { ...type.section, paddingHorizontal: sizes.screenPadding, paddingTop: 16, paddingBottom: 4 },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: sizes.screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line },
+  row: { minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: sizes.screenPadding, borderBottomWidth: 1, borderBottomColor: colors.line },
   rowText: { ...type.body, flex: 1 },
   rowOn: { fontFamily: fonts.bodySemi, color: colors.primary },
   empty: { ...type.body, color: colors.muted, padding: sizes.screenPadding },
-});
+}));

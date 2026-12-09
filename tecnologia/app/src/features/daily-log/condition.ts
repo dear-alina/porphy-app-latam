@@ -10,13 +10,15 @@ export type Condition = {
 
 export type ConditionColor = 'peach' | 'butter' | 'mint' | 'sky' | 'rose' | 'sand';
 
+// Six even tones approved on the canvas on 09-12-2026 (board M6): each reaches 3:1 on white and on the dark
+// surface, so the same dot works in both modes. The ids stay, so what was already logged changes color alone.
 export const CONDITION_COLORS: readonly { id: ConditionColor; label: string; dot: string }[] = [
-  { id: 'peach', label: 'Durazno', dot: '#C8643C' },
-  { id: 'butter', label: 'Mantequilla', dot: '#A9821A' },
-  { id: 'mint', label: 'Menta', dot: '#2F8A5C' },
-  { id: 'sky', label: 'Cielo', dot: '#3B73B0' },
-  { id: 'rose', label: 'Rosa', dot: '#B5486E' },
-  { id: 'sand', label: 'Arena', dot: '#8A6A45' },
+  { id: 'peach', label: 'Durazno', dot: '#D0694F' },
+  { id: 'butter', label: 'Miel', dot: '#AD7F24' },
+  { id: 'mint', label: 'Menta', dot: '#3E9474' },
+  { id: 'sky', label: 'Cielo', dot: '#4A82C4' },
+  { id: 'rose', label: 'Rosa', dot: '#C05D8C' },
+  { id: 'sand', label: 'Arena', dot: '#A07E5C' },
 ];
 export const PORPHYRIA_DOT = '#63499F';
 

@@ -4,6 +4,8 @@ import type { Camera, CameraPermission, CaptureViewProps } from './camera';
 export type MemoryCamera = Camera & {
   setPermission(permission: CameraPermission): void;
   readonly stored: ReadonlySet<string>; // the ids of the photos kept
+  readonly contents: ReadonlyMap<string, Uint8Array>; // the bytes of each photo
+  wipe(): void; // deletes every photo, as deleting the photos folder does
 };
 
 // Test and demo double: «Tomar foto» gives a made-up file at once; the photos live in memory.
@@ -12,6 +14,9 @@ export function createMemoryCamera(opts: { permission?: CameraPermission } = {})
   let shots = 0;
   let saved = 0;
   const stored = new Set<string>();
+  const contents = new Map<string, Uint8Array>();
+  // Every synthetic photo has its own bytes, to check what is encrypted and brought back.
+  const fakeBytes = (id: string) => Uint8Array.from(`foto sintética ${id}`, (c) => c.charCodeAt(0) % 256);
 
   function CaptureView({ visible, onPhoto, onClose }: CaptureViewProps) {
     return (
@@ -31,6 +36,11 @@ export function createMemoryCamera(opts: { permission?: CameraPermission } = {})
 
   return {
     setPermission: (next) => (permission = next),
+    wipe: () => {
+      stored.clear();
+      contents.clear();
+    },
+    contents,
     get stored() {
       return stored;
     },
@@ -40,10 +50,19 @@ export function createMemoryCamera(opts: { permission?: CameraPermission } = {})
       async save() {
         const id = `photo-${(saved += 1)}`;
         stored.add(id);
+        contents.set(id, fakeBytes(id));
         return id;
       },
       uriOf: (id) => (stored.has(id) ? `memory://${id}` : null),
-      remove: (id) => void stored.delete(id),
+      remove: (id) => {
+        stored.delete(id);
+        contents.delete(id);
+      },
+      bytesOf: async (id) => contents.get(id) ?? null,
+      put: async (id, bytes) => {
+        stored.add(id);
+        contents.set(id, bytes);
+      },
     },
   };
 }

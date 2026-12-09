@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Note, Question, TextField } from '@/shared/ui/form';
 import { Porphy } from '@/shared/ui/porphy';
-import { colors, sizes, type } from '@/shared/ui/theme';
+import { makeStyles, sizes, useTheme } from '@/shared/ui/theme';
 import { useCompleteSignIn } from './use-complete-sign-in';
 
 // Where the email link lands. While Firebase confirms it, Porphy and «Entrando…»; once signed in, the
 // root layout takes the person to onboarding by itself, with no button (spec sign-in).
 export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string }) {
+  const styles = useStyles();
+  const { colors, type } = useTheme();
   const vm = useCompleteSignIn(fallbackLink); // the only logic the screen knows
   const router = useRouter();
   const newLink = () => router.replace('/sign-in');
@@ -72,11 +74,11 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { flexGrow: 1, justifyContent: 'center', padding: sizes.screenPadding, gap: 24 },
   center: { alignItems: 'center', gap: 8 },
   centerText: { textAlign: 'center' },
   spinner: { marginTop: 8 },
   block: { gap: 12 },
-});
+}));

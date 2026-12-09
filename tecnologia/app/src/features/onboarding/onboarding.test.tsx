@@ -103,6 +103,21 @@ describe('«Sobre ti»', () => {
   });
 });
 
+describe('the birth date field', () => {
+  it('shows the age rule as the field error, with the same text', async () => {
+    const { services } = setup();
+    createOnboardingDraftStore(services.keyValue).update({ role: 'patient', givenNames: 'Ana', familyNames: 'Quispe', birthDate: '03/12/2008', sex: 'female' });
+    await render(
+      <ServicesContext.Provider value={services}>
+        <AboutYouScreen />
+      </ServicesContext.Provider>,
+    );
+    expect(screen.getByText(/^Necesitas tener \d+ años o más\.$/)).toBeTruthy();
+    expect(screen.getByLabelText(/Fecha de nacimiento/).props.accessibilityHint).toMatch(/Necesitas tener \d+ años o más/);
+    expect(screen.getByText('* Obligatorio')).toBeTruthy();
+  });
+});
+
 describe('«Falta» takes the person to the field', () => {
   it('with the department missing, it opens its list', async () => {
     const { services } = setup();

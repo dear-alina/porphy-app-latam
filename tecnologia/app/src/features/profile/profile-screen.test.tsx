@@ -76,12 +76,16 @@ async function changeTo(label: string, records?: string) {
   } else await tap('button', 'Cambiar tipo');
 }
 
+// The radios of the sheet, without the three of «Apariencia» on the screen behind it.
+const sheetRadios = () => screen.getAllByRole('radio').filter((r) => !['Sistema', 'Claro', 'Oscuro'].includes(r.props.accessibilityLabel));
+
 describe('profile and care tabs', () => {
-  it('Perfil shows the name and, in the type card, the family without a diagnosis with «Cambiar»', async () => {
+  it('Perfil shows her names and, in «Mi salud», the family without a diagnosis with «Cambiar»', async () => {
     await openTab(ana().services, /Perfil/);
-    expect(screen.getByText('Ana Quispe')).toBeTruthy();
-    expect(screen.getByText('Tu tipo de porfiria')).toBeTruthy();
+    expect(screen.getByLabelText('Nombres: Ana')).toBeTruthy();
+    expect(screen.getByLabelText('Apellidos: Quispe')).toBeTruthy();
     expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
+    expect(screen.getByText('Sin diagnóstico')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cambiar' })).toBeTruthy();
   });
 
@@ -95,7 +99,7 @@ describe('profile and care tabs', () => {
     await openTab(services, /Perfil/);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' })));
     expect(screen.getByText('Entrar a PorphyApp')).toBeTruthy();
-    expect(screen.queryByText('Ana Quispe')).toBeNull();
+    expect(screen.queryByLabelText('Nombres: Ana')).toBeNull();
 
     await act(() => services.session.signInWithGoogle());
     expect(await screen.findByText('Buenos días, Ana.')).toBeTruthy();
@@ -114,8 +118,8 @@ describe('changing the type from Perfil', () => {
     await tap('button', 'Cambiar');
     expect(screen.getByText('Cambiar tu tipo')).toBeTruthy();
     expect(screen.getByText('Paso 1 de 2 · Elige el nuevo tipo')).toBeTruthy();
-    for (const group of ['Con diagnóstico · agudas', 'Con diagnóstico · cutáneas', 'Sin diagnóstico']) expect(screen.getByText(group)).toBeTruthy();
-    expect(screen.getAllByRole('radio')).toHaveLength(11);
+    for (const group of ['Con diagnóstico · agudas', 'Con diagnóstico · cutáneas', 'Sin diagnóstico']) expect(screen.getAllByText(group).length).toBeGreaterThan(0);
+    expect(sheetRadios()).toHaveLength(11);
     expect(screen.getByRole('radio', { name: 'ADP · Porfiria por déficit de ALA deshidratasa' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Porfiria cutánea, sin diagnóstico' }).props.accessibilityState.selected).toBe(true);
     expect(screen.queryByText('¿Qué hacemos con lo que ya anotaste?')).toBeNull();
@@ -134,7 +138,7 @@ describe('changing the type from Perfil', () => {
     expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
     expect(screen.getByLabelText('Nuevo tipo: VP · Porfiria variegata')).toBeTruthy();
     expect(screen.getByText('¿Qué hacemos con lo que ya anotaste?')).toBeTruthy();
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(sheetRadios()).toHaveLength(3);
     expect(screen.getByRole('radio', { name: 'Conservar todo' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByText('Tus días, síntomas y lesiones quedan como están.')).toBeTruthy();
     expect(screen.getByText('Se borran los síntomas de ese tipo. Tu ánimo, las marcas, los síntomas que agregaste tú y tus lesiones se quedan.')).toBeTruthy();
