@@ -6,13 +6,13 @@ export type DaySummary = {
   readonly level: DayLevel;
   readonly er: boolean;
   readonly hospital: boolean;
-  readonly line: string; // under the strip: «Dolor abdominal 7 de 10 · Urgencias»
-  readonly spoken: string; // for screen readers: «3 de diciembre, dolor 7 de 10, urgencias»
+  readonly line: string; // under the strip: «Dolor abdominal 7 de 10 · Emergencia»
+  readonly spoken: string; // for screen readers: «3 de diciembre, dolor 7 de 10, emergencia»
 };
 
 const PAIN_LABELS: Record<string, string> = {
   'abdominal-pain': 'Dolor abdominal',
-  'burn-intensity': 'Intensidad del ardor',
+  'burn-intensity': 'Cuánto ardor',
   'skin-pain': 'Dolor en la piel',
 };
 
@@ -33,7 +33,7 @@ export function daySummary(day: DailyEntry | null, symptomLabels: ReadonlyMap<st
   const level = dayLevel(day);
   const er = !!day?.erVisit;
   const hospital = !!day?.hospitalStay;
-  const mark = hospital ? 'Hospital' : er ? 'Urgencias' : null;
+  const mark = hospital ? 'Hospital' : er ? 'Emergencia' : null;
   const pain = day ? dayPain(day) : null;
   let what = '';
   if (level === 'clear') what = 'Sin síntomas';

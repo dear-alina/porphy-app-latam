@@ -9,13 +9,15 @@ import type { DayLevel } from './use-log-screen';
 const ER = require('../../../assets/icons/er.svg');
 const HOSPITAL = require('../../../assets/icons/hospital.svg');
 
+// Every level says its borderStyle: on Android a view that was dashed («sin registrar») stays dashed when its style
+// changes to one that does not name it (seen on the phone, 08-12-2026).
 const LOOK: Record<DayLevel, { circle: ViewStyle; ink: string }> = {
   none: { circle: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong }, ink: colors.muted },
-  clear: { circle: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.calClearEdge }, ink: colors.text },
-  other: { circle: { backgroundColor: colors.calOther }, ink: colors.primary },
-  low: { circle: { backgroundColor: colors.calLow }, ink: colors.calLowInk },
-  mid: { circle: { backgroundColor: colors.calMid, borderWidth: 1.5, borderColor: colors.calMidEdge }, ink: colors.calMidInk },
-  high: { circle: { backgroundColor: colors.calHigh, borderWidth: 1.5, borderColor: colors.calHighEdge }, ink: colors.calHighInk },
+  clear: { circle: { backgroundColor: colors.surface, borderWidth: 1.5, borderStyle: 'solid', borderColor: colors.calClearEdge }, ink: colors.text },
+  other: { circle: { backgroundColor: colors.calOther, borderWidth: 0, borderStyle: 'solid' }, ink: colors.primary },
+  low: { circle: { backgroundColor: colors.calLow, borderWidth: 0, borderStyle: 'solid' }, ink: colors.calLowInk },
+  mid: { circle: { backgroundColor: colors.calMid, borderWidth: 1.5, borderStyle: 'solid', borderColor: colors.calMidEdge }, ink: colors.calMidInk },
+  high: { circle: { backgroundColor: colors.calHigh, borderWidth: 1.5, borderStyle: 'solid', borderColor: colors.calHighEdge }, ink: colors.calHighInk },
 };
 
 export function MarkIcon({ kind, size = 13 }: { kind: 'er' | 'hospital'; size?: number }) {
@@ -43,7 +45,7 @@ export function DayCircle({
   future?: boolean;
   bold?: boolean;
 }) {
-  const look = future ? { circle: {}, ink: '#C9C6D2' } : LOOK[level];
+  const look = future ? { circle: { borderWidth: 0, borderStyle: 'solid' } as ViewStyle, ink: '#C9C6D2' } : LOOK[level];
   return (
     <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }, look.circle]}>
       {selected && <View pointerEvents="none" style={[styles.ring, ringAt(look.circle), { borderRadius: size }]} />}

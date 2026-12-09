@@ -1,7 +1,7 @@
 import { createMemoryLocalDb } from '@/platform/local-db.memory';
 import { SYNTHETIC_LOGS } from '@/platform/synthetic/content';
 import { emptyDay, withLesionActivity, withMood, withSymptoms, withValue } from './daily-entry';
-import { closedText, deleteText, lastTimeText, openLesionsOn, placeText, sinceText, statusOn, type Lesion } from './lesion';
+import { closedLesions, closedSpan, closedText, deleteText, lastTimeText, openLesionsOn, placeText, sinceText, statusOn, type Lesion } from './lesion';
 import { createLesionStore } from './lesion-store';
 
 const CEP = SYNTHETIC_LOGS.CEP.lesion!;
@@ -36,7 +36,7 @@ describe('skin lesions', () => {
     const now = lesions()[0];
     expect(statusOn(now, '2026-12-04').label).toBe('Peor');
     expect(lastTimeText(now, '2026-12-04', CEP)).toBe('La última vez (1 dic): Ampollas nuevas');
-    expect(lastTimeText(now, '2026-12-05', CEP)).toBe('La última vez (4 dic): Llagas');
+    expect(lastTimeText(now, '2026-12-05', CEP)).toBe('La última vez (4 dic): Heridas abiertas');
     store.followUp(now, '2026-12-05', { signs: [], compared: null });
     expect(statusOn(lesions()[0], '2026-12-05').label).toBe('Actualizada');
   });
@@ -78,5 +78,18 @@ describe('skin lesions', () => {
     expect(withLesionActivity(day)).toEqual({ ...day, symptoms: 'some' });
     const none = withSymptoms(emptyDay('2026-12-04'), 'none');
     expect(withLesionActivity(none)).toBe(none);
+  });
+
+  it('writes the span of a closed lesion and lists the newest first', () => {
+    const base = { place: null, cause: null, signs: [], photos: [] };
+    const { store, lesions } = setup();
+    const a = store.add({ startDate: '2026-10-28', ...base });
+    store.close(a, '2026-11-03', null);
+    const b = store.add({ startDate: '2026-11-20', ...base });
+    store.close(b, '2026-11-25', null);
+    const [first, second] = closedLesions(lesions());
+    expect(closedSpan(first)).toBe('20 al 25 nov · 6 días');
+    expect(closedSpan(second)).toBe('28 oct al 3 nov · 7 días');
+    expect(closedLesions(lesions().map((l) => ({ ...l, closedDate: null })))).toEqual([]);
   });
 });

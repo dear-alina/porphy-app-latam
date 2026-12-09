@@ -69,7 +69,7 @@ export function statusOn(lesion: Lesion, date: LocalDate): { label: string; tone
   return { label: 'Actualizar', tone: 'todo' };
 }
 
-// «La última vez (2 dic): Llagas»: the last day before this one with signs, the start included.
+// «La última vez (2 dic): Heridas abiertas»: the last day before this one with signs, the start included.
 export function lastTimeText(lesion: Lesion, date: LocalDate, words: LesionWords): string | null {
   const notes: [LocalDate, readonly string[]][] = [[lesion.startDate, lesion.signs], ...Object.entries(lesion.followUps).map(([d, f]) => [d, f.signs] as [LocalDate, readonly string[]])];
   const before = notes.filter(([d, signs]) => d < date && signs.length > 0).sort(([a], [b]) => b.localeCompare(a))[0];
@@ -94,3 +94,46 @@ export function deleteText(lesion: Lesion): string {
 
 export const placeText = (lesion: Lesion) => (lesion.place ? wordOf(PLACES, lesion.place) : 'Zona sin indicar');
 export { capital as capitalWord };
+
+// The closed lesions, the newest first (A1): the history the log keeps under «Lesiones cerradas».
+export function closedLesions(lesions: readonly Lesion[]): Lesion[] {
+  return lesions
+    .filter((l) => l.deletedAt === null && l.closedDate !== null)
+    .sort((a, b) => b.closedDate!.localeCompare(a.closedDate!) || b.createdAt - a.createdAt);
+}
+
+const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+const dayAndMonth = (date: LocalDate) => {
+  const [, m, d] = date.split('-').map(Number);
+  return { d, m: MONTHS_SHORT[m - 1] };
+};
+
+// «20 al 25 nov · 6 días», «28 oct al 3 nov · 7 días», or «2 nov · 1 a 6 horas».
+export function closedSpan(lesion: Lesion): string {
+  const end = lesion.closedDate ?? lesion.startDate;
+  const a = dayAndMonth(lesion.startDate);
+  const b = dayAndMonth(end);
+  const dates = lesion.startDate === end ? `${a.d} ${a.m}` : a.m === b.m ? `${a.d} al ${b.d} ${b.m}` : `${a.d} ${a.m} al ${b.d} ${b.m}`;
+  const days = dayNumber(lesion, end);
+  const span = lesion.hours ? DURATIONS.find((x) => x.code === lesion.hours)!.said : days === 1 ? '1 día' : `${days} días`;
+  return `${dates} · ${span}`;
+}
+
+// «Lo que anotaste»: the start with how it started and its signs, each follow-up with its signs and its
+// comparison, and the close.
+export function notedDays(lesion: Lesion, words: LesionWords): { date: LocalDate; text: string }[] {
+  const label = (d: LocalDate) => {
+    const x = dayAndMonth(d);
+    return `${x.d} ${x.m}`;
+  };
+  const rows: { date: LocalDate; text: string }[] = [
+    { date: lesion.startDate, text: [label(lesion.startDate), 'Empezó', lesion.cause ? wordOf(words.causes, lesion.cause) : null, ...lesion.signs.map((c) => wordOf(words.signs, c))].filter(Boolean).join(' · ') },
+  ];
+  for (const [date, f] of Object.entries(lesion.followUps).sort(([a], [b]) => a.localeCompare(b))) {
+    const compared = f.compared ? COMPARED.find((c) => c.code === f.compared)!.label : null;
+    const parts = [label(date), ...f.signs.map((c) => wordOf(words.signs, c)), compared].filter(Boolean);
+    if (parts.length > 1) rows.push({ date, text: parts.join(' · ') });
+  }
+  if (lesion.closedDate) rows.push({ date: lesion.closedDate, text: `${label(lesion.closedDate)} · Cerrada` });
+  return rows;
+}

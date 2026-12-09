@@ -6,10 +6,13 @@ import type { ToastAction } from '@/shared/ui/toast';
 import type { FieldValue, LocalDate } from './daily-entry';
 import {
   capitalWord,
+  closedLesions,
+  closedSpan,
   closedText,
   dayNumber,
   deleteText,
   lastTimeText,
+  notedDays,
   openLesionsOn,
   placeText,
   sinceText,
@@ -22,6 +25,7 @@ import { useLesions } from './use-lesions';
 
 const NOTICE_KEY = 'photos.noticeSeen';
 const UNDO_MS = 5000;
+const NEW = 'new'; // the viewer showing the photos of the lesion being created
 
 type CaptureTarget = { kind: 'new' } | { kind: 'lesion'; id: string };
 
@@ -47,6 +51,8 @@ export function useLesionLog(args: {
   const [openId, setOpenId] = useState<string | null>(null);
   const [capture, setCapture] = useState<CaptureTarget | null>(null);
   const [viewer, setViewer] = useState<{ lesionId: string; index: number } | null>(null);
+  const [closedListOpen, setClosedListOpen] = useState(false);
+  const [closedId, setClosedId] = useState<string | null>(null); // the closed lesion open in read only
   const purgeTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const all = lesions ?? [];
@@ -86,6 +92,26 @@ export function useLesionLog(args: {
     } else toast.show('Foto guardada en la app, no en tu galería');
   };
 
+  // «Borrar esta lesión», open or closed: hidden at once, purged after its «Deshacer».
+  const removeWithUndo = (lesion: Lesion) => {
+    const gone = store.remove(lesion);
+    const timer = setTimeout(() => {
+      purgeTimers.current.delete(gone.id);
+      purge(gone);
+    }, UNDO_MS);
+    purgeTimers.current.set(gone.id, timer);
+    toast.show(`${capitalWord(noun)} borrada`, {
+      label: 'Deshacer',
+      onPress: () => {
+        clearTimeout(timer);
+        purgeTimers.current.delete(gone.id);
+        store.restore(gone);
+      },
+    });
+  };
+  const closed = words ? closedLesions(all) : [];
+  const closedOne = closedId ? closed.find((l) => l.id === closedId) ?? null : null;
+
   const open = openId ? all.find((l) => l.id === openId && l.deletedAt === null) ?? null : null;
   const viewing = viewer ? all.find((l) => l.id === viewer.lesionId) ?? null : null;
   const light = values['light-minutes'];
@@ -110,7 +136,12 @@ export function useLesionLog(args: {
     newLesionOpen: newOpen,
     newLesionTitle: `${capitalWord(noun)} nueva`,
     newLesionSubtitle: selected === today ? 'Empieza hoy' : `Empieza el ${shortDayLabel(selected, today)}`,
-    newLesionPhotos: pending.length,
+    // The photos of the lesion being created, as thumbnails (B1): «×» removes one and deletes its file.
+    newLesionPhotos: pending.map((id) => photoView({ id, date: selected })),
+    removeNewPhoto: (id: string) => {
+      camera.files.remove(id);
+      setPending((p) => p.filter((x) => x !== id));
+    },
     defaultCause,
     openNewLesion: () => {
       setPending([]);
@@ -157,21 +188,40 @@ export function useLesionLog(args: {
     },
     deleteLesion: () => {
       if (!open) return;
-      const gone = store.remove(open);
       setOpenId(null);
-      const timer = setTimeout(() => {
-        purgeTimers.current.delete(gone.id);
-        purge(gone);
-      }, UNDO_MS);
-      purgeTimers.current.set(gone.id, timer);
-      toast.show(`${capitalWord(noun)} borrada`, {
-        label: 'Deshacer',
-        onPress: () => {
-          clearTimeout(timer);
-          purgeTimers.current.delete(gone.id);
-          store.restore(gone);
-        },
-      });
+      removeWithUndo(open);
+    },
+
+    // The closed ones (A1): a link under the open ones, their list, and each one in read only.
+    closedLink: closed.length > 0 && words ? `${capitalWord(words.plural)} cerradas (${closed.length})` : null,
+    closedListOpen,
+    closedListTitle: words ? `${capitalWord(words.plural)} cerradas` : '',
+    closedList: closed.map((l) => ({
+      id: l.id,
+      place: placeText(l),
+      span: closedSpan(l),
+      photos: l.photos.length === 0 ? 'sin fotos' : l.photos.length === 1 ? '1 foto' : `${l.photos.length} fotos`,
+      thumb: l.photos.length > 0 ? photoView(l.photos[0]) : null,
+    })),
+    openClosedList: () => setClosedListOpen(true),
+    closeClosedList: () => setClosedListOpen(false),
+    closedLesion:
+      closedOne && words
+        ? {
+            id: closedOne.id,
+            title: placeText(closedOne),
+            subtitle: `${capitalWord(noun)} cerrada · ${closedSpan(closedOne)}`,
+            photos: closedOne.photos.map(photoView),
+            notes: notedDays(closedOne, words),
+            deleteText: deleteText(closedOne),
+          }
+        : null,
+    openClosed: (id: string) => setClosedId(id),
+    closeClosed: () => setClosedId(null),
+    deleteClosed: () => {
+      if (!closedOne) return;
+      setClosedId(null);
+      removeWithUndo(closedOne);
     },
 
     // The camera inside the app (RF-22)
@@ -200,18 +250,36 @@ export function useLesionLog(args: {
 
     // The photo viewer
     viewer:
-      viewing && viewer
+      viewer?.lesionId === NEW && pending.length > 0
         ? {
-            photos: viewing.photos.map(photoView),
-            index: Math.min(viewer.index, viewing.photos.length - 1),
-            place: placeText(viewing),
-            dayOf: (date: LocalDate) => `día ${dayNumber(viewing, date)}`,
+            photos: pending.map((id) => photoView({ id, date: selected })),
+            index: Math.min(viewer.index, pending.length - 1),
+            place: 'Nueva',
+            dayOf: () => 'día 1',
           }
-        : null,
+        : viewing && viewer
+          ? {
+              photos: viewing.photos.map(photoView),
+              index: Math.min(viewer.index, viewing.photos.length - 1),
+              place: placeText(viewing),
+              dayOf: (date: LocalDate) => `día ${dayNumber(viewing, date)}`,
+            }
+          : null,
+    openNewPhoto: (index: number) => setViewer({ lesionId: NEW, index }),
     openViewer: (lesionId: string, index: number) => setViewer({ lesionId, index }),
     moveViewer: (index: number) => setViewer((v) => (v ? { ...v, index } : v)),
     closeViewer: () => setViewer(null),
     deletePhoto: () => {
+      if (viewer?.lesionId === NEW) {
+        const id = pending[viewer.index];
+        if (!id) return;
+        camera.files.remove(id);
+        const left = pending.filter((x) => x !== id);
+        setPending(left);
+        setViewer(left.length === 0 ? null : { lesionId: NEW, index: Math.min(viewer.index, left.length - 1) });
+        toast.show('Foto borrada');
+        return;
+      }
       if (!viewing || !viewer) return;
       const photo = viewing.photos[viewer.index];
       if (!photo) return;

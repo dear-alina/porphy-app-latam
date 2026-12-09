@@ -5,11 +5,11 @@ import type { LesionWords, LogField, PorphyriaType, TypeLog } from '@/shared/dom
 const ABDOMINAL_PAIN: LogField = { code: 'abdominal-pain', label: 'Dolor abdominal', kind: 'scale' };
 const URINE_COLOR: LogField = { code: 'urine-color', label: 'Color de la orina', kind: 'urine' };
 const FATIGUE: LogField = { code: 'fatigue', label: 'Cansancio', kind: 'yes-no' };
-const BURN: LogField = { code: 'burn-intensity', label: 'Intensidad del ardor', kind: 'scale' };
+const BURN: LogField = { code: 'burn-intensity', label: 'Cuánto ardor', kind: 'scale' };
 const WARNING_SIGNS: LogField = {
   code: 'warning-signs',
-  label: 'Señales de aviso',
-  caption: 'Tiempo en la luz antes del hormigueo, el ardor o el picor',
+  label: 'Tiempo hasta el hormigueo',
+  caption: 'Tiempo en la luz antes del hormigueo, el ardor o la picazón',
   kind: 'pick',
   options: [
     { code: 'lt5', label: 'Menos de 5 min' },
@@ -33,7 +33,7 @@ const LIGHT_MINUTES: LogField = {
     { code: '120', label: '2 h' },
   ],
 };
-const PROTECTION: LogField = { code: 'light-protection', label: 'Protección', kind: 'yes-no' };
+const PROTECTION: LogField = { code: 'light-protection', label: '¿Te protegiste?', kind: 'yes-no' };
 const LIGHT_WHERE: LogField = {
   code: 'light-where',
   label: '¿Dónde fue la luz?',
@@ -53,14 +53,14 @@ const ANXIETY: LogField = { code: 'anxiety', label: 'Ansiedad', kind: 'scale' };
 const opt = (code: string, label: string) => ({ code, label });
 const REDNESS = opt('redness', 'Enrojecimiento');
 const FRAGILE = opt('fragile-skin', 'Piel frágil');
-const TEAR = opt('skin-tear', 'Desgarro');
-const SORES = opt('sores', 'Llagas');
+const TEAR = opt('skin-tear', 'Piel rota');
+const SORES = opt('sores', 'Heridas abiertas');
 const BLISTER_CAUSES = [opt('sun', 'Sol'), opt('friction', 'Roce'), opt('knock', 'Golpe'), opt('unsure', 'No sé')];
 const LESION_BLISTER: LesionWords = { noun: 'lesión', plural: 'lesiones', signs: [opt('new-blisters', 'Ampollas nuevas'), REDNESS, FRAGILE, TEAR, SORES], causes: BLISTER_CAUSES };
 const LESION_BURN: LesionWords = {
   noun: 'reacción de ardor',
   plural: 'reacciones de ardor',
-  signs: [REDNESS, opt('swelling', 'Hinchazón'), opt('tightness', 'Tirantez')],
+  signs: [REDNESS, opt('swelling', 'Hinchazón'), opt('tightness', 'Piel tirante')],
   causes: [opt('sun', 'Sol'), opt('window', 'Por una ventana'), opt('indoor-light', 'Luz de interior'), opt('unsure', 'No sé')],
 };
 const LESION_SKIN: LesionWords = { noun: 'reacción de la piel', plural: 'reacciones de la piel', signs: [opt('new-reaction', 'Reacción nueva en la piel'), REDNESS, FRAGILE, TEAR, SORES], causes: BLISTER_CAUSES };
@@ -89,7 +89,7 @@ const PROTOPORPHYRIA: TypeLog = {
   light: [LIGHT_MINUTES, PROTECTION, LIGHT_WHERE],
   skin: [BURN, WARNING_SIGNS],
   symptoms: [],
-  suggestions: [{ code: 'itch', label: 'Picor', kind: 'yes-no' }],
+  suggestions: [{ code: 'itch', label: 'Picazón', kind: 'yes-no' }],
   mood: [ANXIETY],
   pain: { code: BURN.code, label: BURN.label },
   lesion: LESION_BURN,
@@ -99,7 +99,7 @@ const BLISTERING: TypeLog = {
   light: [LIGHT_MINUTES, PROTECTION],
   skin: [SKIN_PAIN],
   symptoms: [],
-  suggestions: [URINE_COLOR, { code: 'itch-burn', label: 'Picor o ardor', kind: 'yes-no' }, FATIGUE],
+  suggestions: [URINE_COLOR, { code: 'itch-burn', label: 'Picazón o ardor', kind: 'yes-no' }, FATIGUE],
   mood: [ANXIETY],
   pain: { code: SKIN_PAIN.code, label: SKIN_PAIN.label },
   lesion: LESION_BLISTER,

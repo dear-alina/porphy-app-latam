@@ -55,7 +55,7 @@ describe('memory content source', () => {
     expect(epp.skin[1].options?.[0].label).toBe('Menos de 5 min');
     expect(epp.light?.map((f) => f.code)).toEqual(['light-minutes', 'light-protection', 'light-where']);
     expect(epp.pain?.code).toBe('burn-intensity');
-    expect(epp.suggestions.map((f) => f.label)).toEqual(['Picor']);
+    expect(epp.suggestions.map((f) => f.label)).toEqual(['Picazón']);
     expect(content.logFor('XLP')).toEqual(epp);
   });
 
@@ -64,7 +64,7 @@ describe('memory content source', () => {
       const log = content.logFor(type);
       expect(log.skin.map((f) => f.code)).toEqual(['skin-pain']);
       expect(log.light?.map((f) => f.code)).toEqual(['light-minutes', 'light-protection']);
-      expect(log.suggestions.map((f) => f.label)).toEqual(['Color de la orina', 'Picor o ardor', 'Cansancio']);
+      expect(log.suggestions.map((f) => f.label)).toEqual(['Color de la orina', 'Picazón o ardor', 'Cansancio']);
     }
   });
 
@@ -86,7 +86,7 @@ describe('memory content source', () => {
         const log = content.logFor(type);
         expect(log.lesion?.noun).toBe('lesión');
         expect(log.skin).toEqual([]);
-        expect(labels(type)).toEqual(['Ampollas nuevas', 'Enrojecimiento', 'Piel frágil', 'Desgarro', 'Llagas']);
+        expect(labels(type)).toEqual(['Ampollas nuevas', 'Enrojecimiento', 'Piel frágil', 'Piel rota', 'Heridas abiertas']);
         expect(log.lesion?.causes.map((o) => o.label)).toEqual(['Sol', 'Roce', 'Golpe', 'No sé']);
       }
     });
@@ -99,7 +99,7 @@ describe('memory content source', () => {
       for (const type of ['EPP', 'XLP'] as const) {
         const lesion = content.logFor(type).lesion!;
         expect(lesion.noun).toBe('reacción de ardor');
-        expect(lesion.signs.map((o) => o.label)).toEqual(['Enrojecimiento', 'Hinchazón', 'Tirantez']);
+        expect(lesion.signs.map((o) => o.label)).toEqual(['Enrojecimiento', 'Hinchazón', 'Piel tirante']);
         expect(lesion.causes.map((o) => o.label)).toEqual(['Sol', 'Por una ventana', 'Luz de interior', 'No sé']);
       }
     });

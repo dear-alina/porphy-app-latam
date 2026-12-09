@@ -56,14 +56,15 @@ describe('skin lesions on the log', () => {
     await pressText('Anotar una lesión nueva');
     expect(screen.getByText('Lesión nueva')).toBeTruthy();
     expect(screen.getByText('Empieza hoy')).toBeTruthy();
-    await pressText('Añadir foto');
+    await press('Añadir foto');
     await press('Tomar foto');
     await flush();
     expect(screen.getByText('Las fotos se guardan solo en este celular. Si cambias de celular, no vienen contigo.')).toBeTruthy();
-    expect(screen.getByText('1 foto · añadir otra')).toBeTruthy();
+    expect(screen.getByText('Fotos · 1')).toBeTruthy();
+    expect(screen.getByText('Solo en este celular')).toBeTruthy();
     await pressText('Manos');
     await pressText('Ampollas nuevas');
-    await pressText('Guardar lesión');
+    await pressText('Guardar');
     expect(screen.getByLabelText('Manos, día 1 · desde 4 dic, Nueva')).toBeTruthy();
     expect(screen.getByText('Guardado · el día cuenta como registrado')).toBeTruthy();
     const [saved] = await lesions(s);
@@ -72,6 +73,32 @@ describe('skin lesions on the log', () => {
     expect(s.camera.stored.has(saved.photos[0].id)).toBe(true);
     expect((await savedDay(s))?.symptoms).toBe('some');
     expect(screen.getByRole('button', { name: 'Listo por hoy' })).toBeTruthy();
+  });
+
+  it('a photo taken for a new lesion can be removed before saving, and its file goes', async () => {
+    const s = services('CEP');
+    s.keyValue.set('photos.noticeSeen', true);
+    await renderLog(s);
+    await pressText('Sí, algunos');
+    await pressText('Anotar una lesión nueva');
+    await press('Añadir foto');
+    await flush();
+    await press('Tomar foto');
+    await flush();
+    await press('Añadir foto');
+    await flush();
+    await press('Tomar foto');
+    await flush();
+    expect(screen.getByText('Fotos · 2')).toBeTruthy();
+    await press('Foto 2');
+    expect(screen.getByText('2 de 2')).toBeTruthy();
+    await pressText('Cerrar');
+    await press('Quitar la foto 1');
+    expect(screen.getByText('Fotos · 1')).toBeTruthy();
+    expect(s.camera.stored.size).toBe(1);
+    await pressText('Guardar');
+    const [saved] = await lesions(s);
+    expect(saved.photos).toEqual([{ id: 'photo-2', date: '2026-12-04' }]);
   });
 
   it('EPP with light through glass starts a burning reaction from «Por una ventana»', async () => {
@@ -119,7 +146,7 @@ describe('skin lesions on the log', () => {
     await press(/^Manos, día 4/);
     expect(screen.getByText('Lesión · día 4 · desde 1 dic')).toBeTruthy();
     expect(screen.getByText('La última vez (1 dic): Ampollas nuevas')).toBeTruthy();
-    await pressText('Llagas');
+    await pressText('Heridas abiertas');
     await pressText('Peor');
     await pressText('Guardar');
     expect(screen.getByLabelText('Manos, día 4 · desde 1 dic, Peor')).toBeTruthy();
@@ -178,10 +205,10 @@ describe('skin lesions on the log', () => {
     await renderLog(s);
     await pressText('Sí, algunos');
     await pressText('Anotar una lesión nueva');
-    await pressText('Añadir foto');
+    await press('Añadir foto');
     await flush();
     expect(screen.getByText('Sin permiso de cámara, la app no puede tomar fotos. La lesión se guarda igual.')).toBeTruthy();
-    await pressText('Guardar lesión');
+    await pressText('Guardar');
     const [saved] = await lesions(s);
     expect(saved.photos).toEqual([]);
   });
@@ -251,6 +278,70 @@ describe('skin lesions on the log', () => {
       expect(screen.getByText('Foto guardada en la app, no en tu galería')).toBeTruthy();
       const [saved] = await lesions(s);
       expect(saved.photos).toEqual([{ id: 'photo-1', date: '2026-12-04' }]);
+    });
+  });
+
+  describe('closed lesions', () => {
+    const closed = (over: Partial<Lesion> = {}) =>
+      lesion({
+        id: 'les-c',
+        startDate: '2026-11-20',
+        closedDate: '2026-11-25',
+        photos: [
+          { id: 'a', date: '2026-11-20' },
+          { id: 'b', date: '2026-11-22' },
+          { id: 'c', date: '2026-11-24' },
+        ],
+        followUps: { '2026-11-22': { signs: ['sores'], compared: 'worse' } },
+        ...over,
+      });
+
+    it('the link opens the list, and a lesion opens in read only', async () => {
+      const s = services('CEP');
+      seedLesion(s, closed());
+      await renderLog(s);
+      expect(screen.queryByText('Lesiones abiertas')).toBeNull();
+      await pressText('Lesiones cerradas (1)');
+      expect(screen.getByText('La más reciente primero')).toBeTruthy();
+      await press('Antebrazos, 20 al 25 nov · 6 días, 3 fotos');
+      expect(screen.getByText('Lesión cerrada · 20 al 25 nov · 6 días')).toBeTruthy();
+      expect(screen.getByText('20 nov · Empezó · Sol · Ampollas nuevas')).toBeTruthy();
+      expect(screen.getByText('22 nov · Heridas abiertas · Peor')).toBeTruthy();
+      expect(screen.getByText('25 nov · Cerrada')).toBeTruthy();
+      expect(screen.queryByText('¿Cómo se ve hoy?')).toBeNull(); // nothing to edit
+      await press('Foto del 22 nov, en otro celular');
+      expect(screen.getByText('2 de 3')).toBeTruthy();
+    });
+
+    it('without closed lesions there is no link', async () => {
+      const s = services('CEP');
+      seedLesion(s, lesion({}));
+      await renderLog(s);
+      expect(screen.queryByText(/cerradas \(/)).toBeNull();
+    });
+
+    it('a reaction of hours says its hours, and has no photos', async () => {
+      const s = services('EPP');
+      seedLesion(s, closed({ startDate: '2026-11-02', closedDate: '2026-11-02', hours: '1-6', photos: [], followUps: {}, place: 'face', cause: 'window', signs: ['redness'] }));
+      await renderLog(s);
+      await pressText('Reacciones de ardor cerradas (1)');
+      await press('Cara, 2 nov · 1 a 6 horas, sin fotos');
+      expect(screen.getByText('Reacción de ardor cerrada · 2 nov · 1 a 6 horas')).toBeTruthy();
+      expect(screen.getByText('Sin fotos.')).toBeTruthy();
+    });
+
+    it('deletes a closed lesion, and «Deshacer» brings it back', async () => {
+      const s = services('PCT');
+      seedLesion(s, closed());
+      await renderLog(s);
+      await pressText('Lesiones cerradas (1)');
+      await press(/^Antebrazos, 20 al 25 nov/);
+      await pressText('Borrar esta lesión');
+      await pressText('Borrar lesión');
+      expect(screen.getByText('Lesión borrada')).toBeTruthy();
+      expect(screen.queryByText('Lesiones cerradas (1)')).toBeNull();
+      await pressText('Deshacer');
+      expect(screen.getByText('Lesiones cerradas (1)')).toBeTruthy();
     });
   });
 });

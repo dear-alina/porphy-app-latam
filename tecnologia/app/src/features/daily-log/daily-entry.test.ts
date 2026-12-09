@@ -107,8 +107,8 @@ describe('day summary', () => {
   it('says the pain and the mark, and the same for screen readers', () => {
     const day = withErOrHospital(withValue(emptyDay(D), 'abdominal-pain', 7), true, false);
     const s = daySummary(day, LABELS);
-    expect(s.line).toBe('Dolor abdominal 7 de 10 · Urgencias');
-    expect(s.spoken).toBe('3 de diciembre, dolor 7 de 10, urgencias');
+    expect(s.line).toBe('Dolor abdominal 7 de 10 · Emergencia');
+    expect(s.spoken).toBe('3 de diciembre, dolor 7 de 10, emergencia');
   });
 
   it('names the other symptoms', () => {

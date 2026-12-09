@@ -116,10 +116,10 @@ const TONES = {
 
 // The open lesions of the chosen day, always in view under the question (LOG-V2 lesionRow).
 export function OpenLesions({ lesions }: { lesions: LesionLog }) {
-  if (!lesions.words || lesions.openLesions.length === 0) return null;
+  if (!lesions.words || (lesions.openLesions.length === 0 && !lesions.closedLink)) return null;
   return (
     <View>
-      <Text style={styles.sec}>{capital(lesions.words.plural)} abiertas</Text>
+      {lesions.openLesions.length > 0 && <Text style={styles.sec}>{capital(lesions.words.plural)} abiertas</Text>}
       {lesions.openLesions.map((l, i) => (
         <Pressable
           key={l.id}
@@ -139,7 +139,95 @@ export function OpenLesions({ lesions }: { lesions: LesionLog }) {
           <Feather name="chevron-right" size={16} color={colors.border} />
         </Pressable>
       ))}
+      {lesions.closedLink && (
+        <Pressable accessibilityRole="button" onPress={lesions.openClosedList} style={[styles.closedLink, lesions.openLesions.length > 0 && styles.lesRowLine]}>
+          <Feather name="clock" size={18} color={colors.link} />
+          <Text style={styles.closedLinkText}>{lesions.closedLink}</Text>
+          <Feather name="chevron-right" size={16} color={colors.border} />
+        </Pressable>
+      )}
     </View>
+  );
+}
+
+// The closed lesions, the newest first (A1). Each opens in read only.
+export function ClosedLesionsSheet({ lesions }: { lesions: LesionLog }) {
+  return (
+    <BottomSheet
+      visible={lesions.closedListOpen}
+      onClose={lesions.closeClosedList}
+      title={lesions.closedListTitle}
+      subtitle="La más reciente primero"
+      footer={<SheetButton title="Cerrar" kind="secondary" onPress={lesions.closeClosedList} />}
+    >
+      {lesions.closedList.map((l, i) => (
+        <Pressable
+          key={l.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${l.place}, ${l.span}, ${l.photos}`}
+          onPress={() => lesions.openClosed(l.id)}
+          style={[styles.lesRow, i > 0 && styles.lesRowLine]}
+        >
+          <Thumb photo={l.thumb} size={48} />
+          <View style={styles.lesText}>
+            <Text numberOfLines={1} style={styles.lesPlace}>
+              {l.place}
+            </Text>
+            <Text style={type.hint}>
+              {l.span} · {l.photos}
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={16} color={colors.border} />
+        </Pressable>
+      ))}
+    </BottomSheet>
+  );
+}
+
+// A closed lesion in read only (as the prototype's closed lesion): its photos, what was noted each day, «Listo»
+// and «Borrar esta lesión». Mounted again for each lesion (its key).
+export function ClosedLesionSheet({ lesions }: { lesions: LesionLog }) {
+  const [confirming, setConfirming] = useState(false);
+  const lesion = lesions.closedLesion;
+  const noun = lesions.words?.noun ?? 'lesión';
+  if (!lesion) return <BottomSheet visible={false} onClose={lesions.closeClosed}>{null}</BottomSheet>;
+  return (
+    <BottomSheet visible onClose={lesions.closeClosed} title={lesion.title} subtitle={lesion.subtitle} footer={<SheetButton title="Listo" onPress={lesions.closeClosed} />}>
+      {lesion.photos.length === 0 ? (
+        <Text style={type.hint}>Sin fotos.</Text>
+      ) : (
+        <View style={styles.photos}>
+          {lesion.photos.map((p, i) => (
+            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Foto del ${p.dateText}${p.uri ? '' : ', en otro celular'}`} onPress={() => lesions.openViewer(lesion.id, i)} style={styles.tile}>
+              <Thumb photo={p} size={58} />
+              <Text style={styles.tileText}>{p.dateText}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <Text style={styles.sec}>Lo que anotaste</Text>
+      <View style={styles.notes}>
+        {lesion.notes.map((n) => (
+          <Text key={n.date} style={styles.note}>
+            {n.text}
+          </Text>
+        ))}
+      </View>
+      {confirming ? (
+        <View style={styles.confirm}>
+          <Text style={styles.confirmTitle}>¿Borrar esta {noun}?</Text>
+          <Text style={styles.confirmText}>{lesion.deleteText}</Text>
+          <View style={styles.confirmRow}>
+            <SheetButton title={`Dejar la ${noun}`} kind="secondary" onPress={() => setConfirming(false)} />
+            <SheetButton title={`Borrar ${noun}`} kind="danger" onPress={lesions.deleteClosed} />
+          </View>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => setConfirming(true)} style={styles.dangerLink}>
+          <Text style={styles.dangerText}>Borrar esta {noun}</Text>
+        </Pressable>
+      )}
+    </BottomSheet>
   );
 }
 
@@ -150,7 +238,7 @@ export function NewLesionSheet({ lesions }: { lesions: LesionLog }) {
   const [cause, setCause] = useState<string[]>(lesions.defaultCause ? [lesions.defaultCause] : []);
   const [signs, setSigns] = useState<string[]>([]);
   if (!lesions.newLesionOpen || !words) return <BottomSheet visible={false} onClose={lesions.cancelNewLesion}>{null}</BottomSheet>;
-  const n = lesions.newLesionPhotos;
+  const n = lesions.newLesionPhotos.length;
   return (
     <BottomSheet
       visible
@@ -158,19 +246,37 @@ export function NewLesionSheet({ lesions }: { lesions: LesionLog }) {
       title={lesions.newLesionTitle}
       subtitle={lesions.newLesionSubtitle}
       footer={
-        <View style={styles.footer}>
-          <SheetButton title={`Guardar ${words.noun}`} onPress={() => lesions.saveNewLesion({ place: place[0] ?? null, cause: cause[0] ?? null, signs })} />
+        <>
           <SheetButton title="Cancelar" kind="secondary" onPress={lesions.cancelNewLesion} />
-        </View>
+          <SheetButton title="Guardar" onPress={() => lesions.saveNewLesion({ place: place[0] ?? null, cause: cause[0] ?? null, signs })} />
+        </>
       }
     >
-      <Pressable accessibilityRole="button" onPress={() => lesions.takePhoto({ kind: 'new' })} style={styles.photoButton}>
-        <Feather name="camera" size={18} color={colors.link} />
-        <Text style={styles.photoText}>{n === 0 ? 'Añadir foto' : `${n === 1 ? '1 foto' : `${n} fotos`} · añadir otra`}</Text>
-      </Pressable>
+      <View style={styles.group}>
+        <View style={styles.photoHead}>
+          <Text style={styles.q}>{n === 0 ? 'Fotos' : `Fotos · ${n}`}</Text>
+          <Text style={type.hint}>Solo en este celular</Text>
+        </View>
+        <View style={styles.photos}>
+          {lesions.newLesionPhotos.map((p, i) => (
+            <View key={p.id} style={styles.pending}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Foto ${i + 1}`} onPress={() => lesions.openNewPhoto(i)}>
+                <Thumb photo={p} size={72} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Quitar la foto ${i + 1}`} hitSlop={10} onPress={() => lesions.removeNewPhoto(p.id)} style={styles.remove}>
+                <Feather name="x" size={14} color="#fff" />
+              </Pressable>
+            </View>
+          ))}
+          <Pressable accessibilityRole="button" accessibilityLabel="Añadir foto" onPress={() => lesions.takePhoto({ kind: 'new' })} style={styles.addPhoto}>
+            <Feather name="camera" size={20} color={colors.link} />
+            <Text style={styles.addPhotoText}>+ Foto</Text>
+          </Pressable>
+        </View>
+      </View>
       <OptionChips label="Dónde" options={PLACES} chosen={place} placeholder="Espalda alta" onChange={setPlace} />
       <OptionChips label="Cómo empezó" options={words.causes} chosen={cause} placeholder="Calor" onChange={setCause} />
-      <OptionChips label="Señales en la piel" options={words.signs} chosen={signs} multi placeholder="Picor" onChange={setSigns} />
+      <OptionChips label="Cómo se ve la piel" options={words.signs} chosen={signs} multi placeholder="Picazón" onChange={setSigns} />
     </BottomSheet>
   );
 }
@@ -218,11 +324,11 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
         </Pressable>
       </View>
       {lesion.lastTime && <Text style={type.hint}>{lesion.lastTime}</Text>}
-      <OptionChips label="¿Cómo se ve hoy?" options={words.signs} chosen={signs} multi placeholder="Picor" onChange={setSigns} />
+      <OptionChips label="¿Cómo se ve hoy?" options={words.signs} chosen={signs} multi placeholder="Picazón" onChange={setSigns} />
       {!lesion.firstDay && (
         <View style={styles.group}>
-          <Text style={styles.q}>Comparado con la última vez</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Comparado con la última vez" style={styles.chips}>
+          <Text style={styles.q}>¿Cómo está desde la última vez?</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="¿Cómo está desde la última vez?" style={styles.chips}>
             {COMPARED.map((c) => {
               const on = compared === c.code;
               return (
@@ -277,7 +383,6 @@ const styles = StyleSheet.create({
   lesPlace: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title },
   status: { ...type.caption, paddingVertical: 2, paddingHorizontal: 7, borderRadius: radii.pill, overflow: 'hidden' },
   thumbEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  footer: { gap: 8 },
   group: { gap: 8, marginTop: 4 },
   q: { ...type.question },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -291,8 +396,11 @@ const styles = StyleSheet.create({
   addInput: { flex: 1, minHeight: 44, borderWidth: 1.5, borderColor: colors.line, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   addButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   addButtonText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.link },
-  photoButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 52, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong, borderRadius: radii.control },
-  photoText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
+  photoHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  pending: { position: 'relative' },
+  remove: { position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.title, alignItems: 'center', justifyContent: 'center' },
+  addPhoto: { width: 72, height: 72, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  addPhotoText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.link },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { alignItems: 'center', gap: 4 },
   tileImage: { width: 62, height: 62, borderRadius: 16, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
@@ -300,6 +408,11 @@ const styles = StyleSheet.create({
   tileAdd: { borderStyle: 'dashed', borderColor: colors.lineStrong, borderWidth: 1.5 },
   tileText: { ...type.caption },
   separator: { height: 1, backgroundColor: colors.line, marginVertical: 4 },
+  closedLink: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 6 },
+  closedLinkText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },
+  notes: { gap: 8 },
+  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
+  dangerLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   danger: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.crimson, borderRadius: radii.control },
   dangerText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.crimson },
   confirm: { backgroundColor: colors.dangerSoft, borderRadius: radii.control, padding: 12, gap: 10 },

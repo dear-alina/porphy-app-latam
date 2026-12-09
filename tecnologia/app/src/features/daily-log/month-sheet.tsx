@@ -92,7 +92,7 @@ export function MonthSheet({
           <Legend sample={<LevelSample level="clear" />} text="Sin síntomas" />
         </View>
         <View style={styles.legendRow}>
-          <Legend sample={<MarkIcon kind="er" />} text="Urgencias" />
+          <Legend sample={<MarkIcon kind="er" />} text="Emergencia" />
           <Legend sample={<MarkIcon kind="hospital" />} text="Hospital" />
         </View>
       </View>

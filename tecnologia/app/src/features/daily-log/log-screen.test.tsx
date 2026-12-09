@@ -39,7 +39,7 @@ describe('LogScreen', () => {
       expect(screen.getByLabelText('Semana anterior')).toBeTruthy();
       expect(screen.getByText('Hoy')).toBeTruthy();
       expect(screen.getByText('viernes · 4 dic')).toBeTruthy();
-      expect(screen.getByLabelText('Urgencias u hospital')).toBeTruthy();
+      expect(screen.getByLabelText('Emergencia u hospital')).toBeTruthy();
       expect(screen.getByText('¿Cómo te sientes?')).toBeTruthy();
       expect(screen.getByText('¿Tuviste síntomas hoy?')).toBeTruthy();
       expect(screen.getByText('Sin registrar')).toBeTruthy();
@@ -116,8 +116,8 @@ describe('LogScreen', () => {
       await renderLog({ type: 'EPP' });
       await answerSome();
       expect(screen.getByText('Piel')).toBeTruthy();
-      expect(screen.getByText('Intensidad del ardor')).toBeTruthy();
-      await press('Señales de aviso');
+      expect(screen.getByText('Cuánto ardor')).toBeTruthy();
+      await press('Tiempo hasta el hormigueo');
       expect(screen.getByText('Menos de 5 min')).toBeTruthy();
       expect(screen.getByText('Otros síntomas')).toBeTruthy();
     });
@@ -127,7 +127,7 @@ describe('LogScreen', () => {
     it('EPP logs 30 min, protection and through glass', async () => {
       const services = await renderLog({ type: 'EPP' });
       await press('Tiempo en la luz: 30 min');
-      await press('Protección: Sí');
+      await press('¿Te protegiste?: Sí');
       await press('¿Dónde fue la luz?');
       await pressText('Por un vidrio');
       await pressSave();
@@ -147,7 +147,7 @@ describe('LogScreen', () => {
 
     it('PCT does not see the glass', async () => {
       await renderLog({ type: 'PCT' });
-      expect(screen.getByText('Protección')).toBeTruthy();
+      expect(screen.getByText('¿Te protegiste?')).toBeTruthy();
       expect(screen.queryByText('¿Dónde fue la luz?')).toBeNull();
     });
   });
@@ -177,14 +177,14 @@ describe('LogScreen', () => {
       await answerSome();
       await press('Dolor abdominal');
       await press('Dolor abdominal 4 de 10');
-      await press('Urgencias u hospital');
-      await pressText('Fui a urgencias');
-      expect(screen.getByLabelText('Urgencias, marcado')).toBeTruthy();
-      await press('Urgencias, marcado');
+      await press('Emergencia u hospital');
+      await pressText('Fui a emergencia');
+      expect(screen.getByLabelText('Emergencia, marcado')).toBeTruthy();
+      await press('Emergencia, marcado');
       await pressText('Me quedé en el hospital');
       expect(screen.getByLabelText('Hospital, marcado')).toBeTruthy();
       await press('Hospital, marcado');
-      expect(screen.getByText('Fui a urgencias')).toBeTruthy();
+      expect(screen.getByText('Fui a emergencia')).toBeTruthy();
       await press('Hospital, marcado'); // closes the options
       await pressSave();
       expect(screen.getByLabelText('4 de diciembre, dolor 4 de 10, hospital')).toBeTruthy();
@@ -206,7 +206,7 @@ describe('LogScreen', () => {
       expect(screen.getByLabelText('4 de diciembre, sin registrar')).toBeTruthy();
       expect(screen.queryByLabelText(/^5 de diciembre/)).toBeNull();
       expect(screen.getByLabelText('Semana siguiente').props.accessibilityState.disabled).toBe(true);
-      expect(screen.getByLabelText('3 de diciembre, dolor 7 de 10, urgencias')).toBeTruthy();
+      expect(screen.getByLabelText('3 de diciembre, dolor 7 de 10, emergencia')).toBeTruthy();
     });
 
     it('tapping the 2nd changes the title and shows that day', async () => {
@@ -249,7 +249,7 @@ describe('LogScreen', () => {
       for (let i = 0; i < 11; i += 1) await press('Mes anterior');
       expect(screen.getByText('Enero de 2026')).toBeTruthy();
       expect(screen.getByLabelText('Mes anterior').props.accessibilityState.disabled).toBe(true);
-      for (const t of ['Bajo', 'Medio', 'Alto', 'Otros síntomas', 'Sin síntomas', 'Urgencias', 'Hospital']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+      for (const t of ['Bajo', 'Medio', 'Alto', 'Otros síntomas', 'Sin síntomas', 'Emergencia', 'Hospital']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
       await pressText('Cerrar');
       expect(screen.queryByText('Enero de 2026')).toBeNull();
     });
@@ -478,8 +478,8 @@ describe('LogScreen', () => {
 
     it('with ER it says «Guardado. Cuídate hoy.» and shows the ER card row', async () => {
       await renderLog();
-      await press('Urgencias u hospital');
-      await pressText('Fui a urgencias');
+      await press('Emergencia u hospital');
+      await pressText('Fui a emergencia');
       await pressSave();
       expect(screen.getByText('Guardado. Cuídate hoy.')).toBeTruthy();
       expect(screen.getByLabelText('Tarjeta de urgencias, para quien te atienda')).toBeTruthy();

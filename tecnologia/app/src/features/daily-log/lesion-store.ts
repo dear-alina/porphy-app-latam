@@ -42,6 +42,29 @@ export function createLesionStore(db: LocalDb, uid: string, now: () => number) {
     purge(lesion: Lesion): void {
       void db.remove(`${lesions}/${lesion.id}`).server;
     },
+    // «Borrar todo» al cambiar el tipo: every lesion goes; answers them so their photos can go too.
+    removeAll(): Promise<readonly Lesion[]> {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        let unsubscribe: Unsubscribe | null = null;
+        unsubscribe = db.observeCollection<Lesion>(
+          lesions,
+          (docs) => {
+            if (done) return;
+            done = true;
+            const all = [...docs.values()];
+            for (const l of all) void db.remove(`${lesions}/${l.id}`).server;
+            setTimeout(() => unsubscribe?.(), 0);
+            resolve(all);
+          },
+          (error) => {
+            done = true;
+            setTimeout(() => unsubscribe?.(), 0);
+            reject(error);
+          },
+        );
+      });
+    },
   };
 }
 

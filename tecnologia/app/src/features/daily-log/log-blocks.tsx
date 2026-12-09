@@ -26,7 +26,10 @@ export function MarksBlock({ vm }: Props) {
   const [open, setOpen] = useState(false);
   const { erVisit, hospitalStay, period } = vm.day;
   const marked = erVisit || hospitalStay;
-  const label = hospitalStay ? 'Hospital' : erVisit ? 'Urgencias' : 'Urgencias u hospital';
+  // D3 (09-12-2026): icon above and a short word under it, so it never breaks in two lines; «Emergencia» is the
+  // word used in Peru. Screen readers hear the whole mark.
+  const label = hospitalStay ? 'Hospital' : erVisit ? 'Emergencia' : 'Emergencia u hospital';
+  const shown = hospitalStay ? 'Hospital' : 'Emergencia';
   return (
     <View style={styles.quick}>
       <View style={styles.qstrip}>
@@ -38,7 +41,9 @@ export function MarksBlock({ vm }: Props) {
           style={[styles.qc, (marked || open) && styles.qcOn]}
         >
           <Image source={MARK_HOSPITAL} accessible={false} tintColor={marked || open ? colors.primary : colors.border} style={styles.qicon} />
-          <Text style={[styles.qText, (marked || open) && styles.qTextOn]}>{label}</Text>
+          <Text numberOfLines={1} style={[styles.qText, (marked || open) && styles.qTextOn]}>
+            {shown}
+          </Text>
           {marked && <View style={styles.qdot} />}
         </Pressable>
         {vm.showPeriod && (
@@ -50,7 +55,9 @@ export function MarksBlock({ vm }: Props) {
             style={[styles.qc, styles.qcDivider, period && styles.qcOn]}
           >
             <Image source={MARK_PERIOD} accessible={false} tintColor={period ? colors.primary : colors.border} style={styles.qicon} />
-            <Text style={[styles.qText, period && styles.qTextOn]}>Periodo</Text>
+            <Text numberOfLines={1} style={[styles.qText, period && styles.qTextOn]}>
+              Periodo
+            </Text>
             {period && <View style={styles.qdot} />}
           </Pressable>
         )}
@@ -59,7 +66,7 @@ export function MarksBlock({ vm }: Props) {
         <View style={styles.qopts}>
           {(
             [
-              ['Fui a urgencias', erVisit, () => vm.setErOrHospital(!erVisit, false)],
+              ['Fui a emergencia', erVisit, () => vm.setErOrHospital(!erVisit, false)],
               ['Me quedé en el hospital', hospitalStay, () => vm.setErOrHospital(false, !hospitalStay)],
             ] as const
           ).map(([text, on, press]) => (
@@ -256,13 +263,13 @@ function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
 const styles = StyleSheet.create({
   quick: { gap: 8 },
   qstrip: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.surface, overflow: 'hidden' },
-  qc: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 10 },
+  qc: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8 },
   qcDivider: { borderLeftWidth: 1, borderLeftColor: colors.line },
   qcOn: { backgroundColor: colors.soft },
   qicon: { width: 16, height: 16 },
   qText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2, flexShrink: 1 },
   qTextOn: { color: colors.primary },
-  qdot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.crimson },
+  qdot: { position: 'absolute', top: 10, right: 12, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.crimson },
   qopts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
   chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },

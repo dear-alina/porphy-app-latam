@@ -33,7 +33,50 @@ export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId:
     return db.set(path(day.entryDate), stored).server;
   };
 
+  // The collection read once (its first snapshot), then the subscription goes.
+  const readOnce = <T,>(use: (docs: ReadonlyMap<string, StoredDay>) => T): Promise<T> =>
+    new Promise((resolve, reject) => {
+      let done = false;
+      let unsubscribe: Unsubscribe | null = null;
+      const stop = () => {
+        if (unsubscribe) unsubscribe();
+      };
+      unsubscribe = db.observeCollection<StoredDay>(
+        days,
+        (docs) => {
+          if (done) return;
+          done = true;
+          setTimeout(stop, 0); // the first snapshot can arrive before observeCollection returns
+          resolve(use(docs));
+        },
+        (error) => {
+          done = true;
+          setTimeout(stop, 0);
+          reject(error);
+        },
+      );
+      if (done) stop();
+    });
+
+  // «Borrar con todo su historial», and «Borrar solo lo del tipo anterior»: every saved day that has one of
+  // the codes is saved again without them. Works without network; the writes upload with the copy.
+  const removeValuesEverywhere = (codes: readonly string[]): Promise<number> => {
+    const gone = new Set(codes);
+    return readOnce((docs) => {
+      let changed = 0;
+      for (const stored of docs.values()) {
+        if (!Object.keys(stored.values).some((c) => gone.has(c))) continue;
+        const values = Object.fromEntries(Object.entries(stored.values).filter(([c]) => !gone.has(c)));
+        const notes = Object.fromEntries(Object.entries(stored.notes ?? {}).filter(([c]) => !gone.has(c)));
+        void save({ ...toEntry(stored), values, notes });
+        changed += 1;
+      }
+      return changed;
+    });
+  };
+
   return {
+    removeValuesEverywhere,
     observeDay(
       date: LocalDate,
       listener: (day: DailyEntry | null, meta: DocMeta, reconciled: { result: Reconciled; written: DailyEntry | null }) => void,
@@ -55,38 +98,17 @@ export function createDayStore(db: LocalDb, kv: KeyValue, uid: string, deviceId:
     observeAll(listener: (days: readonly DailyEntry[]) => void, onError: (error: Error) => void): Unsubscribe {
       return db.observeCollection<StoredDay>(days, (docs) => listener([...docs.values()].map(toEntry)), onError);
     },
-    // «Borrar con todo su historial»: every saved day that has the code is saved again without it. Reads the
-    // collection once; works without network, the writes upload with the copy in the cloud.
     removeValueEverywhere(code: string): Promise<number> {
-      return new Promise((resolve, reject) => {
-        let done = false;
-        let unsubscribe: Unsubscribe | null = null;
-        const stop = () => {
-          if (unsubscribe) unsubscribe();
-        };
-        unsubscribe = db.observeCollection<StoredDay>(
-          days,
-          (docs) => {
-            if (done) return;
-            done = true;
-            let changed = 0;
-            for (const stored of docs.values()) {
-              if (!(code in stored.values)) continue;
-              const values = { ...stored.values };
-              delete values[code];
-              void save({ ...toEntry(stored), values });
-              changed += 1;
-            }
-            setTimeout(stop, 0); // the first snapshot can arrive before observeCollection returns
-            resolve(changed);
-          },
-          (error) => {
-            done = true;
-            setTimeout(stop, 0);
-            reject(error);
-          },
-        );
-        if (done) stop();
+      return removeValuesEverywhere([code]);
+    },
+    // «Borrar todo»: every saved day goes, with its pending-write journal.
+    removeAll(): Promise<number> {
+      return readOnce((docs) => {
+        for (const date of docs.keys()) {
+          kv.remove(journal(date));
+          void db.remove(path(date)).server;
+        }
+        return docs.size;
       });
     },
     save,

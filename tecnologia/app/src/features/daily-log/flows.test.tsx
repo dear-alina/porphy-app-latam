@@ -19,8 +19,8 @@ type Flow = {
 
 const ACUTE: Flow = { light: 'none', skin: [], symptoms: ['Dolor abdominal', 'Color de la orina', 'Cansancio'], suggestions: [], lesion: null };
 const VP: Flow = { ...ACUTE, suggestions: ['Dolor de espalda, brazos o piernas', 'Dolor de cabeza'], lesion: 'lesión' };
-const EPP: Flow = { light: 'glass', skin: ['Intensidad del ardor', 'Señales de aviso'], symptoms: [], suggestions: ['Picor'], lesion: 'reacción de ardor' };
-const CEP: Flow = { light: 'time', skin: ['Dolor en la piel'], symptoms: [], suggestions: ['Color de la orina', 'Picor o ardor', 'Cansancio'], lesion: 'lesión' };
+const EPP: Flow = { light: 'glass', skin: ['Cuánto ardor', 'Tiempo hasta el hormigueo'], symptoms: [], suggestions: ['Picazón'], lesion: 'reacción de ardor' };
+const CEP: Flow = { light: 'time', skin: ['Dolor en la piel'], symptoms: [], suggestions: ['Color de la orina', 'Picazón o ardor', 'Cansancio'], lesion: 'lesión' };
 
 const FLOWS: [PorphyriaType, Flow][] = [
   ['AIP', ACUTE],
@@ -66,13 +66,13 @@ const pressText = (text: string | RegExp) => fireEvent.press(screen.getByText(te
 describe.each(FLOWS)('the log of %s', (type, flow) => {
   it('has the blocks in the prototype order', async () => {
     await renderLog(type);
-    const order = ['Registro', 'viernes · 4 dic', 'Hoy', 'Urgencias u hospital', 'Periodo', '¿Cómo te sientes?', ...(flow.light === 'none' ? [] : ['Luz de hoy']), type.endsWith('-general') ? 'Porfiria (en estudio)' : 'Mi porfiria', 'Diabetes', 'Añadir una enfermedad', 'Sin registrar'];
+    const order = ['Registro', 'viernes · 4 dic', 'Hoy', 'Emergencia', 'Periodo', '¿Cómo te sientes?', ...(flow.light === 'none' ? [] : ['Luz de hoy']), type.endsWith('-general') ? 'Porfiria (en estudio)' : 'Mi porfiria', 'Diabetes', 'Añadir una enfermedad', 'Sin registrar'];
     const all = texts(screen.toJSON() as ReactTestRendererJSON);
     const at = order.map((t) => all.indexOf(t));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     if (flow.light === 'none') expect(screen.queryByText('Luz de hoy')).toBeNull();
-    if (flow.light !== 'none') expect(screen.getByText('Protección')).toBeTruthy();
+    if (flow.light !== 'none') expect(screen.getByText('¿Te protegiste?')).toBeTruthy();
     if (flow.light === 'glass') expect(screen.getByText('¿Dónde fue la luz?')).toBeTruthy();
     else expect(screen.queryByText('¿Dónde fue la luz?')).toBeNull();
   });
@@ -104,7 +104,7 @@ describe.each(FLOWS)('the log of %s', (type, flow) => {
       expect(screen.queryByText(/ampolla/i) === null).toBe(flow.lesion !== 'lesión');
       await pressText('Cara');
       await pressText('Enrojecimiento');
-      await pressText(`Guardar ${flow.lesion}`);
+      await pressText("Guardar");
       await fireEvent.press(screen.getByLabelText(/^Cara, día 1/));
       await pressText(`Cerrar esta ${flow.lesion}`);
       await pressText('Menos de 1 h');

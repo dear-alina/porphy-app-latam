@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/shared/ui/form';
+import { Toast } from '@/shared/ui/toast';
 import { colors, fonts, radii, shadow, sizes, type } from '@/shared/ui/theme';
 import { useProfileScreen } from './use-profile-screen';
 
@@ -26,12 +26,6 @@ export function ProfileScreen() {
               <Text style={[styles.value, styles.typeText]}>{vm.type}</Text>
               <Button title="Cambiar" kind="secondary" onPress={vm.openSheet} />
             </View>
-            {vm.confirmation && (
-              <View accessibilityLiveRegion="polite" style={styles.saved}>
-                <Feather name="check" size={16} color={colors.primary} />
-                <Text style={styles.savedTitle}>{vm.confirmation}</Text>
-              </View>
-            )}
           </View>
         )}
         <Pressable
@@ -52,7 +46,7 @@ export function ProfileScreen() {
               <Text accessibilityRole="header" style={type.sheetTitle}>
                 Cambiar tu tipo
               </Text>
-              <Text style={styles.warning}>Cambiar el tipo cambia lo que ves en el Registro y en la Luz del día. Tus días registrados no se borran.</Text>
+              <Text style={styles.warning}>Cambiar el tipo cambia lo que ves en el Registro y en la Luz del día.</Text>
             </View>
             <ScrollView contentContainerStyle={styles.list}>
               {vm.groups.map((g) => (
@@ -72,18 +66,39 @@ export function ProfileScreen() {
                   ))}
                 </View>
               ))}
+              <View accessibilityRole="radiogroup" accessibilityLabel="¿Qué hacemos con lo que ya anotaste?" style={styles.group}>
+                <Text style={styles.question}>¿Qué hacemos con lo que ya anotaste?</Text>
+                {vm.records.map((r) => (
+                  <Pressable
+                    key={r.code}
+                    accessibilityRole="radio"
+                    accessibilityLabel={r.title}
+                    accessibilityHint={r.help}
+                    accessibilityState={{ selected: r.on }}
+                    onPress={() => vm.pickRecords(r.code)}
+                    style={[styles.option, styles.record, r.on && styles.optionOn]}
+                  >
+                    <View style={[styles.radio, r.on && styles.radioOn]} />
+                    <View style={styles.recordText}>
+                      <Text style={[styles.optionText, r.on && styles.optionTextOn, r.danger && styles.danger]}>{r.title}</Text>
+                      <Text style={styles.recordHelp}>{r.help}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
             </ScrollView>
             <View style={styles.footer}>
               <View style={styles.footerButton}>
                 <Button title="Cancelar" kind="secondary" size="sheet" onPress={vm.closeSheet} />
               </View>
               <View style={styles.footerButton}>
-                <Button title="Guardar" size="sheet" disabled={!vm.canSave} onPress={vm.save} />
+                <Button title="Confirmar" size="sheet" disabled={!vm.canSave} onPress={vm.save} />
               </View>
             </View>
           </View>
         </View>
       </Modal>
+      <Toast message={vm.toast.message} />
     </SafeAreaView>
   );
 }
@@ -96,8 +111,6 @@ const styles = StyleSheet.create({
   value: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: colors.title },
   typeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   typeText: { flex: 1 },
-  saved: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.chosen, borderRadius: radii.control, paddingVertical: 10, paddingHorizontal: 12, gap: 8 },
-  savedTitle: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title },
   signOut: {
     minHeight: sizes.button,
     borderRadius: radii.control,
@@ -124,4 +137,9 @@ const styles = StyleSheet.create({
   optionTextOn: { fontFamily: fonts.bodySemi, color: colors.title },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: sizes.screenPadding, paddingTop: 12, paddingBottom: 20, borderTopWidth: 1, borderTopColor: colors.line },
   footerButton: { flex: 1 },
+  question: { ...type.question, marginTop: 6 },
+  record: { alignItems: 'flex-start' },
+  recordText: { flex: 1, gap: 2 },
+  recordHelp: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.text2 },
+  danger: { color: colors.crimson },
 });

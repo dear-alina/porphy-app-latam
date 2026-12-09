@@ -8,7 +8,7 @@ import { AddSymptomSheet } from './add-symptom-sheet';
 import { AddConditionSheet } from './add-condition-sheet';
 import { ConditionsBlock, LightBlock, MarksBlock, MoodBlock, SymptomsBlock } from './log-blocks';
 import { MonthSheet } from './month-sheet';
-import { LesionFollowUpSheet, NewLesionSheet } from './lesion-sheets';
+import { ClosedLesionSheet, ClosedLesionsSheet, LesionFollowUpSheet, NewLesionSheet } from './lesion-sheets';
 import { OwnFieldSheet } from './own-field-sheet';
 import { PhotoViewer } from './photo-viewer';
 import { RewardSheet } from './reward-sheet';
@@ -66,6 +66,8 @@ export function LogScreen() {
       <AddConditionSheet key={`cond:${vm.addingCondition}`} visible={vm.addingCondition} colorsList={vm.conditionColors} firstColor={vm.nextConditionColor} onAdd={vm.addCondition} onClose={vm.closeAddCondition} />
       <NewLesionSheet key={`new:${vm.lesions.newLesionOpen ? vm.selected : ''}`} lesions={vm.lesions} />
       <LesionFollowUpSheet key={`lesion:${vm.lesions.lesion?.id ?? ''}:${vm.selected}`} lesions={vm.lesions} />
+      <ClosedLesionsSheet lesions={vm.lesions} />
+      <ClosedLesionSheet key={`closed:${vm.lesions.closedLesion?.id ?? ''}`} lesions={vm.lesions} />
       <PhotoViewer lesions={vm.lesions} />
       <vm.lesions.CaptureView visible={vm.lesions.captureOpen} onPhoto={vm.lesions.photoTaken} onClose={vm.lesions.closeCapture} />
       <Toast message={vm.toast.message} action={vm.toast.action} onAction={vm.toast.hide} />
