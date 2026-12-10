@@ -1,7 +1,8 @@
 import { isAdult } from '@/shared/domain/age';
 import { parseBirthDate } from '@/shared/domain/birth-date';
 import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
-import type { BloodType, DiagnosisTest, EmergencyContact, Sex, Surgery } from '@/shared/domain/profile';
+import type { BloodType, DiagnosisTest, Sex, Surgery } from '@/shared/domain/profile';
+import { phoneCountry, phoneError } from '@/shared/domain/phone';
 
 // The rules of «Mi perfil», pure: the same as onboarding for the personal data (RF-06), and the limits of the
 // surgeries, the height, the weight and the contacts. Each error is the text the field says.
@@ -89,7 +90,7 @@ export function diagnosisText(tests: readonly DiagnosisTest[], year: number | nu
 
 // ---- Para urgencias
 
-export const BLOOD_TYPES: readonly { value: BloodType; label: string }[] = [
+export const BLOOD_TYPES: readonly { value: BloodType; label: string; wide?: boolean }[] = [
   { value: 'A+', label: 'A+' },
   { value: 'A-', label: 'A−' },
   { value: 'B+', label: 'B+' },
@@ -98,7 +99,7 @@ export const BLOOD_TYPES: readonly { value: BloodType; label: string }[] = [
   { value: 'AB-', label: 'AB−' },
   { value: 'O+', label: 'O+' },
   { value: 'O-', label: 'O−' },
-  { value: 'unknown', label: 'No lo sé' },
+  { value: 'unknown', label: 'No lo sé', wide: true },
 ];
 export const bloodLabel = (b: BloodType) => BLOOD_TYPES.find((o) => o.value === b)?.label ?? b;
 
@@ -118,10 +119,17 @@ const inRange = (typed: string, range: { min: number; max: number }) => {
 export const heightError = (typed: string) => (inRange(typed, HEIGHT_CM) ? undefined : `La talla va de ${HEIGHT_CM.min} a ${HEIGHT_CM.max} cm.`);
 export const weightError = (typed: string) => (inRange(typed, WEIGHT_KG) ? undefined : `El peso va de ${WEIGHT_KG.min} a ${WEIGHT_KG.max} kg.`);
 
-export function contactErrors(c: EmergencyContact): { givenNames?: string; phone?: string } {
+// A contact being edited: its phone as the country and the digits typed (decision 18).
+export type ContactDraft = { readonly givenNames: string; readonly familyNames: string; readonly country: string; readonly digits: string };
+
+export function contactErrors(c: ContactDraft): { givenNames?: string; phone?: string } {
   const errors: { givenNames?: string; phone?: string } = {};
   if (!c.givenNames.trim()) errors.givenNames = 'Escribe su nombre.';
-  if (c.phone.replace(/\D/g, '').length < 6) errors.phone = 'Escribe su celular.';
+  if (!c.digits) errors.phone = 'Escribe su celular.';
+  else {
+    const short = phoneError(c.digits, phoneCountry(c.country));
+    if (short) errors.phone = short;
+  }
   return errors;
 }
 

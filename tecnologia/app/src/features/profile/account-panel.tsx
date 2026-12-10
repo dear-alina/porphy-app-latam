@@ -2,7 +2,8 @@ import { Modal, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { SwitchRow } from '@/shared/ui/controls';
 import { Dialog } from '@/shared/ui/dialog';
-import { Button, ConnectedButtons } from '@/shared/ui/form';
+import { Button } from '@/shared/ui/form';
+import { PillGroup } from '@/shared/ui/pills';
 import { LegalSheet } from '@/shared/ui/legal-sheet';
 import type { SnackbarAction } from '@/shared/ui/snackbar';
 import { fonts, makeStyles } from '@/shared/ui/theme';
@@ -19,7 +20,7 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
   return (
     <Panel title="App y cuenta">
       <Group title="Apariencia">
-        <ConnectedButtons label="Apariencia" options={vm.appearances} value={vm.appearance} onChange={vm.setAppearance} />
+        <PillGroup label="Apariencia" options={vm.appearances} value={vm.appearance} onChange={vm.setAppearance} columns={3} />
       </Group>
 
       <Group title="Copias">

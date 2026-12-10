@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { BirthDateField } from '@/shared/ui/birth-date-field';
-import { ConnectedButtons, Question, TextField } from '@/shared/ui/form';
+import { Question, TextField } from '@/shared/ui/form';
+import { PillGroup } from '@/shared/ui/pills';
 import { SelectField } from '@/shared/ui/select-field';
 import { Panel, Row } from './panel';
 import { useAboutPanel } from './use-about-panel';
@@ -26,7 +27,7 @@ export function AboutPanel({ args }: { args: PanelArgs }) {
           <BirthDateField required value={vm.draft.birthDate} onChange={vm.setBirthDate} error={vm.errors.birthDate} />
           <View>
             <Question required>Sexo asignado al nacer</Question>
-            <ConnectedButtons label="Sexo asignado al nacer" options={vm.sexes} value={vm.draft.sex} onChange={vm.setSex} />
+            <PillGroup label="Sexo asignado al nacer" options={vm.sexes} value={vm.draft.sex} onChange={vm.setSex} columns={2} />
           </View>
           {vm.levels.map((level, i) => (
             <SelectField

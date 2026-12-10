@@ -2,7 +2,8 @@ import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
+import { Pill } from '@/shared/ui/pills';
+import { fonts, makeStyles, useTheme } from '@/shared/ui/theme';
 import { OpenLesions } from './lesion-sheets';
 import { FieldRow, MinutesPicker } from './log-fields';
 import type { LogScreenViewModel } from './use-log-screen';
@@ -72,18 +73,16 @@ export function MarksBlock({ vm }: Props) {
               ['Me quedé en el hospital', hospitalStay, () => vm.setErOrHospital(false, !hospitalStay)],
             ] as const
           ).map(([text, on, press]) => (
-            <Pressable
+            <Pill
               key={text}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              label={text}
+              role="radio"
+              on={on}
               onPress={() => {
                 press();
                 setOpen(false);
               }}
-              style={[styles.chip, on && styles.chipOn]}
-            >
-              <Text style={[styles.chipText, on && styles.chipTextOn]}>{text}</Text>
-            </Pressable>
+            />
           ))}
         </View>
       )}
@@ -280,10 +279,6 @@ const useStyles = makeStyles(({ colors }) => ({
   qTextOn: { color: colors.primary },
   qdot: { position: 'absolute', top: 10, right: 12, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.crimson },
   qopts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
-  chipTextOn: { color: colors.primary },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingVertical: 18, paddingHorizontal: 16 },
   h3: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21, color: colors.title, marginBottom: 14 },
   moods: { flexDirection: 'row', gap: 4 },

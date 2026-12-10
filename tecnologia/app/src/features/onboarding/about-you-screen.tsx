@@ -4,15 +4,16 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFieldJump } from '@/shared/ui/field-jump';
 import { BirthDateField } from '@/shared/ui/birth-date-field';
-import { Button, ConnectedButtons, LinkRow, MissingLine, Note, Question, RequiredNote, RoleCard, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Button, LinkRow, MissingLine, Question, RequiredNote, RoleCard, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Banner, Hint } from '@/shared/ui/notices';
+import { PillGroup } from '@/shared/ui/pills';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
-import { makeStyles, sizes } from '@/shared/ui/theme';
+import { makeStyles, sizes, space } from '@/shared/ui/theme';
 import { useAboutYou } from './use-about-you';
 
 const SEXES = [
   { value: 'female', label: 'Femenino' },
   { value: 'male', label: 'Masculino' },
-  { value: 'undisclosed', label: 'Prefiero no decirlo' },
 ] as const;
 
 // Step 1 of the prototype's «details» screen, adapted to LATAM: the country's divisions instead of a
@@ -45,7 +46,7 @@ export function AboutYouScreen() {
         <StepHeader step={1} total={2} title="Sobre ti" subtitle="Tu nombre y tu fecha de nacimiento salen en tu tarjeta de urgencias." />
         <RequiredNote />
 
-        {vm.signedInAs && <Note done>Entraste con {vm.signedInAs}</Note>}
+        {vm.signedInAs && <Hint done>Entraste con {vm.signedInAs}</Hint>}
 
         <View onLayout={at('role')} accessibilityRole="radiogroup" accessibilityLabel="¿Quién usará la app?" style={styles.field}>
           <Question required>¿Quién usará la app?</Question>
@@ -54,7 +55,7 @@ export function AboutYouScreen() {
         </View>
 
         {vm.stop === 'caregiver' && (
-          <Note>Por ahora es solo para quien tiene porfiria. Pronto podrás usarla como cuidador.</Note>
+          <Banner text="Por ahora es solo para quien tiene porfiria. Pronto podrás usarla como cuidador." icon="info" />
         )}
 
         {vm.draft.role === 'patient' && (
@@ -78,7 +79,7 @@ export function AboutYouScreen() {
 
             <View onLayout={at('sex')} style={styles.field}>
               <Question required>Sexo asignado al nacer</Question>
-              <ConnectedButtons label="Sexo asignado al nacer" options={SEXES} value={vm.draft.sex} onChange={vm.setSex} />
+              <PillGroup label="Sexo asignado al nacer" options={SEXES} value={vm.draft.sex} onChange={vm.setSex} columns={2} />
             </View>
 
             {vm.levels.map((level, i) => (
@@ -112,5 +113,5 @@ export function AboutYouScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
-  field: { gap: 8 },
+  field: { gap: space.aboveField }, // a question and its field or pills
 }));

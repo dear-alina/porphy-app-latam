@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { fonts, makeStyles, radii, useTheme, type Colors } from '@/shared/ui/theme';
+import { AddPill, Pill } from '@/shared/ui/pills';
+import { fonts, makeStyles, space, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import type { ShownField } from './use-daily-log';
 import { URINE, valueText, type FieldValue } from './use-log-screen';
 
@@ -150,11 +151,7 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.chips}>
       {options.map((o) => {
         const on = value === o.code;
-        return (
-          <Pressable key={o.code} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onChange(on ? null : o.code)} style={[styles.chip, on && styles.chipOn]}>
-            <Text style={[styles.chipText, on && styles.chipTextOn]}>{o.label}</Text>
-          </Pressable>
-        );
+        return <Pill key={o.code} label={o.label} role="radio" on={on} onPress={() => onChange(on ? null : o.code)} />;
       })}
     </View>
   );
@@ -178,18 +175,7 @@ export function MinutesPicker({ field, value, onChange }: { field: ShownField; v
     <View style={styles.chips}>
       {options.map((o) => {
         const on = minutes === Number(o.code);
-        return (
-          <Pressable
-            key={o.code}
-            accessibilityRole="radio"
-            accessibilityLabel={`${field.label}: ${o.label}`}
-            accessibilityState={{ selected: on }}
-            onPress={() => onChange(on ? null : Number(o.code))}
-            style={[styles.chip, on && styles.chipOn]}
-          >
-            <Text style={[styles.chipText, on && styles.chipTextOn]}>{o.label}</Text>
-          </Pressable>
-        );
+        return <Pill key={o.code} label={o.label} accessibilityLabel={`${field.label}: ${o.label}`} role="radio" on={on} onPress={() => onChange(on ? null : Number(o.code))} />;
       })}
       {typing ? (
         <View style={styles.otherRow}>
@@ -209,9 +195,7 @@ export function MinutesPicker({ field, value, onChange }: { field: ShownField; v
           </Pressable>
         </View>
       ) : (
-        <Pressable accessibilityRole="button" onPress={() => setTyping(true)} style={[styles.chip, isOther ? styles.chipOn : styles.chipAdd]}>
-          <Text style={[styles.chipText, isOther ? styles.chipTextOn : styles.chipAddText]}>{isOther ? `${minutes} min` : 'Otro'}</Text>
-        </Pressable>
+        isOther ? <Pill label={`${minutes} min`} role="button" on onPress={() => setTyping(true)} /> : <AddPill label="Otro" onPress={() => setTyping(true)} />
       )}
     </View>
   );
@@ -321,13 +305,7 @@ const useStyles = makeStyles(({ colors }) => ({
   dot: { width: 24, height: 24, borderRadius: 12 },
   shadeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, paddingHorizontal: 2 },
   shadeTextOn: { color: colors.primary },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
-  chipTextOn: { color: colors.primary },
-  chipAdd: { borderStyle: 'dashed' },
-  chipAddText: { color: colors.link },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.pill },
   otherRow: { flexDirection: 'row', gap: 6, flexBasis: '100%' },
   otherInput: { flex: 1, minHeight: 48, borderWidth: 1.5, borderColor: colors.primary, borderRadius: radii.pill, paddingHorizontal: 14, fontFamily: fonts.body, fontSize: 14, color: colors.text },
   otherOk: { minHeight: 48, borderRadius: radii.pill, backgroundColor: colors.primary, paddingHorizontal: 16, justifyContent: 'center' },

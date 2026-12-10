@@ -96,9 +96,13 @@ describe('«Sobre ti»', () => {
 
     await fireEvent.press(screen.getByText('Yo soy el usuario'));
     expect(screen.getByText(/Falta: nombres, apellidos/)).toBeTruthy();
+    // The sex in two pills, without «Prefiero no decirlo» (decision 19).
+    for (const name of ['Femenino', 'Masculino']) expect(screen.getByRole('radio', { name })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Prefiero no decirlo' })).toBeNull();
 
     await fireEvent.press(screen.getByText('Alguien que cuido'));
-    expect(screen.getByText(/Pronto podrás usarla como cuidador/)).toBeTruthy();
+    // A notice that asks for something: a banner that TalkBack reads, not the old lavender box.
+    expect(screen.getByRole('alert', { name: /Pronto podrás usarla como cuidador/ })).toBeTruthy();
     expect(screen.queryByText('Continuar')).toBeNull();
   });
 });

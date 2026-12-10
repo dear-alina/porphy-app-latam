@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { Checkbox, TextField } from '@/shared/ui/form';
-import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
+import { AddPill } from '@/shared/ui/pills';
+import { fonts, makeStyles, space, useTheme } from '@/shared/ui/theme';
 import type { LogField, OwnField } from './use-log-screen';
 
 type Shape = 'scale' | 'yes-no';
@@ -54,10 +55,7 @@ export function AddSymptomSheet({
           <Text style={styles.subQ}>Sugeridos</Text>
           <View style={styles.chips}>
             {shown.map((f) => (
-              <Pressable key={f.code} accessibilityRole="button" accessibilityLabel={`Añadir ${f.label}`} onPress={() => onAdd({ label: f.label, kind: f.kind, code: f.code, keep })} style={styles.chip}>
-                <Feather name="plus" size={14} color={colors.link} />
-                <Text style={styles.chipText}>{f.label}</Text>
-              </Pressable>
+              <AddPill key={f.code} label={f.label} accessibilityLabel={`Añadir ${f.label}`} icon={<Feather name="plus" size={14} color={colors.link} />} onPress={() => onAdd({ label: f.label, kind: f.kind, code: f.code, keep })} />
             ))}
           </View>
           <Text style={styles.subQ}>O el tuyo</Text>
@@ -84,9 +82,7 @@ export function AddSymptomSheet({
 const useStyles = makeStyles(({ colors }) => ({
   group: { gap: 8 },
   subQ: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.text2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, borderRadius: radii.pill, paddingHorizontal: 13 },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.pill },
   shapes: { gap: 8 },
   shape: { borderWidth: 1.5, borderColor: colors.line, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, gap: 2 },
   shapeOn: { borderColor: colors.primary, backgroundColor: colors.soft },

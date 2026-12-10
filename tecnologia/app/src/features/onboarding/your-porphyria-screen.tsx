@@ -3,9 +3,11 @@ import { useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFieldJump } from '@/shared/ui/field-jump';
-import { Button, Chip, Chips, ConnectedButtons, MissingLine, Note, Question, RequiredNote, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Button, MissingLine, Question, RequiredNote, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Hint } from '@/shared/ui/notices';
+import { Pill, PillChecks, PillGroup } from '@/shared/ui/pills';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
-import { makeStyles, sizes } from '@/shared/ui/theme';
+import { makeStyles, sizes, space } from '@/shared/ui/theme';
 import { useYourPorphyria } from './use-your-porphyria';
 
 const YES_NOT_YET = [
@@ -74,7 +76,7 @@ export function YourPorphyriaScreen() {
 
         <View onLayout={at('diagnosed')} style={styles.field}>
           <Question required>¿Tienes un diagnóstico?</Question>
-          <ConnectedButtons label="¿Tienes un diagnóstico?" options={YES_NOT_YET} value={diagnosed} onChange={(v) => vm.setDiagnosed(v === 'yes')} />
+          <PillGroup label="¿Tienes un diagnóstico?" options={YES_NOT_YET} value={diagnosed} onChange={(v) => vm.setDiagnosed(v === 'yes')} columns={2} />
         </View>
 
         {vm.draft.diagnosed === true && (
@@ -96,14 +98,14 @@ export function YourPorphyriaScreen() {
                 <View style={styles.year}>
                   <TextField inputRef={yearInput} required label="Año del diagnóstico" value={vm.draft.year} onChangeText={vm.setYear} keyboardType="number-pad" maxLength={4} placeholder="Año" editable={!vm.draft.yearUnknown} />
                 </View>
-                <Chip label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
+                <Pill label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
               </View>
             </View>
             <View onLayout={at('tests')} style={styles.field}>
               <Question required hint="Puedes elegir las dos.">
                 ¿Cómo se confirmó?
               </Question>
-              <Chips label="¿Cómo se confirmó?" options={TESTS} value={vm.draft.tests} onChange={vm.setTests} />
+              <PillChecks label="¿Cómo se confirmó?" options={TESTS} value={vm.draft.tests} onChange={vm.setTests} columns={2} />
             </View>
           </>
         )}
@@ -113,8 +115,8 @@ export function YourPorphyriaScreen() {
             <Question required hint="Cuando tengas el diagnóstico, actualízalo en Mi perfil.">
               ¿Cómo son tus síntomas?
             </Question>
-            <ConnectedButtons label="¿Cómo son tus síntomas?" options={FAMILIES} value={vm.draft.family} onChange={vm.setFamily} />
-            <Note>Verás información general. No es un diagnóstico.</Note>
+            <PillGroup label="¿Cómo son tus síntomas?" options={FAMILIES} value={vm.draft.family} onChange={vm.setFamily} columns={2} />
+            <Hint>Verás información general. No es un diagnóstico.</Hint>
           </View>
         )}
 
@@ -123,7 +125,7 @@ export function YourPorphyriaScreen() {
             <Question optional hint="Salen en tu tarjeta de urgencias.">
               ¿Tienes otras enfermedades?
             </Question>
-            <ConnectedButtons label="¿Tienes otras enfermedades?" options={YES_NO} value={others} onChange={(v) => vm.setHasOtherConditions(v === 'yes')} />
+            <PillGroup label="¿Tienes otras enfermedades?" options={YES_NO} value={others} onChange={(v) => vm.setHasOtherConditions(v === 'yes')} columns={2} />
             {vm.draft.hasOtherConditions &&
               vm.conditions.map((name, i) => (
                 <TextField key={i} label={`Enfermedad ${i + 1}`} value={name} onChangeText={(t) => vm.setCondition(i, t)} placeholder="Por ejemplo, asma" />
@@ -160,9 +162,9 @@ export function YourPorphyriaScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
-  field: { gap: 8 },
-  yearRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  year: { flex: 1 },
-  actions: { flexDirection: 'row', gap: 8 },
+  field: { gap: space.aboveField }, // a question and its field or pills
+  yearRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.field },
+  year: { flexGrow: 1, flexBasis: 160 },
+  actions: { flexDirection: 'row', gap: space.pill },
   action: { flex: 1 },
 }));

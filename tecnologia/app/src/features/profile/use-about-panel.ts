@@ -8,10 +8,11 @@ import type { PatientProfile, Sex } from '@/shared/domain/profile';
 import { aboutErrors, shortDate, typedDate, type AboutDraft } from './profile-rules';
 import type { PanelArgs } from './use-profile-screen';
 
+// Two options since the phone test of 09-12 (decision 19). A saved «Prefiero no decirlo» shows as nothing
+// chosen, and saving another change keeps it.
 export const SEXES: readonly { value: Sex; label: string }[] = [
   { value: 'female', label: 'Femenino' },
   { value: 'male', label: 'Masculino' },
-  { value: 'undisclosed', label: 'Prefiero no decirlo' },
 ];
 
 const draftOf = (p: PatientProfile): AboutDraft => ({

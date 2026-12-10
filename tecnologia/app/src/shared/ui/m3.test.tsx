@@ -5,7 +5,9 @@ import { StyleSheet, Text, type ViewStyle } from 'react-native';
 import { ColorPicker } from './color-picker';
 import { Card, ListItem, SwitchRow, Tooltip } from './controls';
 import { Dialog } from './dialog';
-import { Button, ChoiceChips, ConnectedButtons, InputChip, TextField } from './form';
+import { Button, InputChip, TextField } from './form';
+import { Banner, FieldError, Hint, splitFirstSentence } from './notices';
+import { AddPill, PillChecks, PillGroup } from './pills';
 import { Snackbar } from './snackbar';
 
 // Material 3 controls (decision 12): 48 dp to tap, role and state for TalkBack, and the state never by
@@ -48,12 +50,13 @@ describe('TextField', () => {
   });
 });
 
-describe('ConnectedButtons', () => {
+describe('PillGroup, the one pill', () => {
   function Harness() {
     const [value, setValue] = useState<'system' | 'light' | 'dark'>('system');
     return (
-      <ConnectedButtons
+      <PillGroup
         label="Apariencia"
+        columns={3}
         options={[
           { value: 'system', label: 'Sistema' },
           { value: 'light', label: 'Claro' },
@@ -65,39 +68,63 @@ describe('ConnectedButtons', () => {
     );
   }
 
-  it('is a radio group of 48 dp, and the chosen one has ✓', async () => {
+  it('is a radio group of 48 dp; the chosen one has a thicker border and bold text, without ✓', async () => {
     await render(<Harness />);
     expect(screen.getByLabelText('Apariencia').props.accessibilityRole).toBe('radiogroup');
     const dark = screen.getByRole('radio', { name: 'Oscuro' });
     expect(touchHeight(dark)).toBeGreaterThanOrEqual(48);
+    expect(flat(dark).borderWidth).toBe(1.5);
     await fireEvent.press(dark);
-    expect(screen.getByRole('radio', { name: 'Oscuro', selected: true })).toBeTruthy();
-    expect(hasCheck(screen.getByRole('radio', { name: 'Oscuro' }))).toBe(true);
-    expect(hasCheck(screen.getByRole('radio', { name: 'Sistema' }))).toBe(false);
+    const chosen = screen.getByRole('radio', { name: 'Oscuro', selected: true });
+    expect(flat(chosen).borderWidth).toBe(2);
+    expect(StyleSheet.flatten(within(chosen).getByText('Oscuro').props.style).fontFamily).toBe('Inter_700Bold');
+    expect(hasCheck(chosen)).toBe(false);
+  });
+
+  it('in a grid, every pill takes an equal share of its row, and a wide option a row of its own', async () => {
+    await render(
+      <PillGroup
+        label="Grupo sanguíneo"
+        columns={4}
+        options={[
+          { value: 'A+', label: 'A+' },
+          { value: 'A-', label: 'A−' },
+          { value: 'B+', label: 'B+' },
+          { value: 'B-', label: 'B−' },
+          { value: 'AB+', label: 'AB+' },
+          { value: 'unknown', label: 'No lo sé', wide: true },
+        ]}
+        value="A+"
+        onChange={() => {}}
+      />,
+    );
+    for (const name of ['A+', 'B−', 'AB+', 'No lo sé']) expect(flat(screen.getByRole('radio', { name })).flex).toBe(1);
+    const rowOf = (name: string) => screen.getByRole('radio', { name }).parent;
+    expect(rowOf('A+')).toBe(rowOf('B−'));
+    expect(rowOf('AB+')).not.toBe(rowOf('A+'));
+    expect(rowOf('No lo sé')).not.toBe(rowOf('AB+'));
+  });
+
+  it('several choices are checkboxes, and the dashed «+ Añadir» is a button', async () => {
+    const onChange = jest.fn();
+    const onAdd = jest.fn();
+    await render(
+      <>
+        <PillChecks label="¿Cómo se confirmó?" options={[{ value: 'b', label: 'Bioquímica' }, { value: 'g', label: 'Genética' }]} value={['b']} onChange={onChange} />
+        <AddPill label="+ Añadir una cirugía" onPress={onAdd} />
+      </>,
+    );
+    expect(screen.getByRole('checkbox', { name: 'Bioquímica', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Genética' }));
+    expect(onChange).toHaveBeenCalledWith(['b', 'g']);
+    const add = screen.getByRole('button', { name: '+ Añadir una cirugía' });
+    expect(flat(add).borderStyle).toBe('dashed');
+    await fireEvent.press(add);
+    expect(onAdd).toHaveBeenCalled();
   });
 });
 
-describe('ChoiceChips and InputChip', () => {
-  it('a chip is 48 dp to tap and the chosen one has ✓', async () => {
-    const onChange = jest.fn();
-    await render(
-      <ChoiceChips
-        label="Grupo sanguíneo"
-        options={[
-          { value: 'O+', label: 'O+' },
-          { value: 'A+', label: 'A+' },
-        ]}
-        value="O+"
-        onChange={onChange}
-      />,
-    );
-    const chosen = screen.getByRole('radio', { name: 'O+', selected: true });
-    expect(touchHeight(chosen)).toBeGreaterThanOrEqual(48);
-    expect(hasCheck(chosen)).toBe(true);
-    await fireEvent.press(screen.getByRole('radio', { name: 'A+' }));
-    expect(onChange).toHaveBeenCalledWith('A+');
-  });
-
+describe('InputChip', () => {
   it('an input chip has its own «Quitar …» of 48 dp', async () => {
     const onRemove = jest.fn();
     await render(<InputChip label="Penicilina" onRemove={onRemove} />);
@@ -215,7 +242,7 @@ describe('Snackbar, Button and Card', () => {
 });
 
 describe('ColorPicker', () => {
-  it('each color is a 56 dp option with its name; the chosen one has ✓', async () => {
+  it('six circles with 48 dp to tap; the chosen one has ✓ and its name above', async () => {
     function Harness() {
       const [value, setValue] = useState<'sky' | 'mint'>('sky');
       return (
@@ -232,11 +259,44 @@ describe('ColorPicker', () => {
     }
     await render(<Harness />);
     const mint = screen.getByRole('radio', { name: 'Menta' });
-    expect(touchHeight(mint)).toBeGreaterThanOrEqual(56);
+    expect(touchHeight(mint)).toBeGreaterThanOrEqual(48);
     expect(hasCheck(screen.getByRole('radio', { name: 'Cielo' }))).toBe(true);
+    expect(screen.getByText('Cielo')).toBeTruthy(); // «Color: Cielo»
     await fireEvent.press(mint);
+    expect(screen.getByText('Menta')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Menta', selected: true })).toBeTruthy();
     expect(hasCheck(screen.getByRole('radio', { name: 'Menta' }))).toBe(true);
     expect(hasCheck(screen.getByRole('radio', { name: 'Cielo' }))).toBe(false);
+  });
+});
+
+describe('Notices in three levels', () => {
+  it('a help has its «i» and no box', async () => {
+    await render(<Hint>Salen en tu tarjeta de urgencias. Todo es opcional.</Hint>);
+    const text = screen.getByText('Salen en tu tarjeta de urgencias. Todo es opcional.');
+    expect(StyleSheet.flatten(text.props.style).fontSize).toBe(13);
+    expect(flat(text.parent as never).borderWidth).toBeUndefined();
+    expect(flat(text.parent as never).backgroundColor).toBeUndefined();
+  });
+
+  it('a missing datum is read out by TalkBack, with its icon', async () => {
+    await render(<FieldError>Añade al menos una alergia.</FieldError>);
+    const text = screen.getByText('Añade al menos una alergia.');
+    expect((text.parent as { props: { accessibilityLiveRegion?: string } }).props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByText(String.fromCodePoint(Number(Feather.glyphMap['alert-circle'])), { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('a banner is an alert, with its first sentence in bold and its button', async () => {
+    const retry = jest.fn();
+    await render(<Banner text="No hay conexión. Para entrar por primera vez necesitas internet." icon="wifi-off" action={{ label: 'Reintentar', onPress: retry }} />);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByText('No hay conexión.').props.style).fontFamily).toBe('Inter_600SemiBold');
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(retry).toHaveBeenCalled();
+  });
+
+  it('splits the first sentence', () => {
+    expect(splitFirstSentence('Este enlace ya no sirve. Pide uno nuevo.')).toEqual(['Este enlace ya no sirve.', 'Pide uno nuevo.']);
+    expect(splitFirstSentence('Te mandamos un enlace nuevo.')).toEqual(['Te mandamos un enlace nuevo.', '']);
   });
 });

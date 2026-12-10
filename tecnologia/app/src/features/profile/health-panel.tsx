@@ -1,8 +1,11 @@
 import { Text, View } from 'react-native';
-import { ListItem, Tooltip } from '@/shared/ui/controls';
-import { Button, Chip, ChoiceChips, Note, Question, TextField } from '@/shared/ui/form';
+import { IconButton, ListItem, Tooltip } from '@/shared/ui/controls';
+import { Button, Question, TextField } from '@/shared/ui/form';
+import { FieldError } from '@/shared/ui/notices';
+import { PhoneField } from '@/shared/ui/phone-field';
+import { AddPill, Pill, PillGroup } from '@/shared/ui/pills';
 import { SelectField } from '@/shared/ui/select-field';
-import { fonts, makeStyles } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, space } from '@/shared/ui/theme';
 import { ConditionSheet } from './condition-sheet';
 import { Group, Panel, Row } from './panel';
 import { useConditionsPanel } from './use-conditions-panel';
@@ -28,29 +31,34 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
         onCancel={vm.cancel}
         onSave={vm.save}
         canSave={vm.canSave}
+        blocked={vm.blocked}
         editor={
           <>
             {vm.diagnosed && (
               <>
                 <View style={styles.field}>
                   <Question required>¿Cómo se confirmó?</Question>
-                  <ChoiceChips label="¿Cómo se confirmó?" options={vm.tests} value={vm.draft.tests} onChange={vm.setTests} />
-                  {vm.testsMissing && <Note>Falta: cómo se confirmó</Note>}
+                  <PillGroup label="¿Cómo se confirmó?" options={vm.tests} value={vm.draft.tests} onChange={vm.setTests} columns={3} />
+                  {vm.testsMissing && <FieldError>Falta: cómo se confirmó</FieldError>}
                 </View>
-                <View style={styles.yearRow}>
-                  <View style={styles.flex}>
-                    <TextField
-                      required
-                      label="Año del diagnóstico"
-                      value={vm.draft.year}
-                      onChangeText={vm.setYear}
-                      keyboardType="number-pad"
-                      maxLength={4}
-                      editable={!vm.draft.yearUnknown}
-                      error={vm.yearError}
-                    />
+                <View>
+                  <View style={styles.yearRow}>
+                    <View style={styles.yearField}>
+                      <TextField
+                        required
+                        label="Año del diagnóstico"
+                        value={vm.draft.year}
+                        onChangeText={vm.setYear}
+                        keyboardType="number-pad"
+                        maxLength={4}
+                        editable={!vm.draft.yearUnknown}
+                        error={vm.yearError}
+                        showErrorText={false}
+                      />
+                    </View>
+                    <Pill label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
                   </View>
-                  <Chip label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
+                  {vm.yearError && <FieldError>{vm.yearError}</FieldError>}
                 </View>
               </>
             )}
@@ -58,26 +66,44 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
               <View style={styles.list}>
                 {vm.draft.surgeries.map((s, i) => (
                   <View key={i} style={styles.item}>
-                    <TextField label={`Cirugía ${i + 1}`} value={s.name} onChangeText={(t) => vm.setSurgeryName(i, t)} error={vm.surgeryErrors[i]?.name} maxLength={80} />
-                    <View style={styles.yearRow}>
+                    <View style={styles.itemHead}>
+                      <Text style={styles.itemTitle}>Cirugía {i + 1}</Text>
+                      <IconButton icon="trash-2" label={`Quitar ${s.name.trim() || `la cirugía ${i + 1}`}`} onPress={() => vm.removeSurgery(i)} />
+                    </View>
+                    <TextField label="Nombre" value={s.name} onChangeText={(t) => vm.setSurgeryName(i, t)} error={vm.surgeryErrors[i]?.name} maxLength={80} />
+                    <View style={styles.pair}>
                       <View style={styles.flex}>
-                        <SelectField label="Mes" options={vm.months} value={s.month === null ? null : String(s.month)} onChange={(code) => vm.setSurgeryMonth(i, code)} supporting="opcional" />
+                        <SelectField label="Mes (opcional)" options={vm.months} value={s.month === null ? null : String(s.month)} onChange={(code) => vm.setSurgeryMonth(i, code)} />
                       </View>
                       <View style={styles.flex}>
                         <TextField label="Año" value={s.year} onChangeText={(t) => vm.setSurgeryYear(i, t)} keyboardType="number-pad" maxLength={4} error={vm.surgeryErrors[i]?.year} />
                       </View>
                     </View>
-                    <Button kind="text" title="Quitar" accessibilityLabel={`Quitar ${s.name.trim() || `la cirugía ${i + 1}`}`} onPress={() => vm.removeSurgery(i)} />
                   </View>
                 ))}
-                <Button kind="text" title="+ Añadir una cirugía" onPress={vm.addSurgery} />
+                <AddPill label="+ Añadir una cirugía" onPress={vm.addSurgery} />
               </View>
             </Group>
             <Group title="Especialista">
-              <View style={styles.list}>
-                <TextField label="Nombre" value={vm.draft.specialistName} onChangeText={vm.setSpecialistName} autoComplete="name" />
-                <TextField label="Teléfono" value={vm.draft.specialistPhone} onChangeText={vm.setSpecialistPhone} keyboardType="phone-pad" autoComplete="tel" />
-              </View>
+              {vm.draft.specialist ? (
+                <View style={styles.item}>
+                  <View style={styles.itemHeadEnd}>
+                    <IconButton icon="trash-2" label="Quitar especialista" onPress={vm.removeSpecialist} />
+                  </View>
+                  <TextField label="Nombre" value={vm.draft.specialistName} onChangeText={vm.setSpecialistName} autoComplete="name" />
+                  <PhoneField
+                    label="Teléfono"
+                    country={vm.specialistCountry}
+                    digits={vm.draft.specialistDigits}
+                    countries={vm.specialistCountries}
+                    onChangeCountry={vm.setSpecialistCountry}
+                    onChangeDigits={vm.setSpecialistDigits}
+                    error={vm.specialistPhoneError}
+                  />
+                </View>
+              ) : (
+                <AddPill label="+ Añadir especialista" onPress={vm.addSpecialist} />
+              )}
             </Group>
           </>
         }>
@@ -136,10 +162,17 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
-  field: { gap: 8 },
-  yearRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  list: { gap: 12 },
-  item: { gap: 8, borderBottomWidth: 1, borderBottomColor: colors.outlineVariant, paddingBottom: 8 },
+  field: { gap: space.aboveField }, // a question and its pills
+  // The year and «No lo recuerdo» share the row; with a very large font the pill goes to the next line.
+  yearRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.field },
+  yearField: { flexGrow: 1, flexBasis: 170 },
+  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: space.field },
+  list: { gap: space.field },
+  // Each surgery and the specialist in their own box, with the trash at the top right.
+  item: { gap: space.field, borderWidth: 1, borderColor: colors.outlineVariant, borderRadius: radii.control, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12 },
+  itemHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: -12, marginBottom: space.aboveField - space.field },
+  itemHeadEnd: { flexDirection: 'row', justifyContent: 'flex-end', marginRight: -12, marginBottom: -8 },
+  itemTitle: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: colors.onSurface },
   porphyria: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.outlineVariant, paddingVertical: 12 },
   typeName: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: colors.onSurface },
   typeDetail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant },

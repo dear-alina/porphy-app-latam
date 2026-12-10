@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
-import { fonts, makeStyles, radii, useTheme, type Colors } from '@/shared/ui/theme';
+import { AddPill, Pill } from '@/shared/ui/pills';
+import { fonts, makeStyles, space, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import { COMPARED, DURATIONS, PLACES, type Compared, type FieldOption, type LesionLog, type PhotoView } from './use-log-screen';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -49,23 +50,9 @@ function OptionChips({
       <View accessibilityRole={multi ? undefined : 'radiogroup'} accessibilityLabel={label} style={styles.chips}>
         {all.map((o) => {
           const on = chosen.includes(o.code);
-          return (
-            <Pressable
-              key={o.code}
-              accessibilityRole={multi ? 'checkbox' : 'radio'}
-              accessibilityState={multi ? { checked: on } : { selected: on }}
-              onPress={() => toggle(o.code)}
-              style={[styles.chip, on && styles.chipOn]}
-            >
-              <Text style={[styles.chipText, on && styles.chipTextOn]}>{o.label}</Text>
-            </Pressable>
-          );
+          return <Pill key={o.code} label={o.label} role={multi ? 'checkbox' : 'radio'} on={on} onPress={() => toggle(o.code)} />;
         })}
-        {!adding && (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Añadir en ${label}`} onPress={() => setAdding(true)} style={[styles.chip, styles.chipAdd]}>
-            <Text style={styles.chipAddText}>+ Añadir</Text>
-          </Pressable>
-        )}
+        {!adding && <AddPill label="+ Añadir" accessibilityLabel={`Añadir en ${label}`} onPress={() => setAdding(true)} />}
       </View>
       {adding && (
         <View style={styles.addRow}>
@@ -346,9 +333,7 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
             {COMPARED.map((c) => {
               const on = compared === c.code;
               return (
-                <Pressable key={c.code} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => setCompared(on ? null : c.code)} style={[styles.chip, on && styles.chipOn]}>
-                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{c.label}</Text>
-                </Pressable>
+                <Pill key={c.code} label={c.label} role="radio" on={on} onPress={() => setCompared(on ? null : c.code)} />
               );
             })}
           </View>
@@ -360,9 +345,7 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
           <Text style={styles.q}>¿Cuánto duró?</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="¿Cuánto duró?" style={styles.chips}>
             {DURATIONS.map((d) => (
-              <Pressable key={d.code} accessibilityRole="radio" accessibilityState={{ selected: false }} onPress={() => lesions.closeLesion(d.code)} style={styles.chip}>
-                <Text style={styles.chipText}>{d.label}</Text>
-              </Pressable>
+              <Pill key={d.code} label={d.label} role="radio" on={false} onPress={() => lesions.closeLesion(d.code)} />
             ))}
           </View>
         </View>
@@ -399,13 +382,7 @@ const useStyles = makeStyles(({ colors, type }) => ({
   thumbEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   group: { gap: 8, marginTop: 4 },
   q: { ...type.question },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 48, justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radii.pill, paddingHorizontal: 13 },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.soft },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text2 },
-  chipTextOn: { color: colors.primary },
-  chipAdd: { borderStyle: 'dashed' },
-  chipAddText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.link },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.pill },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   addInput: { flex: 1, minHeight: 48, borderWidth: 1.5, borderColor: colors.line, borderRadius: radii.control, paddingHorizontal: 12, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   addButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12 },

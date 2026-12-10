@@ -56,7 +56,7 @@ function saved(services: MemoryServices): PatientProfile {
   return profile!;
 }
 
-const press = async (name: string | RegExp, role: 'button' | 'radio' | 'menuitem' = 'button') => act(async () => fireEvent.press(screen.getAllByRole(role, { name }).at(-1)!));
+const press = async (name: string | RegExp, role: 'button' | 'radio' | 'checkbox' | 'menuitem' = 'button') => act(async () => fireEvent.press(screen.getAllByRole(role, { name }).at(-1)!));
 const type = async (label: string, text: string) => act(async () => fireEvent.changeText(screen.getAllByLabelText(label).at(-1)!, text));
 const disabled = (name: string) => screen.getAllByRole('button', { name }).at(-1)!.props.accessibilityState.disabled;
 
@@ -70,7 +70,7 @@ describe('Cuatro paneles en orden', () => {
     expect(screen.getByText('PCT · Porfiria cutánea tarda')).toBeTruthy();
     expect(screen.getByText('Bioquímica · 2019')).toBeTruthy();
     expect(screen.getByLabelText('Grupo sanguíneo: Sin añadir')).toBeTruthy();
-    expect(screen.getByText('Salen en tu tarjeta de urgencias.')).toBeTruthy();
+    expect(screen.getByText('Salen en tu tarjeta de urgencias. Todo es opcional.')).toBeTruthy();
   });
 
   it('Un panel a la vez: while «Sobre mí» is edited, «Editar» of «Para urgencias» is off', async () => {
@@ -124,11 +124,16 @@ describe('Sobre mí', () => {
     expect(disabled('Guardar')).toBe(true);
   });
 
-  it('the sex is one row of three connected buttons', async () => {
-    await openProfile(ana());
+  it('the sex is two pills; a saved «Prefiero no decirlo» shows as nothing chosen and stays when saving', async () => {
+    const services = ana(); // her profile says 'undisclosed'
+    await openProfile(services);
     await press('Editar Sobre mí');
-    for (const name of ['Femenino', 'Masculino', 'Prefiero no decirlo']) expect(screen.getByRole('radio', { name })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Prefiero no decirlo', selected: true })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Prefiero no decirlo' })).toBeNull();
+    for (const name of ['Femenino', 'Masculino']) expect(screen.getByRole('radio', { name, selected: false })).toBeTruthy();
+    await type('Nombres', 'Ana María');
+    await press('Guardar');
+    expect(saved(services).givenNames).toBe('Ana María');
+    expect(saved(services).sex).toBe('undisclosed');
   });
 });
 
@@ -150,7 +155,8 @@ describe('Mi salud', () => {
     await openProfile(services);
     await press('Editar Mi salud');
     await press('+ Añadir una cirugía');
-    await type('Cirugía 1', 'Colecistectomía');
+    expect(screen.getByText('Cirugía 1')).toBeTruthy();
+    await type('Nombre', 'Colecistectomía');
     await type('Año', '2018');
     await press('Guardar');
     expect(screen.getByLabelText('Cirugías previas: Colecistectomía · 2018')).toBeTruthy();
@@ -161,22 +167,76 @@ describe('Mi salud', () => {
     await openProfile(ana());
     await press('Editar Mi salud');
     await press('+ Añadir una cirugía');
-    await type('Cirugía 1', 'Apendicectomía');
-    await press('Mes: Elegir');
+    await type('Nombre', 'Apendicectomía');
+    await press('Mes (opcional): Elegir');
     await press('Marzo');
     expect(screen.getByText('Falta: el año de la cirugía')).toBeTruthy();
     expect(disabled('Guardar')).toBe(true);
+    expect(screen.getByText('Revisa lo marcado arriba.')).toBeTruthy();
+    await press('Quitar Apendicectomía');
+    expect(screen.queryByText('Cirugía 1')).toBeNull();
   });
 
-  it('the specialist\'s two fields have their own labels', async () => {
+  it('No recuerda el año: the pill beside the field, the field empty and off, and no error', async () => {
+    await openProfile(ana());
+    await press('Editar Mi salud');
+    await type('Año del diagnóstico', '');
+    expect(screen.getByText('Falta: año del diagnóstico')).toBeTruthy();
+    await press('No lo recuerdo', 'checkbox');
+    expect(screen.getByRole('checkbox', { name: 'No lo recuerdo', checked: true })).toBeTruthy();
+    const year = screen.getAllByLabelText('Año del diagnóstico').at(-1)!;
+    expect(year.props.value).toBe('');
+    expect(year.props.editable).toBe(false);
+    expect(screen.queryByText('Falta: año del diagnóstico')).toBeNull();
+    expect(screen.queryByText('Revisa lo marcado arriba.')).toBeNull();
+  });
+
+  it('the specialist starts with «+ Añadir especialista», and the phone keeps its country code', async () => {
     const services = ana();
     await openProfile(services);
     await press('Editar Mi salud');
+    expect(screen.queryByLabelText('Teléfono')).toBeNull();
+    await press('+ Añadir especialista');
+    expect(screen.getByRole('button', { name: 'Código de país: Perú, +51' })).toBeTruthy();
     await type('Nombre', 'Dra. Rojas');
-    await type('Teléfono', '01 555 1234');
+    await type('Teléfono', '987654321');
+    expect(screen.getAllByLabelText('Teléfono').at(-1)!.props.value).toBe('987 654 321');
     await press('Guardar');
-    expect(saved(services).specialist).toEqual({ name: 'Dra. Rojas', phone: '01 555 1234' });
+    expect(saved(services).specialist).toEqual({ name: 'Dra. Rojas', phone: '+51 987654321' });
     expect(screen.getByLabelText('Nombre: Dra. Rojas')).toBeTruthy();
+    expect(screen.getByLabelText('Teléfono: +51 987 654 321')).toBeTruthy();
+  });
+
+  it('No deja escribir de más: with +51 the field keeps the first 9 digits', async () => {
+    await openProfile(ana());
+    await press('Editar Mi salud');
+    await press('+ Añadir especialista');
+    await type('Teléfono', '987654321123');
+    expect(screen.getAllByLabelText('Teléfono').at(-1)!.props.value).toBe('987 654 321');
+  });
+
+  it('Faltan números: the field says how many, and nothing is saved', async () => {
+    const services = ana();
+    await openProfile(services);
+    await press('Editar Mi salud');
+    await press('+ Añadir especialista');
+    await type('Teléfono', '98765');
+    await act(async () => fireEvent(screen.getAllByLabelText('Teléfono').at(-1)!, 'blur'));
+    expect(screen.getByText('En Perú son 8 o 9 números.')).toBeTruthy();
+    expect(disabled('Guardar')).toBe(true);
+    expect(saved(services).specialist ?? null).toBeNull();
+  });
+
+  it('Otro país: Bolivia shows +591 and takes up to 8 digits', async () => {
+    await openProfile(ana());
+    await press('Editar Mi salud');
+    await press('+ Añadir especialista');
+    await press('Código de país: Perú, +51');
+    expect(screen.getByRole('radio', { name: 'Perú, +51', selected: true })).toBeTruthy();
+    await press('Bolivia, +591', 'radio');
+    expect(screen.getByRole('button', { name: 'Código de país: Bolivia, +591' })).toBeTruthy();
+    await type('Teléfono', '7123456789');
+    expect(screen.getAllByLabelText('Teléfono').at(-1)!.props.value).toBe('7123 4567');
   });
 
   it('the diagnosis can be confirmed by both tests', async () => {
@@ -206,7 +266,12 @@ describe('Otras enfermedades en el perfil', () => {
     await press('Diabetes, Menta');
     expect(screen.getByText('Editar enfermedad')).toBeTruthy();
     expect(disabled('Guardar')).toBe(true);
+    // Six circles, each read with its name and whether it is chosen; the chosen name above.
+    for (const name of ['Durazno', 'Miel', 'Cielo', 'Rosa', 'Arena']) expect(screen.getByRole('radio', { name, selected: false })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Menta', selected: true })).toBeTruthy();
     await press('Cielo', 'radio');
+    expect(screen.getByRole('radio', { name: 'Cielo', selected: true })).toBeTruthy();
+    expect(screen.getAllByText('Cielo').length).toBeGreaterThan(0);
     await press('Guardar');
     expect(screen.getByRole('button', { name: 'Diabetes, Cielo' })).toBeTruthy();
     expect(stored(services, 'cond-diabetes').color).toBe('sky');
@@ -256,19 +321,53 @@ describe('Para urgencias', () => {
     await openProfile(services);
     await press('Editar Para urgencias');
     await press('Sí', 'radio');
-    expect(screen.getByText('Añade al menos una alergia.')).toBeTruthy();
-    await type('Añadir otra alergia', 'penicilina');
+    // Under its group, read out by TalkBack.
+    expect((screen.getByText('Añade al menos una alergia.').parent as { props: { accessibilityLiveRegion?: string } }).props.accessibilityLiveRegion).toBe('polite');
+    await type('Añadir alergia', 'penicilina');
     await press('Añadir');
     expect(screen.getByRole('button', { name: 'Quitar Penicilina' })).toBeTruthy();
+    expect(screen.getByText('¿Tienes otra?')).toBeTruthy();
     await press('Guardar');
     expect(screen.getByLabelText('Alergias: Penicilina')).toBeTruthy();
     expect(saved(services).emergency).toMatchObject({ hasAllergies: true, allergies: ['Penicilina'] });
   });
 
+  it('Una segunda alergia: «+ Añadir otra alergia» opens the field, and it closes again after «Añadir»', async () => {
+    const services = ana();
+    await openProfile(services);
+    await press('Editar Para urgencias');
+    await press('Sí', 'radio');
+    await type('Añadir alergia', 'Penicilina');
+    await press('Añadir');
+    expect(screen.queryByLabelText('Añadir otra alergia')).toBeNull();
+    await press('+ Añadir otra alergia');
+    await type('Añadir otra alergia', 'Látex');
+    await press('Añadir');
+    for (const a of ['Penicilina', 'Látex']) expect(screen.getByRole('button', { name: `Quitar ${a}` })).toBeTruthy();
+    expect(screen.queryByLabelText('Añadir otra alergia')).toBeNull();
+    expect(screen.getByText('¿Tienes otra?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '+ Añadir otra alergia' })).toBeTruthy();
+    await press('Guardar');
+    expect(saved(services).emergency?.allergies).toEqual(['Penicilina', 'Látex']);
+  });
+
+  it('a contact phone keeps its code, and one saved without it reads as the profile country', async () => {
+    const services = ana('PCT', { emergency: { bloodType: null, hasAllergies: null, allergies: [], heightCm: null, weightKg: null, contacts: [{ givenNames: 'Rosa', familyNames: 'Q', phone: '987654321' }] } });
+    await openProfile(services);
+    expect(screen.getByLabelText('Contacto 1: Rosa Q · +51 987 654 321')).toBeTruthy();
+    await press('Editar Para urgencias');
+    await press('Código de país: Perú, +51');
+    await press('Bolivia, +591', 'radio');
+    await type('Celular', '71234567');
+    await press('Guardar');
+    expect(saved(services).emergency?.contacts[0].phone).toBe('+591 71234567');
+    expect(screen.getByLabelText('Contacto 1: Rosa Q · +591 7123 4567')).toBeTruthy();
+  });
+
   it('Un cuarto contacto: with three, «+ Añadir otro contacto» is gone', async () => {
     const contacts = [1, 2, 3].map((n) => ({ givenNames: `Contacto${n}`, familyNames: 'Q', phone: `98765432${n}` }));
     await openProfile(ana('PCT', { emergency: { bloodType: 'O+', hasAllergies: false, allergies: [], heightCm: null, weightKg: null, contacts } }));
-    expect(screen.getByLabelText('Contacto 3: Contacto3 Q · 987654323')).toBeTruthy();
+    expect(screen.getByLabelText('Contacto 3: Contacto3 Q · +51 987 654 323')).toBeTruthy();
     await press('Editar Para urgencias');
     expect(screen.queryByRole('button', { name: '+ Añadir otro contacto' })).toBeNull();
     await press('Quitar el contacto 3');

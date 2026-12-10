@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
-import { Button, Checkbox, Note } from '@/shared/ui/form';
+import { Button, Checkbox } from '@/shared/ui/form';
+import { Banner } from '@/shared/ui/notices';
 import { LegalSheet } from '@/shared/ui/legal-sheet';
 import { fonts, makeStyles } from '@/shared/ui/theme';
 import { useAcceptTerms, type AcceptTermsViewModel } from './use-accept-terms';
@@ -22,7 +23,7 @@ export function AcceptTermsScreen({ existing = null }: { existing?: Existing }) 
       hint="Lee todo para poder aceptar."
       onReachEnd={vm.markReachedEnd}
       fullScreen={vm.renewal}
-      notice={vm.renewal ? <Note>Cambiamos la política o los términos. Léelos y acepta para seguir.</Note> : undefined}
+      notice={vm.renewal ? <Banner text="Cambiamos la política o los términos. Léelos y acepta para seguir." icon="file-text" /> : undefined}
       afterEnd={vm.reachedEnd ? <Text style={styles.endText}>Llegaste al final.</Text> : undefined}
       pinned={
         vm.renewal && !vm.error ? undefined : (
@@ -39,11 +40,7 @@ export function AcceptTermsScreen({ existing = null }: { existing?: Existing }) 
                 onChange={vm.setCloudCopy}
               />
             )}
-            {vm.error && (
-              <View accessibilityRole="alert">
-                <Note>{vm.error}</Note>
-              </View>
-            )}
+            {vm.error && <Banner text={vm.error} />}
           </>
         )
       }

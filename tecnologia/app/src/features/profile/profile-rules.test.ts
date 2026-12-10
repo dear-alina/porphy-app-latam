@@ -93,8 +93,9 @@ describe('Para urgencias', () => {
   });
 
   it('a contact needs a name and a phone', () => {
-    expect(contactErrors({ givenNames: '', familyNames: '', phone: '' })).toEqual({ givenNames: 'Escribe su nombre.', phone: 'Escribe su celular.' });
-    expect(contactErrors({ givenNames: 'Rosa', familyNames: '', phone: '987 654 321' })).toEqual({});
+    expect(contactErrors({ givenNames: '', familyNames: '', country: 'PE', digits: '' })).toEqual({ givenNames: 'Escribe su nombre.', phone: 'Escribe su celular.' });
+    expect(contactErrors({ givenNames: 'Rosa', familyNames: '', country: 'PE', digits: '987654321' })).toEqual({});
+    expect(contactErrors({ givenNames: 'Rosa', familyNames: '', country: 'PE', digits: '98765' })).toEqual({ phone: 'En Perú son 8 o 9 números.' });
   });
 
   it('«Sí» to allergies asks for at least one, and the same one is not added twice', () => {

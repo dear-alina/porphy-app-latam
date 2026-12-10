@@ -1,4 +1,4 @@
-import { Note } from '@/shared/ui/form';
+import { Hint } from '@/shared/ui/notices';
 import { EmergencyEditor } from './emergency-editor';
 import { Panel, Row } from './panel';
 import { useEmergencyPanel } from './use-emergency-panel';
@@ -18,11 +18,11 @@ export function EmergencyPanel({ args }: { args: PanelArgs }) {
       canSave={vm.canSave}
       editor={
         <>
-          <Note>Salen en tu tarjeta de urgencias.</Note>
+          <Hint>Salen en tu tarjeta de urgencias. Todo es opcional.</Hint>
           <EmergencyEditor vm={vm.editor} />
         </>
       }>
-      <Note>Salen en tu tarjeta de urgencias.</Note>
+      <Hint>Salen en tu tarjeta de urgencias. Todo es opcional.</Hint>
       {vm.rows.map((r) => (
         <Row key={r.label} label={r.label} value={r.value} />
       ))}

@@ -3,6 +3,7 @@ import { createPatientProfileStore } from '@/features/access-profile';
 import { useLastHospitalStay } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
 import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
+import { phoneCountriesFor, phoneCountry, phoneError, readPhone, shownPhone, storedPhone, type PhoneCountry } from '@/shared/domain/phone';
 import type { PatientProfile } from '@/shared/domain/profile';
 import {
   MONTHS,
@@ -34,18 +35,25 @@ type HealthDraft = {
   readonly year: string;
   readonly yearUnknown: boolean;
   readonly surgeries: readonly SurgeryDraft[];
+  readonly specialist: boolean; // «+ Añadir especialista» opened it, or there was one
   readonly specialistName: string;
-  readonly specialistPhone: string;
+  readonly specialistCountry: string; // ISO code of the phone's country
+  readonly specialistDigits: string;
 };
 
-const draftOf = (p: PatientProfile): HealthDraft => ({
-  tests: p.porphyria.diagnosed ? testsChoice(p.porphyria.tests) : null,
-  year: p.porphyria.diagnosed && p.porphyria.year !== null ? String(p.porphyria.year) : '',
-  yearUnknown: p.porphyria.diagnosed ? p.porphyria.year === null : false,
-  surgeries: (p.surgeries ?? []).map(toSurgeryDraft),
-  specialistName: p.specialist?.name ?? '',
-  specialistPhone: p.specialist?.phone ?? '',
-});
+const draftOf = (p: PatientProfile): HealthDraft => {
+  const phone = readPhone(p.specialist?.phone ?? '', p.country);
+  return {
+    tests: p.porphyria.diagnosed ? testsChoice(p.porphyria.tests) : null,
+    year: p.porphyria.diagnosed && p.porphyria.year !== null ? String(p.porphyria.year) : '',
+    yearUnknown: p.porphyria.diagnosed ? p.porphyria.year === null : false,
+    surgeries: (p.surgeries ?? []).map(toSurgeryDraft),
+    specialist: !!p.specialist,
+    specialistName: p.specialist?.name ?? '',
+    specialistCountry: phone.country.iso,
+    specialistDigits: phone.digits,
+  };
+};
 
 const EMPTY_SURGERY: SurgeryDraft = { name: '', month: null, year: '' };
 
@@ -65,13 +73,15 @@ export function useHealthPanel(args: PanelArgs) {
   const yearError =
     diagnosed && !draft.yearUnknown
       ? !draft.year.trim()
-        ? 'Escribe el año o elige «No lo recuerdo».'
+        ? 'Falta: año del diagnóstico'
         : isValidDiagnosisYear(draft.year.trim(), birthYear, currentYear)
           ? null
           : 'Escribe un año de 4 cifras, desde tu nacimiento.'
       : null;
   const testsMissing = diagnosed && draft.tests === null;
-  const valid = !yearError && !testsMissing && surgeryChecks.every((e) => !e.name && !e.year);
+  const specialistCountry = phoneCountry(draft.specialistCountry);
+  const specialistPhoneError = draft.specialist ? (phoneError(draft.specialistDigits, specialistCountry) ?? null) : null;
+  const valid = !yearError && !testsMissing && !specialistPhoneError && surgeryChecks.every((e) => !e.name && !e.year);
   const changed = JSON.stringify(draft) !== JSON.stringify(draftOf(profile));
   const surgeries = profile.surgeries ?? [];
   const setSurgery = (i: number, change: Partial<SurgeryDraft>) => update({ surgeries: draft.surgeries.map((s, j) => (j === i ? { ...s, ...change } : s)) });
@@ -87,7 +97,7 @@ export function useHealthPanel(args: PanelArgs) {
     lastStay: lastStay ? shortDate(lastStay) : null,
     specialistRows: [
       { label: 'Nombre', value: profile.specialist?.name || null },
-      { label: 'Teléfono', value: profile.specialist?.phone || null },
+      { label: 'Teléfono', value: shownPhone(profile.specialist?.phone ?? '', profile.country) || null },
     ],
     // The editor
     diagnosed,
@@ -98,6 +108,11 @@ export function useHealthPanel(args: PanelArgs) {
     surgeryErrors: surgeryChecks,
     months: MONTH_OPTIONS,
     canSave: editing && valid && changed,
+    // «Guardar» is off because something is missing or wrong: «Revisa lo marcado arriba.»
+    blocked: editing && changed && !valid,
+    specialistCountry,
+    specialistCountries: phoneCountriesFor(profile.country),
+    specialistPhoneError,
     edit: () => {
       if (locked) return;
       setDraft(draftOf(profile));
@@ -112,12 +127,15 @@ export function useHealthPanel(args: PanelArgs) {
     setSurgeryYear: (i: number, year: string) => setSurgery(i, { year: year.replace(/\D/g, '').slice(0, 4) }),
     addSurgery: () => update({ surgeries: [...draft.surgeries, EMPTY_SURGERY] }),
     removeSurgery: (i: number) => update({ surgeries: draft.surgeries.filter((_, j) => j !== i) }),
+    addSpecialist: () => update({ specialist: true }),
+    removeSpecialist: () => update({ specialist: false, specialistName: '', specialistDigits: '' }),
     setSpecialistName: (specialistName: string) => update({ specialistName }),
-    setSpecialistPhone: (specialistPhone: string) => update({ specialistPhone }),
+    setSpecialistCountry: (c: PhoneCountry) => update({ specialistCountry: c.iso, specialistDigits: draft.specialistDigits.slice(0, Math.max(...c.lengths)) }),
+    setSpecialistDigits: (specialistDigits: string) => update({ specialistDigits }),
     save: () => {
       if (!valid) return;
-      const name = draft.specialistName.trim();
-      const phone = draft.specialistPhone.trim();
+      const name = draft.specialist ? draft.specialistName.trim() : '';
+      const phone = draft.specialist ? storedPhone(specialistCountry, draft.specialistDigits) : '';
       const porphyria =
         profile.porphyria.diagnosed && draft.tests
           ? { ...profile.porphyria, tests: testsOf(draft.tests), year: draft.yearUnknown ? null : Number(draft.year) }

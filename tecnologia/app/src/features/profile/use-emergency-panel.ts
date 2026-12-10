@@ -1,5 +1,6 @@
 import { createPatientProfileStore } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
+import { shownPhone } from '@/shared/domain/phone';
 import { bloodLabel } from './profile-rules';
 import { EMPTY_EMERGENCY, useEmergencyEditor } from './use-emergency-editor';
 import type { PanelArgs } from './use-profile-screen';
@@ -22,14 +23,14 @@ export function useEmergencyPanel(args: PanelArgs) {
       { label: 'Talla', value: e.heightCm === null ? null : `${e.heightCm} cm` },
       { label: 'Peso', value: e.weightKg === null ? null : `${String(e.weightKg).replace('.', ',')} kg` },
       ...(e.contacts.length
-        ? e.contacts.map((c, i) => ({ label: `Contacto ${i + 1}`, value: `${`${c.givenNames} ${c.familyNames}`.trim()} · ${c.phone}` }))
+        ? e.contacts.map((c, i) => ({ label: `Contacto ${i + 1}`, value: `${`${c.givenNames} ${c.familyNames}`.trim()} · ${shownPhone(c.phone, profile.country)}` }))
         : [{ label: 'Contactos de confianza', value: null }]),
     ],
     editor,
     canSave: editing && editor.valid && editor.changed,
     edit: () => {
       if (locked) return;
-      editor.start(e);
+      editor.start(e, profile.country);
       open();
     },
     cancel: close,

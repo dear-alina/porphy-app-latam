@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { CompleteSignInScreen } from './complete-sign-in-screen';
 import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices } from '@/platform/services.memory';
 import { SignInScreen } from './sign-in-screen';
@@ -6,7 +7,7 @@ import { SignInScreen } from './sign-in-screen';
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
-  return { Link: ({ children }: { children: React.ReactNode }) => React.createElement(Text, null, children) };
+  return { Link: ({ children }: { children: React.ReactNode }) => React.createElement(Text, null, children), useRouter: () => ({ replace: jest.fn() }) };
 });
 
 describe('SignInScreen', () => {
@@ -23,6 +24,8 @@ describe('SignInScreen', () => {
     const positions = order.map((t) => texts.findIndex((x) => x === t));
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // The field's name only once: its label, no text above it.
+    expect(texts.filter((x) => x === 'Correo electrónico')).toHaveLength(1);
     expect(screen.getByText('Continuar con Google')).toBeTruthy();
     expect(screen.getByText('Solo utilizamos tu correo electrónico de Google.')).toBeTruthy();
     expect(screen.getByText(/Al continuar aceptas la/)).toBeTruthy();
@@ -35,5 +38,31 @@ describe('SignInScreen', () => {
     expect(screen.getByText('Reenviar el enlace')).toBeTruthy();
     expect(screen.getByText('Usar otro correo')).toBeTruthy();
     expect(screen.getByText('ana@correo.pe')).toBeTruthy();
+  });
+
+  it('says a problem in a banner that TalkBack reads', async () => {
+    const services = createMemoryServices({ signedIn: false });
+    await render(
+      <ServicesProvider services={services}>
+        <SignInScreen />
+      </ServicesProvider>,
+    );
+    await fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'ana correo.pe');
+    await fireEvent.press(screen.getByText('Enviarme el enlace'));
+    expect(screen.getByRole('alert', { name: /correo/ })).toBeTruthy();
+  });
+});
+
+describe('CompleteSignInScreen', () => {
+  it('«Falta un paso» names the email field once, in the field', async () => {
+    const services = createMemoryServices({ signedIn: false }); // no address waiting on this phone
+    await render(
+      <ServicesProvider services={services}>
+        <CompleteSignInScreen fallbackLink="https://porphyapp.example/link" />
+      </ServicesProvider>,
+    );
+    expect(await screen.findByText('Falta un paso')).toBeTruthy();
+    expect(screen.getAllByText(/^Tu correo/)).toHaveLength(1);
+    expect(screen.getByLabelText('Tu correo')).toBeTruthy();
   });
 });

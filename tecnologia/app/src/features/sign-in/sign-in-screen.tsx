@@ -2,10 +2,11 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Note, Question, TextField } from '@/shared/ui/form';
+import { Button, TextField } from '@/shared/ui/form';
+import { Banner } from '@/shared/ui/notices';
 import { GoogleButton } from '@/shared/ui/google-button';
 import { Porphy } from '@/shared/ui/porphy';
-import { fonts, makeStyles, sizes, useTheme } from '@/shared/ui/theme';
+import { fonts, makeStyles, sizes, space, useTheme } from '@/shared/ui/theme';
 import { useSignIn } from './use-sign-in';
 
 // The prototype's «auth» screen, adapted: Porphy instead of a logo, a real email instead of the demo
@@ -42,7 +43,6 @@ export function SignInScreen() {
           </View>
         ) : (
           <View style={styles.block}>
-            <Question>Correo electrónico</Question>
             <TextField
               label="Correo electrónico"
               value={vm.email}
@@ -67,11 +67,7 @@ export function SignInScreen() {
           </View>
         )}
 
-        {vm.error && (
-          <View accessibilityRole="alert">
-            <Note>{vm.error}</Note>
-          </View>
-        )}
+        {vm.error && <Banner text={vm.error} />}
 
         <View style={styles.divider}>
           <View style={styles.rule} />
@@ -109,7 +105,7 @@ const useStyles = makeStyles(({ colors, type }) => ({
   brand: { alignItems: 'center', gap: 4 },
   byline: { ...type.caption, letterSpacing: 0.9, textTransform: 'uppercase' },
   tagline: { marginTop: 20, textAlign: 'center' },
-  block: { gap: 10 },
+  block: { gap: space.field },
   strong: { fontFamily: fonts.bodySemi },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rule: { flex: 1, height: 1, backgroundColor: colors.line },

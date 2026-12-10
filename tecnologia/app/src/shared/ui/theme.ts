@@ -182,6 +182,13 @@ export const radii = { control: 12, card: 16, sheet: 28, pill: 999 };
 // Material 3 sizes: 48 dp touch targets everywhere, 40 dp visible buttons, 56 dp fields and list items.
 export const sizes = { button: 40, touch: 48, sheetButton: 48, field: 56, listItem: 56, roleCard: 56, screenPadding: 20 };
 
+// The standard spacing (decision 17 of v1-perfil-y-cuenta), so no screen sets it by hand:
+// - aboveField: between a text and an outlined field below it (the field's label rises 8 dp over its border);
+// - field: between fields, and between a field and a pill in the same row;
+// - pill: between pills;
+// - error: between a field or a group and its line «Falta: …».
+export const space = { aboveField: 16, field: 12, pill: 8, error: 4 };
+
 // Only the light sheets keep a soft shadow; in dark, surfaces are told apart by tone. The filled button has none.
 function makeShadow(scheme: Scheme) {
   return {

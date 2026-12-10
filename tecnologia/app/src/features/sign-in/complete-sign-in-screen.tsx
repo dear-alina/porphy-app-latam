@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Note, Question, TextField } from '@/shared/ui/form';
+import { Button, TextField } from '@/shared/ui/form';
+import { Banner } from '@/shared/ui/notices';
 import { Porphy } from '@/shared/ui/porphy';
-import { makeStyles, sizes, useTheme } from '@/shared/ui/theme';
+import { makeStyles, sizes, space, useTheme } from '@/shared/ui/theme';
 import { useCompleteSignIn } from './use-complete-sign-in';
 
 // Where the email link lands. While Firebase confirms it, Porphy and «Entrando…»; once signed in, the
@@ -35,8 +36,8 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
               Falta un paso
             </Text>
             <Text style={[type.subtitle, styles.centerText]}>Escribe el correo donde te llegó el enlace.</Text>
-            <Question required>Tu correo</Question>
             <TextField
+              required
               label="Tu correo"
               value={vm.email}
               onChangeText={vm.setEmail}
@@ -50,7 +51,7 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
               returnKeyType="go"
               placeholder="nombre@correo.com"
             />
-            {vm.error && <Note>{vm.error}</Note>}
+            {vm.error && <Banner text={vm.error} />}
             <Button title="Entrar" onPress={vm.confirmEmail} />
           </View>
         )}
@@ -60,11 +61,7 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
             <Text accessibilityRole="header" style={[type.screenTitle, styles.centerText]}>
               No pudimos entrar
             </Text>
-            {vm.error && (
-              <View accessibilityRole="alert">
-                <Note>{vm.error}</Note>
-              </View>
-            )}
+            {vm.error && <Banner text={vm.error} icon="link" />}
             {!vm.expired && <Button title="Intentarlo otra vez" onPress={vm.retry} />}
             <Button kind={vm.expired ? 'primary' : 'secondary'} title="Pedir un enlace nuevo" onPress={newLink} />
           </View>
@@ -80,5 +77,5 @@ const useStyles = makeStyles(({ colors }) => ({
   center: { alignItems: 'center', gap: 8 },
   centerText: { textAlign: 'center' },
   spinner: { marginTop: 8 },
-  block: { gap: 12 },
+  block: { gap: space.field },
 }));

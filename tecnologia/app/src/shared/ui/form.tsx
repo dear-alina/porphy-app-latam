@@ -2,12 +2,12 @@ import { Feather } from '@expo/vector-icons';
 import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useSurfaceColor } from './surface';
-import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
+import { fonts, makeStyles, radii, sizes, space, useTheme } from './theme';
 
 // The form pieces of the app, with the look of Material 3 and the app's corners (decision 12 of
 // v1-perfil-y-cuenta). Text follows the phone's font size (RNF-19). Nothing you can tap measures less than
-// 48 × 48 dp, and no state depends on color alone: a chosen option carries ✓, an error an icon and a thicker
-// border.
+// 48 × 48 dp, and no state depends on color alone: a chosen option has a thicker border and bold text (the pill
+// in pills.tsx), an error an icon and a thicker border.
 
 // What makes a 40 dp button reach 48 dp of touch area.
 export const TOUCH_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
@@ -48,10 +48,14 @@ type TextFieldProps = TextInputProps & {
   // The field's error, said in the field: an icon, a thick indigo border and this text, read out by TalkBack.
   // Never red (the onboarding's rule).
   error?: string | null;
+  // false: the field is marked (border and icon) but its error line goes elsewhere, under a whole row.
+  showErrorText?: boolean;
   // A line of help under the field when there is no error («Se guarda como …»).
   supporting?: string | null;
   // An icon at the end (the calendar of the date).
   trailing?: ReactNode;
+  // Something inside the field before the text (the country code of a phone). The label stays raised.
+  leading?: ReactNode;
   // The whole field opens something instead of taking text (the date picker).
   onPressField?: () => void;
 };
@@ -62,8 +66,10 @@ export function TextField({
   inputRef,
   required,
   error,
+  showErrorText = true,
   supporting,
   trailing,
+  leading,
   onPressField,
   style,
   onFocus,
@@ -77,14 +83,15 @@ export function TextField({
   const { colors } = useTheme();
   const notch = useSurfaceColor();
   const [focused, setFocused] = useState(false);
-  const raised = focused || !!value || !!onPressField;
-  const help = error ?? supporting;
+  const raised = focused || !!value || !!onPressField || !!leading;
+  const help = error ? (showErrorText ? error : null) : supporting;
   const field = (
     <View style={[styles.field, focused && styles.fieldFocused, !!error && styles.fieldError, !editable && styles.fieldDisabled]}>
       <Text numberOfLines={1} style={[styles.label, raised ? [styles.labelRaised, { backgroundColor: notch }] : styles.labelResting, (focused || !!error) && styles.labelActive]}>
         {label}
         {required && <Text style={styles.required}> *</Text>}
       </Text>
+      {leading}
       <TextInput
         ref={inputRef}
         accessibilityLabel={label}
@@ -122,82 +129,6 @@ export function TextField({
           {help}
         </Text>
       ) : null}
-    </View>
-  );
-}
-
-// `swatch`: a color square before the label, always with its name (never the color alone).
-type Option<T extends string> = { value: T; label: string; swatch?: string };
-
-// Material 3 connected button group, one choice out of a few, in a single row: 12 outside and 4 between
-// the options, the chosen one in indigo with its ✓. A long label wraps inside its own button.
-export function ConnectedButtons<T extends string>({ label, options, value, onChange }: { label: string; options: readonly Option<T>[]; value: T | null; onChange: (v: T) => void }) {
-  const styles = useStyles();
-  const { colors, type } = useTheme();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.connected}>
-      {options.map((o, i) => {
-        const on = o.value === value;
-        const first = i === 0;
-        const last = i === options.length - 1;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="radio"
-            accessibilityLabel={o.label}
-            accessibilityState={{ selected: on, checked: on }}
-            onPress={() => onChange(o.value)}
-            style={[styles.connectedButton, first && styles.connectedFirst, last && styles.connectedLast, on && styles.connectedOn]}>
-            {on && <Feather name="check" size={16} color={colors.onPrimary} />}
-            {o.swatch && <View style={[styles.swatch, { backgroundColor: o.swatch }]} />}
-            <Text style={[type.control, styles.connectedText, on && styles.connectedTextOn]}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-// Material 3 filter chips with a single choice: pills with ✓ on the chosen one. Tapping the chosen one again
-// keeps it (one is always chosen once there is a value).
-export function ChoiceChips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly Option<T>[]; value: T | null; onChange: (v: T) => void }) {
-  const styles = useStyles();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.chipRow}>
-      {options.map((o) => (
-        <ChipBase key={o.value} label={o.label} on={o.value === value} role="radio" onPress={() => onChange(o.value)} />
-      ))}
-    </View>
-  );
-}
-
-function ChipBase({ label, on, onPress, role }: { label: string; on: boolean; onPress: () => void; role: 'checkbox' | 'radio' | 'button' }) {
-  const styles = useStyles();
-  const { colors, type } = useTheme();
-  const state = role === 'checkbox' ? { checked: on } : { selected: on, checked: role === 'radio' ? on : undefined };
-  return (
-    <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={state} onPress={onPress} style={styles.chipTouch}>
-      <View style={[styles.chip, on && styles.chipOn]}>
-        {on && <Feather name="check" size={16} color={colors.onSecondaryContainer} />}
-        <Text style={[type.control, on && styles.chipTextOn]}>{label}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-// A filter chip that can be on or off (multi-select, or a single toggle like «No lo recuerdo»).
-export function Chip({ label, on, onPress, role = 'checkbox' }: { label: string; on: boolean; onPress: () => void; role?: 'checkbox' | 'button' }) {
-  return <ChipBase label={label} on={on} onPress={onPress} role={role} />;
-}
-
-export function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly Option<T>[]; value: readonly T[]; onChange: (v: T[]) => void }) {
-  const styles = useStyles();
-  return (
-    <View accessibilityLabel={label} style={styles.chipRow}>
-      {options.map((o) => {
-        const on = value.includes(o.value);
-        return <Chip key={o.value} label={o.label} on={on} onPress={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])} />;
-      })}
     </View>
   );
 }
@@ -351,22 +282,10 @@ export function MissingLine({ text, onPress }: { text: string | null; onPress: (
   );
 }
 
-// A lavender notice; `done` adds a check (e.g. «Entraste con …»).
-export function Note({ children, done }: { children: ReactNode; done?: boolean }) {
-  const styles = useStyles();
-  const { colors, type } = useTheme();
-  return (
-    <View style={styles.note}>
-      {done && <Feather name="check-circle" size={16} color={colors.primary} />}
-      <Text style={[type.body, styles.noteText]}>{children}</Text>
-    </View>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
   question: { gap: 4 },
   required: { color: colors.primary },
-  fieldWrap: { gap: 4 },
+  fieldWrap: { gap: space.error },
   field: {
     minHeight: sizes.field,
     flexDirection: 'row',
@@ -389,31 +308,6 @@ const useStyles = makeStyles(({ colors }) => ({
   input: { flex: 1, minHeight: sizes.field - 2, paddingVertical: 8, fontFamily: fonts.body, fontSize: 16, color: colors.onSurface, outlineWidth: 0 }, // the field's own border shows the focus, also on the web
   supporting: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant, paddingHorizontal: 16 },
   supportingError: { fontFamily: fonts.bodySemi, color: colors.onSurface },
-  connected: { flexDirection: 'row', gap: 4, minHeight: sizes.touch },
-  connectedButton: {
-    flex: 1,
-    minHeight: sizes.touch,
-    flexDirection: 'row',
-    gap: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: colors.outline,
-  },
-  connectedFirst: { borderTopLeftRadius: radii.control, borderBottomLeftRadius: radii.control },
-  connectedLast: { borderTopRightRadius: radii.control, borderBottomRightRadius: radii.control },
-  connectedOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  swatch: { width: 10, height: 10, borderRadius: 3 },
-  connectedText: { textAlign: 'center', color: colors.onSurface, flexShrink: 1 },
-  connectedTextOn: { color: colors.onPrimary, fontFamily: fonts.bodyBold },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },
-  chipTouch: { minHeight: sizes.touch, justifyContent: 'center' },
-  chip: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.outline },
-  chipOn: { backgroundColor: colors.secondaryContainer, borderColor: colors.secondaryContainer, paddingLeft: 10 },
-  chipTextOn: { color: colors.onSecondaryContainer, fontFamily: fonts.bodyBold },
   inputChip: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 12, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.outline, marginVertical: 8 },
   inputChipRemove: { width: sizes.touch, height: sizes.touch, marginVertical: -8, alignItems: 'center', justifyContent: 'center' },
   roleCard: { minHeight: sizes.roleCard, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: radii.card, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surface },
@@ -447,6 +341,4 @@ const useStyles = makeStyles(({ colors }) => ({
   footer: { paddingTop: 12, paddingBottom: 18, paddingHorizontal: sizes.screenPadding, gap: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant, backgroundColor: colors.surface },
   missing: { minHeight: sizes.touch, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   missingText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2, flexShrink: 1 },
-  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.lilac, borderRadius: radii.control, paddingVertical: 10, paddingHorizontal: 12 },
-  noteText: { flex: 1 },
 }));

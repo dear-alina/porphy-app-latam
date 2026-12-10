@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Card } from '@/shared/ui/controls';
 import { Button, RequiredNote } from '@/shared/ui/form';
-import { fonts, makeStyles, useTheme } from '@/shared/ui/theme';
+import { FieldError } from '@/shared/ui/notices';
+import { fonts, makeStyles, space, useTheme } from '@/shared/ui/theme';
 
 export type PanelRow = { readonly label: string; readonly value: string | null };
 
@@ -18,6 +19,7 @@ export function Panel({
   onSave,
   canSave,
   required,
+  blocked,
   editor,
   children,
 }: {
@@ -29,6 +31,7 @@ export function Panel({
   onSave?: () => void;
   canSave?: boolean;
   required?: boolean; // «* Obligatorio» on top of the editor
+  blocked?: boolean; // «Guardar» is off because something is missing: says so next to it
   editor?: ReactNode;
   children?: ReactNode;
 }) {
@@ -55,6 +58,7 @@ export function Panel({
         <View style={styles.editor}>
           {required && <RequiredNote />}
           {editor}
+          {blocked && <FieldError>Revisa lo marcado arriba.</FieldError>}
           <View style={styles.actions}>
             <View style={styles.action}>
               <Button kind="secondary" title="Cancelar" onPress={onCancel ?? (() => {})} />
@@ -101,8 +105,8 @@ export function Group({ title, children }: { title: string; children: ReactNode 
 const useStyles = makeStyles(({ colors }) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 48 },
   title: { flex: 1 },
-  editor: { gap: 16, paddingTop: 4 },
-  actions: { flexDirection: 'row', gap: 8 },
+  editor: { gap: space.aboveField, paddingTop: 4 },
+  actions: { flexDirection: 'row', gap: space.pill },
   action: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: colors.outlineVariant, paddingVertical: 8 },
   rowText: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 2 },
@@ -110,6 +114,6 @@ const useStyles = makeStyles(({ colors }) => ({
   value: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.onSurface, flexShrink: 1, textAlign: 'right', maxWidth: '100%' },
   bold: { fontFamily: fonts.bodyBold },
   empty: { fontFamily: fonts.body, color: colors.onSurfaceVariant },
-  group: { gap: 0, marginTop: 8 },
+  group: { gap: 8, marginTop: 8 }, // with the title's own 8 below it, 16 to a field (space.aboveField)
   groupTitle: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.onSurfaceVariant, paddingVertical: 8 },
 }));

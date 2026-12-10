@@ -61,6 +61,7 @@ export const ACUTE_TYPES: readonly DiagnosedType[] = ['AIP', 'VP', 'HCP', 'ADP']
 export const CUTANEOUS_TYPES: readonly DiagnosedType[] = ['PCT', 'CEP', 'HEP', 'EPP', 'XLP'];
 export type Family = 'hepatic' | 'cutaneous';
 
+// The app offers «Femenino» and «Masculino»; 'undisclosed' stays only to read the profiles that already have it.
 export type Sex = 'female' | 'male' | 'undisclosed';
 export type DiagnosisTest = 'biochemical' | 'genetic';
 
