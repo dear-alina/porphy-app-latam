@@ -40,7 +40,7 @@
     - Material 3 en toda la app, con las esquinas originales;
     - la paleta oscura con los roles de Material 3;
     - el selector de fecha en el alta y en Perfil;
-    - «Apariencia» en botones conectados;
+    - «Apariencia» en botones conectados (cambió el 09-12 tras la prueba: tres píldoras, decisión 15);
     - los colores nuevos de las otras enfermedades («Miel» en vez de «Mantequilla»), elegidos con botones que muestran
       su nombre y sin fondo de color en las tarjetas del registro.
 - **Componentes compartidos hoy:** `shared/ui/form.tsx` tiene `TextField` (con la etiqueta arriba), `Segmented`, `Chip`,
@@ -85,9 +85,8 @@
 3. **Otras enfermedades.**
    - `condition-store.ts` gana `update(id, { name, color })`, `archive(id)` y `restore(id)`.
    - `daily-log/index.ts` exporta `useConditions` y el store, para que Perfil no duplique la lógica.
-   - El selector de colores sale de `add-condition-sheet.tsx` y pasa a `shared/ui` como `ColorPicker`: un grupo de
-     radio con seis botones de 56 dp en dos filas de tres, cada uno con su punto y su nombre, y el elegido con borde
-     índigo y ✓. Lo usan «Añadir» y «Editar».
+   - El selector de colores sale de `add-condition-sheet.tsx` y pasa a `shared/ui` como `ColorPicker`, con los seis
+     círculos de la decisión 14. Lo usan «Añadir» y «Editar».
    - **Los colores nuevos** (decisión 14) se guardan con el mismo código (`peach`, `butter`, `mint`, `sky`, `rose` y
      `sand`), así que lo ya anotado cambia de color sin migrar nada.
 4. **Modo oscuro.**
@@ -212,11 +211,20 @@
     - «Otras enfermedades», «Archivar», «Archivadas», «Restaurar», «Se guarda como …»;
     - «Historia médica», «Cirugías previas», «Última hospitalización», «Especialista»;
     - «Salen en tu tarjeta de urgencias.»;
-    - «Apariencia» con «Sistema», «Claro» y «Oscuro», en botones conectados;
+    - «Apariencia» con «Sistema», «Claro» y «Oscuro», en tres píldoras;
     - «Copia en la nube», «Fotos en la nube», «Celulares», «Este celular»;
     - «Privacidad y términos», «Borrar mi cuenta», «Tu cuenta se borró.», «Se cerró tu sesión desde otro celular.»;
     - «No se borró tu cuenta» (título del error), «Reintentar», «* Obligatorio», «Más opciones», «Quitar {alergia}» y
-      «Miel».
+      «Miel»;
+    - del lienzo «Ajustes de Perfil tras la prueba» (09-12):
+      - «Mes (opcional)»;
+      - «+ Añadir una cirugía», «+ Añadir especialista» y «Quitar especialista»;
+      - «Falta: año del diagnóstico», el mismo texto del alta;
+      - «Código de país» y «En {país} son {n} números.» (por ejemplo, «En Perú son 8 o 9 números.»);
+      - «Revisa lo marcado arriba.», junto a «Guardar» cuando está apagado;
+      - «Todo es opcional.», al inicio de «Para urgencias»;
+      - «Añadir alergia», «¿Tienes otra?» y «+ Añadir otra alergia»;
+      - «Color: {nombre}», arriba de los círculos de color.
 12. **Material 3 en React Native (`shared/ui`).** La app es Expo y React Native, así que cada componente de Material 3 es
     un componente propio que sigue sus medidas y su comportamiento, con los roles de la decisión 4 y las esquinas de la
     app:
@@ -224,9 +232,10 @@
     | Material 3 | Componente | Medidas y comportamiento |
     |---|---|---|
     | Text field con contorno | `TextField` | 56 dp de alto, esquinas de 12, la etiqueta dentro y sobre el borde al escribir, `*` en los obligatorios; error en el campo (texto de apoyo, ícono, borde `primary` de 2 dp) anunciado con `accessibilityLiveRegion` |
-    | Filter chips de una opción | `ChoiceChips` | 32 dp de alto (48 de área), píldora, ✓ en el elegido, `radiogroup` |
+    | Chips de selección | `PillGroup` | la píldora de «Lesión nueva», la única de la app (decisión 15) |
     | Input chip | `InputChip` | píldora con un botón «Quitar {nombre}» de 48 dp de área |
-    | Connected button group | `ConnectedButtons` | reemplaza a `Segmented`: una fila de 48 dp, 12 por fuera y 4 entre las opciones, la elegida en `primary` con ✓; el texto largo se parte en dos líneas dentro de su botón |
+    | Text field con prefijo | `PhoneField` | un `TextField` con el código de país dentro, a la izquierda (decisión 18) |
+    | Banner | `Banner` | aviso de nivel 3 (decisión 16) |
     | Switch | `SwitchRow` | carril de 52 × 32, toda la fila tocable, `accessibilityRole="switch"` con su nombre |
     | List item con menú | `ListItem` + `Menu` | 56 dp, botón «Más opciones» de 48 dp, menú en `surfaceContainer` |
     | Tooltip | `Tooltip` | se abre con un botón «i» de 48 dp |
@@ -240,6 +249,8 @@
     - Las pantallas del acceso, el alta, el Inicio, el Registro, la Luz y Cuidados pasan a estos componentes en el mismo
       recorrido de la decisión 4. No se rediseñan: solo cambia el componente.
     - Los tests buscan por rol y por nombre. Cambian los que dependían de `Segmented` o del `Toast`.
+    - `ChoiceChips`, `ConnectedButtons`, `Chip` y `Note` salen tras la prueba en el celular del 09-12: los reemplazan
+      `PillGroup` y los avisos de la decisión 16.
     - *Alternativa:* React Native Paper, que implementa Material 3. Se descarta: trae su propio tema y sus propias
       esquinas, y habría que pelear con él para conservar las de la app, las letras y la paleta. Los componentes propios
       ya existen y se ajustan.
@@ -260,6 +271,89 @@
     | `sky` | Cielo | `#4A82C4` | 4,0 / 4,2 |
     | `rose` | Rosa | `#C05D8C` | 4,0 / 4,1 |
     | `sand` | Arena | `#A07E5C` | 3,7 / 4,5 |
+
+    Se eligen con seis círculos en una fila (36 dp visibles y 48 de área), aprobados en el lienzo del 09-12. El elegido
+    lleva un anillo `primary` y un ✓ blanco dentro, y su nombre se lee arriba: «Color: Menta». Cada círculo se anuncia
+    con su nombre y su estado (`radiogroup`).
+
+Las decisiones 15 a 19 salen de la prueba de la APK en el celular (09-12) y del lienzo «Ajustes de Perfil tras la
+prueba». Se aplican en toda la app, también en el alta y en el acceso.
+
+15. **Una sola píldora (`PillGroup`).** La de «Lesión nueva» y «Lesiones abiertas» (`OptionChips`), pasada a `shared/ui`:
+    - 48 dp de alto, borde de 1,5 en `outlineVariant`, esquinas de píldora y texto de 13 semibold en `onSurfaceVariant`;
+    - la elegida: borde de 2 en `primary`, fondo `soft`, texto `primary` en negrita. **Sin ✓:** parte las palabras
+      («Femeni/no», «Sistem/a») y no hace falta, porque el borde y la negrita ya la distinguen sin color;
+    - dos formas de ordenarse: *ajustada* (se envuelve, como en lesiones) y *en cuadrícula* (columnas del mismo ancho,
+      para pocas opciones cortas: así llenan la fila y no quedan cargadas a la izquierda);
+    - una opción es `radio` dentro de un `radiogroup`; una píldora suelta que se prende y apaga («No lo recuerdo») es
+      `checkbox`;
+    - la píldora punteada «+ Añadir …» (en `link`) es un botón, con la misma forma.
+
+    Reemplaza a `ChoiceChips`, `ConnectedButtons` y `Chip` en todas las pantallas. Cuadrículas aprobadas: sexo en 2,
+    «Apariencia» en 3, «¿Cómo se confirmó?» en 3, grupo sanguíneo en 4 con «No lo sé» a lo ancho, «No» y «Sí» en 2.
+
+    *Riesgo aceptado:* el borde de la no elegida (`outlineVariant`) no llega a 3:1, como en lesiones. La píldora se
+    reconoce por su texto y su forma, y la elegida sí tiene un borde de 3:1 o más.
+16. **Avisos en tres niveles.** `Note` (la caja lila) sale: hacía que una ayuda, un error y un problema se vieran iguales
+    y del mismo tamaño que el contenido.
+
+    | Nivel | Cuándo | Cómo se ve | Se va |
+    |---|---|---|---|
+    | 1 · ayuda (`Hint`) | explica un campo o una sección | ícono «i» y texto de 13 en `onSurfaceVariant`, sin caja; «Entraste con …» lleva un ✓ en `successInk` | no se va |
+    | 2 · dato que falta | un dato falta o está mal | bajo su campo o su grupo: ícono de alerta y texto de 13 semibold en `primary` (`link` en oscuro); el campo con borde de 2 | al corregirlo |
+    | 3 · `Banner` | pide algo para seguir: conexión, otro enlace, aceptar | caja en `secondaryContainer`, esquinas de 16, ícono en un círculo `primary` de 32, la primera frase en negrita y, si hay algo que hacer, su botón de texto | al resolverse |
+
+    Lo que confirma algo que ya pasó sigue en el `Snackbar`, y lo que no se deshace, en un `Dialog`. Ninguno usa rojo.
+    Cada uso de `Note` pasa a su nivel:
+    - nivel 1: «Salen en tu tarjeta de urgencias.», «Verás información general. No es un diagnóstico.» y «Entraste con
+      …»;
+    - nivel 2: «Falta: cómo se confirmó» y «Añade al menos una alergia.»;
+    - nivel 3: los errores del acceso y de completar la entrada, «Por ahora es solo para quien tiene porfiria…», el error
+      de los términos y «Cambiamos la política o los términos…».
+17. **Espacio estándar.** Valores del tema (`space`), que ninguna pantalla cambia a mano:
+    - 16 dp entre un texto y un campo con contorno que va debajo, porque la etiqueta sobresale 8 dp del borde;
+    - 12 dp entre campos, y entre un campo y una píldora en la misma fila;
+    - 8 dp entre píldoras;
+    - 4 dp entre un campo y su línea de error.
+
+    En «Mi salud», el año del diagnóstico y «No lo recuerdo» van en una fila: el campo toma lo que sobra y la píldora su
+    ancho. Con la letra muy grande, la píldora baja a la línea siguiente. Con «No lo recuerdo», el campo queda vacío y
+    apagado.
+18. **Teléfono con código de país (`PhoneField`).** Lo usan el especialista y el celular de cada contacto de urgencia. El
+    alta no pide teléfono.
+    - El código va dentro del campo, con su bandera: «🇵🇪 +51 ▾». Arranca con el país del perfil. Al tocarlo se abre la
+      hoja «Código de país» con radios: el país del perfil primero y los demás en orden alfabético.
+    - Los números se agrupan al escribir. Al llegar al máximo del país, el campo no acepta más. Con menos, al guardar
+      dice «En {país} son {n} números.».
+    - La tabla va en `shared/domain/phone.ts` (números sin el código del país):
+
+      | País | Código | Números |
+      |---|---|---|
+      | Argentina | +54 | 10 |
+      | Bolivia | +591 | 8 |
+      | Brasil | +55 | 10 u 11 |
+      | Chile | +56 | 9 |
+      | Colombia | +57 | 10 |
+      | Costa Rica | +506 | 8 |
+      | Cuba | +53 | 8 |
+      | Ecuador | +593 | 8 o 9 |
+      | El Salvador | +503 | 8 |
+      | Guatemala | +502 | 8 |
+      | Honduras | +504 | 8 |
+      | México | +52 | 10 |
+      | Nicaragua | +505 | 8 |
+      | Panamá | +507 | 7 u 8 |
+      | Paraguay | +595 | 8 o 9 |
+      | Perú | +51 | 8 o 9 |
+      | República Dominicana | +1 | 10 |
+      | Uruguay | +598 | 8 |
+      | Venezuela | +58 | 10 |
+
+    - Se guarda con su código, «+51 987654321», para que la tarjeta de urgencias lo muestre listo para llamar. Un número
+      guardado antes, sin código, se lee como del país del perfil.
+19. **Sexo asignado al nacer: «Femenino» y «Masculino».** Las dos en una cuadrícula de 2, en el alta y en «Sobre mí».
+    `Sex` conserva `'undisclosed'` para leer los perfiles que ya lo tienen: se ve sin elegir y no obliga a cambiarlo al
+    editar otro dato de «Sobre mí». En el alta sigue siendo obligatorio.
 
 ## Risks / Trade-offs
 
@@ -288,6 +382,9 @@
 - Las fotos existentes tienen `inCloud` ausente, que se lee como `false`. Al dar el consentimiento, se suben todas las que
   están en el celular.
 - Los celulares crean su documento la primera vez que abren la versión nueva.
+- Los teléfonos guardados sin código se leen como del país del perfil, y se guardan con código la próxima vez que se
+  edita su panel (decisión 18).
+- Un sexo `'undisclosed'` guardado se queda así hasta que la persona elija otro (decisión 19).
 - **Orden del despliegue:**
   1. reglas de Firestore y de Storage;
   2. el servicio;

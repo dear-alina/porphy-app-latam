@@ -157,8 +157,9 @@
   - volver a desplegar el servicio.
 
   Comprobar con `curl` que las dos rutas responden 401 sin token.
-- [ ] 7.2 Con el permiso de Alina, compilar una APK nueva con el workflow de EAS, porque `@react-native-firebase/storage`
-  y `@react-native-community/datetimepicker` cambian el código nativo. Probar en el celular:
+- [ ] 7.2 Con el permiso de Alina, y después de la sección 8, compilar una APK nueva con el workflow de EAS, porque
+  `@react-native-firebase/storage` y `@react-native-community/datetimepicker` cambian el código nativo. La primera APK
+  (09-12) mostró los problemas de forma que arregla la sección 8. Probar en el celular:
   - los cuatro paneles y editar cada uno, con la letra al máximo (EQ-05);
   - el selector de fecha en el alta y en «Sobre mí»;
   - TalkBack en Perfil, en el alta y en el registro: interruptores, chips, colores y errores con su nombre y su estado;
@@ -166,6 +167,40 @@
   - encender y apagar la copia en la nube;
   - las fotos en la nube y verlas en un segundo celular, y revocar;
   - cerrar la sesión del otro celular;
-  - borrar una cuenta de prueba.
+  - borrar una cuenta de prueba;
+  - los ajustes de la sección 8: las píldoras, los avisos, el año del diagnóstico, el teléfono, las alergias, los
+    colores y el acceso, en claro y en oscuro.
 
   Anotar el resultado, y marcar esta tarea solo cuando Alina confirme todas las pruebas.
+
+## 8. Ajustes tras la prueba en el celular (lienzo «Ajustes de Perfil tras la prueba»)
+
+- [x] 8.1 Escribir `PillGroup` en `shared/ui` a partir de `OptionChips` de lesiones (decisión 15): ajustada y en
+  cuadrícula, la elegida con borde de 2 y negrita, sin ✓, `radio` o `checkbox`, y la píldora punteada «+ Añadir …».
+  Pasar a ella todos los usos de `ChoiceChips`, `ConnectedButtons` y `Chip` (el alta, Perfil, «Apariencia», lesiones) y
+  borrar esos tres. Verificar con tests de `PillGroup` (rol, estado, ancho de las columnas) y los de pantalla.
+- [x] 8.2 Escribir los avisos de la decisión 16: `Hint` (nivel 1), la línea de error de un grupo (nivel 2) y `Banner`
+  (nivel 3), en claro y en oscuro. Pasar cada uso de `Note` a su nivel según la lista de la decisión 16 y borrar `Note`.
+  Verificar con tests de pantalla que cada aviso se anuncia y que ninguno queda en la caja lila.
+- [ ] 8.3 Agregar `space` al tema con los valores de la decisión 17 y usarlo en las pantallas, empezando por los
+  editores de Perfil, el alta y el acceso. Revisar en Chrome, en los dos modos, que ningún texto quede pegado a la
+  etiqueta de un campo.
+- [x] 8.4 Dejar el sexo en «Femenino» y «Masculino» en el alta y en «Sobre mí» (decisión 19): un `'undisclosed'`
+  guardado se ve sin elegir y se guarda sin obligar a cambiarlo. Verificar con tests del alta y de «Sobre mí».
+- [x] 8.5 En «Mi salud»: la prueba en tres columnas; el año y «No lo recuerdo» en una fila, sin texto de ayuda, con
+  «Falta: año del diagnóstico» y el campo apagado al elegir «No lo recuerdo»; cirugías y especialista con «+ Añadir»,
+  recuadro y papelera; «Mes (opcional)»; y «Revisa lo marcado arriba.» junto a «Guardar» apagado. Verificar con tests de
+  pantalla.
+- [x] 8.6 Escribir `shared/domain/phone.ts` con la tabla de la decisión 18 (largo por país, agrupar, guardar con código,
+  leer un número sin código) y `PhoneField` con la hoja «Código de país». Usarlo en el especialista y en los contactos de
+  urgencia, y que la tarjeta de urgencias muestre el número con su código. Verificar con tests puros de cada país y de
+  pantalla: no deja escribir de más, «En Perú son 8 o 9 números.» y otro país.
+- [x] 8.7 En «Para urgencias»: «Salen en tu tarjeta de urgencias. Todo es opcional.» como ayuda; el grupo sanguíneo en
+  cuatro columnas con «No lo sé» a lo ancho; «No» y «Sí» en dos; y las alergias con «Añadir alergia», «¿Tienes otra?» y
+  «+ Añadir otra alergia». Verificar con tests de pantalla, también el escenario «Una segunda alergia».
+- [x] 8.8 Cambiar `ColorPicker` a los seis círculos de la decisión 14, con «Color: {nombre}» arriba, en «Añadir» y
+  «Editar enfermedad». Verificar con tests de pantalla que cada círculo se anuncia con su nombre y su estado.
+- [x] 8.9 En el acceso y en «Falta un paso», quitar el texto «Correo electrónico» y «Tu correo» de encima de su campo,
+  para que el nombre salga una sola vez. Verificar con los tests del acceso.
+- [x] 8.10 Correr `npm run verify` en `tecnologia/app`.
+

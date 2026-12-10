@@ -38,7 +38,8 @@ Los paneles con datos SHALL llevar «Editar». «Editar» SHALL abrir el editor 
 - nombres y apellidos, obligatorios;
 - la fecha de nacimiento, que SHALL NOT aceptar la de una persona menor de edad (RF-06). SHALL elegirse en el selector de
   fecha, que abre listo para escribirla con el teclado, igual que en el alta;
-- el sexo («Femenino», «Masculino» o «Prefiero no decirlo»), con las tres opciones en una sola fila;
+- el sexo asignado al nacer, «Femenino» o «Masculino», en dos píldoras del mismo ancho. Un perfil que ya tiene «Prefiero
+  no decirlo» SHALL verse sin elegir y SHALL guardarse sin obligar a cambiarlo;
 - el país y la dirección por niveles.
 
 Arriba del editor SHALL decir una vez «* Obligatorio». «Guardar» SHALL estar activo solo si algo cambió y todo es válido.
@@ -67,10 +68,16 @@ celular y verse al instante en el saludo del Inicio.
 
 El editor de «Mi salud» SHALL permitir:
 - **la prueba del diagnóstico y el año** (bioquímica, genética o ambas, y «No lo recuerdo»), con las reglas del alta.
-  Solo aparece con un tipo confirmado;
-- **las cirugías previas:** cada una con su nombre, de hasta 80 caracteres, y mes y año opcionales. SHALL NOT aceptar un
-  mes sin año. «Quitar» quita una cirugía y una fila «Añadir» suma otra;
-- **el especialista.**
+  Solo aparece con un tipo confirmado. La prueba SHALL ir en tres píldoras del mismo ancho. El campo «Año del
+  diagnóstico» y la píldora «No lo recuerdo» SHALL ir en la misma fila, sin texto de ayuda. Con «No lo recuerdo», el
+  campo SHALL quedar vacío y apagado. Sin año ni «No lo recuerdo», SHALL decir «Falta: año del diagnóstico»;
+- **las cirugías previas:** cada una con su nombre, de hasta 80 caracteres, y «Mes (opcional)» y año. SHALL NOT aceptar
+  un mes sin año. «+ Añadir una cirugía» suma una, y cada una va en su recuadro con un botón «Quitar» de papelera;
+- **el especialista:** SHALL empezar con «+ Añadir especialista», igual que las cirugías, y quitarse con «Quitar
+  especialista». Su teléfono SHALL llevar el código de país, con el largo de ese país (requisito «Teléfono con código de
+  país»).
+
+Con «Guardar» apagado por un dato que falta, junto a los botones SHALL leerse «Revisa lo marcado arriba.».
 
 «Última hospitalización» SHALL ser de solo lectura: la fecha del último día marcado «Me quedé en el hospital» en el
 registro, o «Sin añadir». Un botón «i» SHALL mostrar «Sale de tu registro, cuando marcas que te quedaste en el
@@ -89,6 +96,10 @@ hospital.».
 - **WHEN** Ana elige el mes «marzo» sin año
 - **THEN** el campo del año dice «Falta: el año de la cirugía» y la app no guarda la cirugía
 
+#### Scenario: No recuerda el año
+- **WHEN** Ana toca «No lo recuerdo» junto al año del diagnóstico
+- **THEN** la píldora queda elegida, el campo del año queda vacío y apagado en la misma fila, y no se lee ningún error
+
 ### Requirement: Otras enfermedades en el perfil
 La lista de «Otras enfermedades» SHALL ser la misma que usa el registro (RF-07, CU-03), y un cambio en un lugar SHALL
 verse en el otro.
@@ -96,7 +107,9 @@ verse en el otro.
 Cada enfermedad SHALL mostrarse con su nombre y su punto de color. Tocarla SHALL abrir la hoja «Editar enfermedad», y su
 botón «Más opciones» SHALL ofrecer «Archivar». La hoja SHALL tener:
 - el nombre, con «Se guarda como …» antes de guardar;
-- uno de los seis colores («Durazno», «Miel», «Menta», «Cielo», «Rosa» y «Arena»), cada uno con su nombre a la vista;
+- uno de los seis colores («Durazno», «Miel», «Menta», «Cielo», «Rosa» y «Arena»), en seis círculos en una fila. El
+  elegido SHALL llevar un anillo y un ✓, su nombre SHALL leerse arriba («Color: Menta»), y cada círculo SHALL anunciarse
+  con su nombre;
 - «Guardar», activo solo si algo cambió, y «Cancelar».
 
 Archivar SHALL sacar la enfermedad del registro sin borrar lo anotado. Las archivadas SHALL verse aparte, bajo
@@ -120,12 +133,18 @@ si está archivada, se ofrece restaurarla, y si no, se avisa.
 
 ### Requirement: Para urgencias
 «Para urgencias» SHALL mostrar estos datos, todos opcionales en esta versión:
-- el grupo sanguíneo, de una lista con «No lo sé»;
-- las alergias: «No» o «Sí», con la lista de alergias. Cada alergia SHALL tener su botón «Quitar {alergia}»;
+- el grupo sanguíneo, en una cuadrícula de cuatro columnas (A+ A− B+ B− / AB+ AB− O+ O−), con «No lo sé» a lo ancho
+  debajo;
+- las alergias: «No» o «Sí», en dos píldoras del mismo ancho, con la lista de alergias. Cada alergia SHALL tener su
+  botón «Quitar {alergia}». Con «Sí» y ninguna alergia, SHALL mostrar el campo «Añadir alergia». Con al menos una, el
+  campo SHALL cerrarse, y debajo SHALL leerse «¿Tienes otra?» con «+ Añadir otra alergia», que abre el campo «Añadir
+  otra alergia»;
 - la talla en cm y el peso en kg;
-- hasta tres contactos de confianza, cada uno con nombre, apellido y celular.
+- hasta tres contactos de confianza, cada uno con nombre, apellido y celular. El celular SHALL llevar el código de país
+  (requisito «Teléfono con código de país»).
 
-Arriba SHALL decir «Salen en tu tarjeta de urgencias.».
+Arriba SHALL decir, como ayuda, «Salen en tu tarjeta de urgencias. Todo es opcional.», en vez de «opcional» bajo cada
+dato.
 
 El editor SHALL rechazar:
 - una talla fuera de 40–250 cm;
@@ -139,6 +158,11 @@ copia en la nube si está activa.
 - **WHEN** Ana elige alergias «Sí», añade «Penicilina» y toca «Guardar»
 - **THEN** el panel muestra «Alergias · Penicilina»
 
+#### Scenario: Una segunda alergia
+- **GIVEN** Ana eligió alergias «Sí» y añadió «Penicilina»
+- **WHEN** toca «+ Añadir otra alergia», escribe «Látex» y toca «Añadir»
+- **THEN** ve «Penicilina» y «Látex», el campo se cierra y vuelve a leerse «¿Tienes otra?» con «+ Añadir otra alergia»
+
 #### Scenario: Un cuarto contacto
 - **GIVEN** Ana ya tiene tres contactos
 - **WHEN** edita «Para urgencias»
@@ -147,3 +171,25 @@ copia en la nube si está activa.
 #### Scenario: Una talla imposible
 - **WHEN** Ana escribe 400 en la talla
 - **THEN** el campo de la talla dice «La talla va de 40 a 250 cm.» y la app no la guarda
+
+### Requirement: Teléfono con código de país
+El teléfono del especialista y el celular de cada contacto de urgencia SHALL llevar el código de país dentro del campo,
+con su bandera. SHALL empezar con el país del perfil. Al tocar el código, SHALL abrirse la hoja «Código de país» con los
+19 países de Latinoamérica, el del perfil primero.
+
+El campo SHALL aceptar como máximo los números del país elegido. Con menos, al guardar SHALL decir «En {país} son {n}
+números.» (por ejemplo, «En Perú son 8 o 9 números.») y no guardar. El número SHALL guardarse con su código. Un número
+guardado antes sin código SHALL leerse como del país del perfil.
+
+#### Scenario: No deja escribir de más
+- **GIVEN** el teléfono del especialista con el código +51
+- **WHEN** Ana escribe 12 números
+- **THEN** el campo se queda con los 9 primeros
+
+#### Scenario: Faltan números
+- **WHEN** Ana escribe «98765» con el código +51 y toca «Guardar»
+- **THEN** el campo dice «En Perú son 8 o 9 números.» y la app no guarda
+
+#### Scenario: Otro país
+- **WHEN** Ana elige «Bolivia» en «Código de país» para el celular de un contacto
+- **THEN** el campo muestra +591 y acepta hasta 8 números
