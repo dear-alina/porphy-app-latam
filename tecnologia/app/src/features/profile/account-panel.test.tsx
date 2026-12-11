@@ -207,7 +207,7 @@ describe('Celulares', () => {
     expect(screen.getAllByRole('button', { name: /^Cerrar sesión en / })).toHaveLength(1);
   });
 
-  it('Cierra el celular perdido: confirmed, it shows as closed', async () => {
+  it('Cierra el celular perdido: confirmed, it leaves the list', async () => {
     const services = withOldPhone();
     await openProfile(services);
     await press('Cerrar sesión en motorola moto g54');
@@ -215,7 +215,8 @@ describe('Celulares', () => {
     expect(screen.getByText('Se cerrará la próxima vez que se abra con conexión, y se borrarán los datos que tiene.')).toBeTruthy();
     await press('Cerrar sesión');
     expect(services.account.closedTargets).toEqual(['old']);
-    expect(screen.getByLabelText('motorola moto g54, Sesión cerrada')).toBeTruthy();
+    expect(screen.queryByLabelText(/^motorola moto g54/)).toBeNull();
+    expect(screen.queryByText('Sesión cerrada')).toBeNull();
   });
 
   it('Sin conexión: the notice with «Reintentar», and nothing changes', async () => {
@@ -230,6 +231,15 @@ describe('Celulares', () => {
     expect(services.account.closedTargets).toEqual(['old']);
   });
 
+  it('Vuelve a entrar en el mismo celular: its closed record is not listed, so it shows once', async () => {
+    const services = ana();
+    services.devices.seed({ id: 'before', name: 'Redmi 23100RN82L', lastActiveAt: new Date(2026, 11, 3, 10).getTime(), closed: true });
+    await openProfile(services);
+    expect(screen.getByLabelText(/, Este celular$/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Redmi 23100RN82L/)).toBeNull();
+    expect(screen.queryByText('Sesión cerrada')).toBeNull();
+  });
+
   it('this phone registers when the app opens, and empties itself when closed from another phone', async () => {
     const services = ana();
     await openProfile(services);
@@ -241,26 +251,36 @@ describe('Celulares', () => {
 });
 
 describe('Privacidad y términos, y borrar la cuenta', () => {
-  it('Relee los términos: the accepted texts without «Acepto»', async () => {
+  it('Ve qué aceptó y relee los términos: what, which version and when; the texts without «Acepto»', async () => {
     const services = ana();
     await openProfile(services);
-    expect(screen.getByText(/^Aceptados el \d+ [a-z]+ \d{4}$/)).toBeTruthy();
+    expect(screen.getByText('Política de privacidad y términos de uso')).toBeTruthy();
+    expect(screen.getByText(`Versión ${services.content.legalTexts().versionLabel}`)).toBeTruthy();
+    expect(screen.getByText(/^Los aceptaste el \d+ de [a-z]+ de \d{4}$/)).toBeTruthy();
     await press('Leer la privacidad y los términos');
-    expect(screen.getByText(new RegExp(`^Versión ${services.content.legalTexts().versionLabel}`))).toBeTruthy();
+    expect(screen.getAllByText(new RegExp(`^Versión ${services.content.legalTexts().versionLabel}`)).length).toBeGreaterThan(1);
     expect(screen.queryByRole('button', { name: 'Acepto' })).toBeNull();
     await press('Cerrar');
   });
 
-  it('«Borrar mi cuenta» is the last row, after «Cerrar sesión»', async () => {
+  it('«Borrar mi cuenta» is folded apart in «Más opciones de la cuenta», at the end, never beside «Cerrar sesión»', async () => {
     await openProfile(ana());
+    expect(screen.getByText('Tus datos se quedan en la nube y en este celular.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Borrar mi cuenta' })).toBeNull();
+    const more = screen.getByRole('button', { name: 'Más opciones de la cuenta', expanded: false });
     const buttons = screen.getAllByRole('button');
-    const last = buttons.indexOf(screen.getByRole('button', { name: 'Borrar mi cuenta' }));
-    expect(last).toBeGreaterThan(buttons.indexOf(screen.getAllByRole('button', { name: 'Cerrar sesión' }).at(-1)!));
+    expect(buttons.indexOf(more)).toBeGreaterThan(buttons.indexOf(screen.getAllByRole('button', { name: 'Cerrar sesión' }).at(-1)!));
+    await press('Más opciones de la cuenta');
+    expect(screen.getByRole('button', { name: 'Más opciones de la cuenta', expanded: true })).toBeTruthy();
+    expect(screen.getByText('Borra tus datos de este celular y de la nube. No se puede deshacer.')).toBeTruthy();
+    const after = screen.getAllByRole('button');
+    expect(after.indexOf(screen.getByRole('button', { name: 'Borrar mi cuenta' }))).toBe(after.indexOf(screen.getByRole('button', { name: 'Más opciones de la cuenta' })) + 1);
   });
 
   it('Borra su cuenta: «Borrando…» while it waits, then the phone is left as new with «Tu cuenta se borró.»', async () => {
     const services = ana();
     await openProfile(services);
+    await press('Más opciones de la cuenta');
     await press('Borrar mi cuenta');
     expect(screen.getByText('Se borran tu cuenta y todos tus datos, también los de la nube. No se puede deshacer.')).toBeTruthy();
     await press('Borrar cuenta');
@@ -275,6 +295,7 @@ describe('Privacidad y términos, y borrar la cuenta', () => {
     const services = ana();
     await openProfile(services);
     services.account.failNext('offline');
+    await press('Más opciones de la cuenta');
     await press('Borrar mi cuenta');
     await press('Borrar cuenta');
     expect(screen.getByText('Necesitas conexión para borrar tu cuenta.')).toBeTruthy();
@@ -286,6 +307,7 @@ describe('Privacidad y términos, y borrar la cuenta', () => {
     const services = ana();
     await openProfile(services);
     services.account.failNext('unavailable');
+    await press('Más opciones de la cuenta');
     await press('Borrar mi cuenta');
     await press('Borrar cuenta');
     expect(screen.getByText('No se borró tu cuenta')).toBeTruthy();
@@ -298,6 +320,7 @@ describe('Privacidad y términos, y borrar la cuenta', () => {
   it('Cambia de idea: «Cancelar» changes nothing', async () => {
     const services = ana();
     await openProfile(services);
+    await press('Más opciones de la cuenta');
     await press('Borrar mi cuenta');
     await press('Cancelar');
     expect(services.account.deleted).toBe(0);

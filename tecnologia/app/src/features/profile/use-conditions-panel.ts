@@ -9,6 +9,7 @@ export function useConditionsPanel(say: (text: string) => void) {
   const { store, conditions } = useConditions();
   const list = conditions ?? [];
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [showArchived, setShowArchived] = useState(false); // «Archivadas (n)» starts folded (decision 23)
 
   // A name already in the list is not added twice: an archived one is offered back, an active one is told.
   const typedId = sheet ? conditionId(sheet.name) : null;
@@ -19,7 +20,9 @@ export function useConditionsPanel(say: (text: string) => void) {
 
   return {
     active: list.filter((c) => !c.archived).map((c) => ({ id: c.id, name: c.name, dot: dotOf(c.color), color: CONDITION_COLORS.find((o) => o.id === c.color)?.label ?? '' })),
-    archived: list.filter((c) => c.archived).map((c) => ({ id: c.id, name: c.name })),
+    archived: list.filter((c) => c.archived).map((c) => ({ id: c.id, name: c.name, dot: dotOf(c.color), color: CONDITION_COLORS.find((o) => o.id === c.color)?.label ?? '' })),
+    showArchived,
+    toggleArchived: () => setShowArchived((v) => !v),
     sheet: sheet
       ? {
           title: sheet.mode === 'add' ? 'Añadir una enfermedad' : 'Editar enfermedad',

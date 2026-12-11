@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { FIELD_RULES } from '@/shared/ui/form';
 import { AddPill, Pill } from '@/shared/ui/pills';
 import { fonts, makeStyles, space, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import type { ShownField } from './use-daily-log';
@@ -168,7 +169,7 @@ export function MinutesPicker({ field, value, onChange }: { field: ShownField; v
   const [text, setText] = useState(isOther ? String(minutes) : '');
   const commit = () => {
     const n = Number.parseInt(text, 10);
-    if (Number.isFinite(n) && n >= 0) onChange(n);
+    if (Number.isFinite(n) && n >= 0) onChange(n); // FIELD_RULES.minutes keeps it within 720 (decision 20)
     setTyping(false);
   };
   return (
@@ -184,7 +185,8 @@ export function MinutesPicker({ field, value, onChange }: { field: ShownField; v
             autoFocus
             keyboardType="number-pad"
             value={text}
-            onChangeText={(t) => setText(t.replace(/[^0-9]/g, ''))}
+            onChangeText={(t) => setText(FIELD_RULES.minutes.clean(t))}
+            maxLength={FIELD_RULES.minutes.max}
             onSubmitEditing={commit}
             placeholder="Minutos"
             placeholderTextColor={colors.muted}

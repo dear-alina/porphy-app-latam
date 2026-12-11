@@ -1,7 +1,7 @@
 import { ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Snackbar } from '@/shared/ui/snackbar';
-import { makeStyles, sizes, useTheme } from '@/shared/ui/theme';
+import { makeStyles, sizes, useTheme, space } from '@/shared/ui/theme';
 import { AboutPanel } from './about-panel';
 import { AccountPanel } from './account-panel';
 import { ChangeTypeSheet } from './change-type-sheet';
@@ -33,5 +33,5 @@ export function ProfileScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: sizes.screenPadding, paddingTop: 12, gap: 16 },
+  content: { padding: sizes.screenPadding, paddingTop: space.screenTop, gap: 16 },
 }));

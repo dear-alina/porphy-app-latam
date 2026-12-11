@@ -382,7 +382,7 @@ describe('LogScreen', () => {
       await pressText('Nota, quitar o borrar');
       expect(screen.getAllByText('Hoy')).toHaveLength(2); // the screen's title and the sheet's day
       await fireEvent.press(screen.getAllByLabelText('Dolor en el pecho 6 de 10').at(-1)!); // the sheet's control, over the open row
-      await fireEvent.changeText(screen.getByLabelText('Nota de hoy · opcional'), 'Empezó después del almuerzo');
+      await fireEvent.changeText(screen.getByLabelText('Nota de hoy, opcional'), 'Empezó después del almuerzo');
       await pressText('Cerrar');
       await pressSave();
       const saved = await new Promise<{ values: Record<string, unknown>; notes: Record<string, string> }>((resolve) =>

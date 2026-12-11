@@ -1,8 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { FIELD_RULES, counterText, type FieldKind } from '@/shared/domain/limits';
 import { useSurfaceColor } from './surface';
 import { fonts, makeStyles, radii, sizes, space, useTheme } from './theme';
+
+// The rules of the fields, for the few plain inputs a screen draws itself (lesion words, the light minutes).
+export { FIELD_RULES };
 
 // The form pieces of the app, with the look of Material 3 and the app's corners (decision 12 of
 // v1-perfil-y-cuenta). Text follows the phone's font size (RNF-19). Nothing you can tap measures less than
@@ -12,17 +16,18 @@ import { fonts, makeStyles, radii, sizes, space, useTheme } from './theme';
 // What makes a 40 dp button reach 48 dp of touch area.
 export const TOUCH_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
 
-// A label for a group of controls (radio groups, chips): `*` for required, a muted «opcional» line.
+// A label for a group of controls (radio groups, chips): `*` for required, «(opcional)» beside it, smaller and
+// muted (decision 27).
 export function Question({ children, hint, required, optional }: { children: ReactNode; hint?: string; required?: boolean; optional?: boolean }) {
   const styles = useStyles();
   const { type } = useTheme();
   return (
     <View style={styles.question}>
-      <Text style={type.question}>
+      <Text style={type.question} accessibilityLabel={optional && typeof children === 'string' ? `${children}, opcional` : undefined}>
         {children}
         {required && <Text style={styles.required}> *</Text>}
+        {optional && <Text style={styles.optional}> (opcional)</Text>}
       </Text>
-      {optional && <Text style={type.hint}>opcional</Text>}
       {hint && <Text style={type.hint}>{hint}</Text>}
     </View>
   );
@@ -45,6 +50,10 @@ type TextFieldProps = TextInputProps & {
   label: string;
   inputRef?: RefObject<TextFieldRef | null>;
   required?: boolean;
+  // «(opcional)» beside the label, smaller and muted; TalkBack reads «{label}, opcional» (decision 27).
+  optional?: boolean;
+  // The rule of the kind of data (decision 20): its length, the characters it takes, its keyboard and its counter.
+  kind?: FieldKind;
   // The field's error, said in the field: an icon, a thick indigo border and this text, read out by TalkBack.
   // Never red (the onboarding's rule).
   error?: string | null;
@@ -65,6 +74,8 @@ export function TextField({
   label,
   inputRef,
   required,
+  optional,
+  kind,
   error,
   showErrorText = true,
   supporting,
@@ -77,8 +88,14 @@ export function TextField({
   editable = true,
   value,
   placeholder,
+  onChangeText,
+  maxLength,
+  keyboardType,
   ...props
 }: TextFieldProps) {
+  const rule = kind ? FIELD_RULES[kind] : null;
+  const counter = kind ? counterText(kind, value ?? '') : null;
+  const atLimit = !!rule && rule.counter === 'near' && !!counter;
   const styles = useStyles();
   const { colors } = useTheme();
   const notch = useSurfaceColor();
@@ -90,16 +107,20 @@ export function TextField({
       <Text numberOfLines={1} style={[styles.label, raised ? [styles.labelRaised, { backgroundColor: notch }] : styles.labelResting, (focused || !!error) && styles.labelActive]}>
         {label}
         {required && <Text style={styles.required}> *</Text>}
+        {optional && <Text style={styles.optionalInLabel}> (opcional)</Text>}
       </Text>
       {leading}
       <TextInput
         ref={inputRef}
-        accessibilityLabel={label}
+        accessibilityLabel={optional ? `${label}, opcional` : label}
         accessibilityHint={error ?? undefined}
         placeholder={raised ? placeholder : undefined}
         placeholderTextColor={colors.muted}
         editable={editable && !onPressField}
         value={value}
+        maxLength={maxLength ?? rule?.max}
+        keyboardType={keyboardType ?? (rule && rule.keyboard !== 'default' ? rule.keyboard : undefined)}
+        onChangeText={onChangeText && ((t) => onChangeText(rule ? rule.clean(t) : t))}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
@@ -124,10 +145,17 @@ export function TextField({
       ) : (
         field
       )}
-      {help ? (
-        <Text accessibilityLiveRegion={error ? 'polite' : 'none'} style={[styles.supporting, !!error && styles.supportingError]}>
-          {help}
-        </Text>
+      {help || counter ? (
+        <View style={styles.supportingRow}>
+          <Text accessibilityLiveRegion={error ? 'polite' : 'none'} style={[styles.supporting, styles.supportingMain, !!error && styles.supportingError]}>
+            {help ?? (atLimit ? `Máximo ${rule.max} letras.` : '')}
+          </Text>
+          {counter ? (
+            <Text accessibilityLabel={`${value?.length ?? 0} de ${rule!.max} letras`} style={styles.supporting}>
+              {counter}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -214,7 +242,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? (icon ? title : undefined)} // an icon's glyph is not part of the name
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
@@ -285,6 +313,8 @@ export function MissingLine({ text, onPress }: { text: string | null; onPress: (
 const useStyles = makeStyles(({ colors }) => ({
   question: { gap: 4 },
   required: { color: colors.primary },
+  optional: { fontFamily: fonts.body, fontSize: 12, color: colors.onSurfaceVariant },
+  optionalInLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.onSurfaceVariant },
   fieldWrap: { gap: space.error },
   field: {
     minHeight: sizes.field,
@@ -306,6 +336,8 @@ const useStyles = makeStyles(({ colors }) => ({
   labelRaised: { top: -9, fontSize: 12, lineHeight: 16 },
   labelActive: { color: colors.primary },
   input: { flex: 1, minHeight: sizes.field - 2, paddingVertical: 8, fontFamily: fonts.body, fontSize: 16, color: colors.onSurface, outlineWidth: 0 }, // the field's own border shows the focus, also on the web
+  supportingRow: { flexDirection: 'row', gap: 8 },
+  supportingMain: { flex: 1 },
   supporting: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant, paddingHorizontal: 16 },
   supportingError: { fontFamily: fonts.bodySemi, color: colors.onSurface },
   inputChip: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 12, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.outline, marginVertical: 8 },

@@ -301,7 +301,7 @@ const useStyles = makeStyles(({ colors }) => ({
   choiceOn: { borderColor: colors.primary, backgroundColor: colors.primary },
   choiceText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
   choiceTextOn: { color: colors.onPrimary },
-  sec: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted, marginTop: 22, marginBottom: 2 },
+  sec: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted, marginTop: 24, marginBottom: 8 },
   act: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 8 },
   plus: { width: 26, height: 26, borderRadius: 8, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   actText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.link },

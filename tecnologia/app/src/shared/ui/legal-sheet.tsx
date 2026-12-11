@@ -81,11 +81,11 @@ export function LegalSheet({
 
 const useStyles = makeStyles(({ colors, type }) => ({
   sheet: { flex: 1, backgroundColor: colors.surface },
-  header: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 8, gap: 4 },
+  header: { paddingTop: 16, paddingHorizontal: sizes.screenPadding, paddingBottom: 8, gap: 4 },
   subtitle: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.text2 },
-  content: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
+  content: { paddingHorizontal: sizes.screenPadding, paddingBottom: 16, gap: 8 },
   heading: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.text, marginTop: 8 },
   body: { ...type.body, color: colors.text2 },
-  pinned: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.line },
-  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, minHeight: sizes.sheetButton },
+  pinned: { paddingHorizontal: sizes.screenPadding, paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.line },
+  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: sizes.screenPadding, paddingTop: 12, paddingBottom: 16, minHeight: sizes.sheetButton },
 }));

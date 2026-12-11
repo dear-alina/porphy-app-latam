@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Card } from '@/shared/ui/controls';
 import { Button, RequiredNote } from '@/shared/ui/form';
-import { FieldError } from '@/shared/ui/notices';
+import { FieldError, Hint } from '@/shared/ui/notices';
 import { fonts, makeStyles, space, useTheme } from '@/shared/ui/theme';
 
 export type PanelRow = { readonly label: string; readonly value: string | null };
@@ -76,7 +76,8 @@ export function Panel({
 }
 
 // A label and its value, or «Sin añadir». When both do not fit in a line, the value goes under the label.
-export function Row({ label, value, bold, trailing }: { label: string; value: string | null; bold?: boolean; trailing?: ReactNode }) {
+// `help`: a line that explains the row, always under it (decision 22), never beside it.
+export function Row({ label, value, bold, help }: { label: string; value: string | null; bold?: boolean; help?: string }) {
   const styles = useStyles();
   return (
     <View style={styles.row}>
@@ -84,7 +85,7 @@ export function Row({ label, value, bold, trailing }: { label: string; value: st
         <Text style={styles.label}>{label}</Text>
         <Text style={[styles.value, bold && styles.bold, value === null && styles.empty]}>{value ?? 'Sin añadir'}</Text>
       </View>
-      {trailing}
+      {help ? <Hint>{help}</Hint> : null}
     </View>
   );
 }
@@ -108,8 +109,8 @@ const useStyles = makeStyles(({ colors }) => ({
   editor: { gap: space.aboveField, paddingTop: 4 },
   actions: { flexDirection: 'row', gap: space.pill },
   action: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: colors.outlineVariant, paddingVertical: 8 },
-  rowText: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 2 },
+  row: { justifyContent: 'center', gap: 4, minHeight: 48, borderTopWidth: 1, borderTopColor: colors.outlineVariant, paddingVertical: 8 },
+  rowText: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 2 },
   label: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant },
   value: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.onSurface, flexShrink: 1, textAlign: 'right', maxWidth: '100%' },
   bold: { fontFamily: fonts.bodyBold },

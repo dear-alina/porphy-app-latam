@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Porphy } from '@/shared/ui/porphy';
-import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, useTheme, space } from '@/shared/ui/theme';
 import { useHome } from './use-home';
 
 // The prototype's «home»: .home-hero, the indigo «Today» card (.status-card) with Porphy on its light strip
@@ -88,7 +88,7 @@ export function HomeScreen() {
 
 const useStyles = makeStyles(({ colors, type }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: sizes.screenPadding, paddingTop: 12 },
+  content: { padding: sizes.screenPadding, paddingTop: space.screenTop },
   date: { ...type.caption, color: colors.text2, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
   card: { backgroundColor: colors.primary, borderRadius: 24, paddingTop: 18, paddingHorizontal: 18, marginTop: 16, overflow: 'hidden' },
   label: { ...type.caption, fontSize: 11, color: colors.onPrimary, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 1.3 },

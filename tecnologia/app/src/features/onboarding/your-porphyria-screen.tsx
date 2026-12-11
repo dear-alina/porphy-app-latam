@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFieldJump } from '@/shared/ui/field-jump';
 import { Button, MissingLine, Question, RequiredNote, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
-import { Hint } from '@/shared/ui/notices';
+import { FieldError, Hint } from '@/shared/ui/notices';
 import { Pill, PillChecks, PillGroup } from '@/shared/ui/pills';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
 import { makeStyles, sizes, space } from '@/shared/ui/theme';
@@ -93,13 +93,26 @@ export function YourPorphyriaScreen() {
                 onChange={(code) => vm.setType(code as (typeof TYPES)[number]['code'])}
               />
             </View>
-            <View onLayout={at('year')} style={styles.field}>
+            <View onLayout={at('year')}>
               <View style={styles.yearRow}>
                 <View style={styles.year}>
-                  <TextField inputRef={yearInput} required label="Año del diagnóstico" value={vm.draft.year} onChangeText={vm.setYear} keyboardType="number-pad" maxLength={4} placeholder="Año" editable={!vm.draft.yearUnknown} />
+                  <TextField
+                    inputRef={yearInput}
+                    required
+                    label="Año del diagnóstico"
+                    value={vm.draft.year}
+                    onChangeText={vm.setYear}
+                    onBlur={vm.leaveYear}
+                    kind="year"
+                    placeholder="Año"
+                    editable={!vm.draft.yearUnknown}
+                    error={vm.yearError}
+                    showErrorText={false}
+                  />
                 </View>
                 <Pill label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
               </View>
+              {vm.yearError && <FieldError>{vm.yearError}</FieldError>}
             </View>
             <View onLayout={at('tests')} style={styles.field}>
               <Question required hint="Puedes elegir las dos.">
@@ -128,7 +141,7 @@ export function YourPorphyriaScreen() {
             <PillGroup label="¿Tienes otras enfermedades?" options={YES_NO} value={others} onChange={(v) => vm.setHasOtherConditions(v === 'yes')} columns={2} />
             {vm.draft.hasOtherConditions &&
               vm.conditions.map((name, i) => (
-                <TextField key={i} label={`Enfermedad ${i + 1}`} value={name} onChangeText={(t) => vm.setCondition(i, t)} placeholder="Por ejemplo, asma" />
+                <TextField key={i} label={`Enfermedad ${i + 1}`} kind="shortName" value={name} onChangeText={(t) => vm.setCondition(i, t)} placeholder="Por ejemplo, asma" />
               ))}
             {vm.draft.hasOtherConditions && <Button kind="text" title="Agregar otra" onPress={vm.addCondition} />}
           </View>
@@ -161,7 +174,7 @@ export function YourPorphyriaScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: space.section },
   field: { gap: space.aboveField }, // a question and its field or pills
   yearRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.field },
   year: { flexGrow: 1, flexBasis: 160 },

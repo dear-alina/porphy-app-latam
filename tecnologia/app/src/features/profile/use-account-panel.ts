@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { createPatientProfileStore } from '@/features/access-profile';
 import { hasPhotoConsent, useLesions, usePhotoBackup } from '@/features/daily-log';
 import { AccountServiceError } from '@/platform/account-service';
@@ -7,7 +8,7 @@ import { useServices } from '@/platform/use-services';
 import type { PatientProfile } from '@/shared/domain/profile';
 import type { SnackbarAction } from '@/shared/ui/snackbar';
 import { useAppearance, type Appearance } from '@/shared/ui/theme';
-import { shortDate } from './profile-rules';
+import { MONTHS, shortDate } from './profile-rules';
 import { useSyncState } from './use-sync-state';
 
 // The version of the consent text of «Fotos en la nube», saved with its date when the person accepts.
@@ -25,6 +26,12 @@ const MINUTE = 60 * 1000;
 const isoOf = (ms: number) => {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// «11 de diciembre de 2026», the whole date (decision 26).
+const longDate = (ms: number) => {
+  const d = new Date(ms);
+  return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
 };
 
 // «Activo ahora» within five minutes; otherwise the day, without the year when it is this year.
@@ -47,6 +54,9 @@ export function useAccountPanel({ profile, uid, say }: { profile: PatientProfile
   const [dialog, setDialog] = useState<Dialog>(null);
   const [consentOpen, setConsentOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  // «Más opciones de la cuenta» folds again when the person leaves Perfil, so it is never left open by accident.
+  useFocusEffect(useCallback(() => () => setMoreOpen(false), []));
   const backup = usePhotoBackup();
   const { lesions } = useLesions();
   const profiles = createPatientProfileStore(localDb, uid);
@@ -140,11 +150,13 @@ export function useAccountPanel({ profile, uid, say }: { profile: PatientProfile
     },
 
     // Celulares
-    phones: phones.map((p) => ({
+    // Only the phones with the session open (decision 24): a closed one stays on the server, for the lost phone to
+    // wipe itself, but is not listed, so a phone that was closed and signed in again shows once.
+    phones: phones.filter((p) => !p.closed).map((p) => ({
       id: p.id,
       name: p.name,
-      line: p.closed ? 'Sesión cerrada' : p.isThisPhone ? 'Este celular' : activeText(p.lastActiveAt, clock.now()),
-      canClose: !p.isThisPhone && !p.closed,
+      line: p.isThisPhone ? 'Este celular' : activeText(p.lastActiveAt, clock.now()),
+      canClose: !p.isThisPhone,
     })),
     askCloseDevice: (id: string) => setDialog({ closeDevice: id }),
     closingName: closing?.name ?? null,
@@ -153,13 +165,16 @@ export function useAccountPanel({ profile, uid, say }: { profile: PatientProfile
     },
 
     // Privacidad y términos
-    termsLine: `Aceptados el ${shortDate(isoOf(profile.termsAccepted.at))}`,
+    termsVersion: `Versión ${legal.versionLabel}`,
+    termsLine: `Los aceptaste el ${longDate(profile.termsAccepted.at)}`,
     legal,
     legalOpen,
     openLegal: () => setLegalOpen(true),
     closeLegal: () => setLegalOpen(false),
 
-    // Borrar mi cuenta
+    // Borrar mi cuenta, folded in «Más opciones de la cuenta» (decision 25)
+    moreOpen,
+    toggleMore: () => setMoreOpen((v) => !v),
     askDelete: () => setDialog('delete'),
     confirmDelete: () => void deleteAccount(),
 

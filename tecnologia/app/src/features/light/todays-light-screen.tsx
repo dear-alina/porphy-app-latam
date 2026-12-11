@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View, type AccessibilityActionEvent, type GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/shared/ui/form';
-import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, useTheme, space } from '@/shared/ui/theme';
 import { hourAt, hourText, SCALE_LABELS, type LevelRow } from './light-level';
 import { useTodaysLightScreen, type LightScreenViewModel } from './use-todays-light';
 
@@ -332,7 +332,7 @@ const useStyles = makeStyles(({ colors, type }) => ({
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 80, minHeight: 48 },
   backText: { ...type.control, color: colors.link },
   navTitle: { ...type.sheetTitle, textAlign: 'center' },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: 8, paddingBottom: 32, gap: 24 },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 32, gap: space.section },
   block: { gap: 8 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: radii.card, paddingVertical: 14, paddingHorizontal: 18 },
   heroText: { flex: 1, gap: 2 },

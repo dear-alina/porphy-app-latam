@@ -1,4 +1,5 @@
-import { Modal, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { SwitchRow } from '@/shared/ui/controls';
 import { Dialog } from '@/shared/ui/dialog';
@@ -6,7 +7,7 @@ import { Button } from '@/shared/ui/form';
 import { PillGroup } from '@/shared/ui/pills';
 import { LegalSheet } from '@/shared/ui/legal-sheet';
 import type { SnackbarAction } from '@/shared/ui/snackbar';
-import { fonts, makeStyles } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, space, useTheme } from '@/shared/ui/theme';
 import { Group, Panel } from './panel';
 import { useAccountPanel } from './use-account-panel';
 
@@ -16,6 +17,7 @@ const PHOTO_CONSENT =
 // «App y cuenta» (board B4): what the person decides about the app and the account.
 export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { profile: Parameters<typeof useAccountPanel>[0]['profile']; uid: string }; onSignOut: () => void; signingOut: boolean; say: (text: string, action?: SnackbarAction | null) => void }) {
   const styles = useStyles();
+  const { colors } = useTheme();
   const vm = useAccountPanel({ profile: args.profile, uid: args.uid, say });
   return (
     <Panel title="App y cuenta">
@@ -42,14 +44,40 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
 
       <Group title="Privacidad y términos">
         <View style={styles.row}>
-          <Text style={[styles.line, styles.flex]}>{vm.termsLine}</Text>
+          <View accessible accessibilityLabel={`Política de privacidad y términos de uso. ${vm.termsVersion}. ${vm.termsLine}`} style={styles.flex}>
+            <Text style={styles.name}>Política de privacidad y términos de uso</Text>
+            <Text style={styles.line}>{vm.termsVersion}</Text>
+            <Text style={styles.line}>{vm.termsLine}</Text>
+          </View>
           <Button kind="text" title="Leer" accessibilityLabel="Leer la privacidad y los términos" onPress={vm.openLegal} />
         </View>
       </Group>
 
-      <View style={styles.actions}>
-        <Button kind="secondary" title="Cerrar sesión" disabled={signingOut} onPress={onSignOut} />
-        <Button kind="danger-text" title="Borrar mi cuenta" onPress={vm.askDelete} />
+      <Group title="Sesión">
+        <Button kind="secondary" title="Cerrar sesión" icon={<Feather name="log-out" size={18} color={colors.primary} />} disabled={signingOut} onPress={onSignOut} />
+        <Text style={styles.line}>Tus datos se quedan en la nube y en este celular.</Text>
+      </Group>
+
+      {/* Deleting the account lives apart, folded at the end (decision 25): never next to «Cerrar sesión». */}
+      <View style={styles.more}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Más opciones de la cuenta"
+          accessibilityState={{ expanded: vm.moreOpen }}
+          onPress={vm.toggleMore}
+          style={({ pressed }) => [styles.moreRow, pressed && styles.pressed]}>
+          <Text style={styles.moreText}>Más opciones de la cuenta</Text>
+          <Feather name={vm.moreOpen ? 'chevron-up' : 'chevron-down'} size={20} color={colors.onSurfaceVariant} />
+        </Pressable>
+        {vm.moreOpen && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Borrar mi cuenta" accessibilityHint="Borra tus datos de este celular y de la nube. No se puede deshacer." onPress={vm.askDelete} style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
+            <Feather name="trash-2" size={22} color={colors.error} />
+            <View style={styles.flex}>
+              <Text style={styles.deleteTitle}>Borrar mi cuenta</Text>
+              <Text style={styles.line}>Borra tus datos de este celular y de la nube. No se puede deshacer.</Text>
+            </View>
+          </Pressable>
+        )}
       </View>
 
       <BottomSheet
@@ -133,9 +161,14 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
   name: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.onSurface },
   line: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant },
-  actions: { gap: 8, marginTop: 16 },
+  more: { marginTop: 40 - space.aboveField, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
+  moreRow: { minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: radii.control },
+  moreText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant },
+  delete: { minHeight: sizes.listItem, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderRadius: radii.control },
+  deleteTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.error },
+  pressed: { backgroundColor: colors.surfaceContainer },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.onSurface },
 }));

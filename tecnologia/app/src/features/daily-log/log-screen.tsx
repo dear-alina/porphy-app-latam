@@ -3,7 +3,7 @@ import { useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Snackbar } from '@/shared/ui/snackbar';
-import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
+import { fonts, makeStyles, radii, sizes, useTheme, space } from '@/shared/ui/theme';
 import { AddSymptomSheet } from './add-symptom-sheet';
 import { AddConditionSheet } from './add-condition-sheet';
 import { ConditionsBlock, LightBlock, MarksBlock, MoodBlock, SymptomsBlock } from './log-blocks';
@@ -78,14 +78,14 @@ export function LogScreen() {
 
 const useStyles = makeStyles(({ colors, type }) => ({
   safe: { flex: 1, backgroundColor: colors.logSurface },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: 8, paddingBottom: 24, gap: 12 },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: 12 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // Only the calendar, as the prototype's button (revision of 09-12-2026).
   monthButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.control, backgroundColor: colors.lavender },
   // The prototype's .day-sub, .day-title and .back-today.
   subRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, marginTop: 2 },
   sub: { ...type.section, flex: 1 },
-  dayTitle: { ...type.screenTitle, fontSize: 26, lineHeight: 31, marginTop: -10 },
+  dayTitle: { ...type.screenTitle, fontSize: 26, lineHeight: 31, marginTop: -8 }, // 4 under the eyebrow
   back: { marginLeft: 'auto' },
   backText: { ...type.caption, color: colors.primary, backgroundColor: colors.lavender, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radii.pill, overflow: 'hidden' },
   notice: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },

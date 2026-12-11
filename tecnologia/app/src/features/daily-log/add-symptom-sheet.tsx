@@ -61,7 +61,7 @@ export function AddSymptomSheet({
           <Text style={styles.subQ}>O el tuyo</Text>
         </View>
       )}
-      <TextField label="Nombre" placeholder={mood ? 'Irritable' : 'Dolor en el pecho'} value={name} onChangeText={setName} autoCapitalize="sentences" />
+      <TextField label="Nombre" kind="shortName" placeholder={mood ? 'Irritable' : 'Dolor en el pecho'} value={name} onChangeText={setName} autoCapitalize="sentences" />
       <View accessibilityRole="radiogroup" accessibilityLabel="Cómo anotarlo" style={styles.shapes}>
         {SHAPES.map((s) => {
           const on = shape === s.value;

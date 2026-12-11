@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
+import { FIELD_RULES } from '@/shared/ui/form';
 import { AddPill, Pill } from '@/shared/ui/pills';
 import { fonts, makeStyles, space, radii, useTheme, type Colors } from '@/shared/ui/theme';
 import { COMPARED, DURATIONS, PLACES, type Compared, type FieldOption, type LesionLog, type PhotoView } from './use-log-screen';
@@ -61,7 +62,8 @@ function OptionChips({
             placeholder={placeholder}
             placeholderTextColor={colors.muted}
             value={text}
-            onChangeText={setText}
+            onChangeText={(t) => setText(FIELD_RULES.word.clean(t))}
+            maxLength={FIELD_RULES.word.max}
             onSubmitEditing={add}
             autoFocus
             style={styles.addInput}
@@ -373,14 +375,14 @@ export function LesionFollowUpSheet({ lesions }: { lesions: LesionLog }) {
 }
 
 const useStyles = makeStyles(({ colors, type }) => ({
-  sec: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted, marginTop: 18, marginBottom: 2 },
+  sec: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted, marginTop: 24, marginBottom: 8 },
   lesRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 10 },
   lesRowLine: { borderTopWidth: 1, borderTopColor: colors.line },
   lesText: { flex: 1, minWidth: 0 },
   lesPlace: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.title },
   status: { ...type.caption, paddingVertical: 2, paddingHorizontal: 7, borderRadius: radii.pill, overflow: 'hidden' },
   thumbEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  group: { gap: 8, marginTop: 4 },
+  group: { gap: space.aboveField }, // a question and its options, as in the rest of the app
   q: { ...type.question },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.pill },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },

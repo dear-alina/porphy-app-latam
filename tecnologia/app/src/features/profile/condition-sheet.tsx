@@ -20,7 +20,7 @@ export function ConditionSheet({ vm }: { vm: ConditionsPanelViewModel }) {
       }>
       {sheet && (
         <>
-          <TextField label="Nombre de la enfermedad" value={sheet.name} onChangeText={vm.setName} error={sheet.nameError} supporting={sheet.savedAs} />
+          <TextField label="Nombre de la enfermedad" kind="shortName" value={sheet.name} onChangeText={vm.setName} error={sheet.nameError} supporting={sheet.savedAs} />
           <ColorPicker label="Color" options={sheet.colors} value={sheet.color} onChange={vm.setColor} />
         </>
       )}

@@ -73,7 +73,7 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   sheet: { maxHeight: '88%', backgroundColor: colors.surfaceContainerLow, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, paddingTop: 16, ...shadow.sheet },
   grab: { width: 32, height: 4, borderRadius: 2, backgroundColor: colors.outline, alignSelf: 'center', marginBottom: 12, opacity: 0.6 },
   body: { paddingHorizontal: sizes.screenPadding, paddingBottom: 16, gap: 12 },
-  head: { gap: 4 },
+  head: { gap: 4, marginBottom: 4 }, // with the body's gap of 12: 16 to a first field (decision 28)
   subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: sizes.screenPadding, paddingTop: 12, paddingBottom: 20, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
   button: { flex: 1, minHeight: sizes.sheetButton, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },

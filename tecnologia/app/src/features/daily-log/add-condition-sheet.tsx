@@ -34,7 +34,7 @@ export function AddConditionSheet({
         </>
       }
     >
-      <TextField label="Nombre de la enfermedad" value={name} onChangeText={setName} autoFocus />
+      <TextField label="Nombre de la enfermedad" kind="shortName" value={name} onChangeText={setName} autoFocus />
       <ColorPicker label="Color" options={colorsList} value={color} onChange={setColor} />
     </BottomSheet>
   );

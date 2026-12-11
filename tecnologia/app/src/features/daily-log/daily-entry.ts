@@ -71,7 +71,7 @@ export function withErOrHospital(day: DailyEntry, er: boolean, hospital: boolean
   return { ...day, erVisit: er && !hospital, hospitalStay: hospital };
 }
 
-// «Nota de hoy · opcional» of an own field; an empty note is no note.
+// «Nota de hoy (opcional)» of an own field; an empty note is no note.
 export function withNote(day: DailyEntry, code: string, note: string): DailyEntry {
   const notes = { ...day.notes };
   if (note.trim() === '') delete notes[code];

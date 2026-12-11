@@ -53,7 +53,7 @@ export function OwnFieldSheet({
       {renaming ? (
         <View style={styles.renameRow}>
           <View style={styles.renameField}>
-            <TextField label="Nombre del síntoma" value={name} onChangeText={setName} autoFocus />
+            <TextField label="Nombre del síntoma" kind="shortName" value={name} onChangeText={setName} autoFocus />
           </View>
           <View style={styles.renameButtons}>
             <SheetButton title="Cancelar" kind="secondary" onPress={() => setRenaming(false)} />
@@ -94,7 +94,10 @@ export function OwnFieldSheet({
         </View>
       )}
       {field.kind === 'urine' && <UrinePicker label={field.label} value={value} onChange={onChange} />}
-      <TextField label={`Nota de ${dayTitle === 'Hoy' ? 'hoy' : 'ese día'} · opcional`} placeholder="Empezó después del almuerzo" value={note} onChangeText={onNote} multiline />
+      <TextField label={`Nota de ${dayTitle === 'Hoy' ? 'hoy' : 'ese día'}`}
+        optional
+        kind="note"
+        placeholder="Empezó después del almuerzo" value={note} onChangeText={onNote} multiline />
 
       <Text style={styles.subQ}>Historial</Text>
       {history.length === 0 ? (

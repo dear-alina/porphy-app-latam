@@ -1,13 +1,13 @@
 import { isAdult } from '@/shared/domain/age';
 import { parseBirthDate } from '@/shared/domain/birth-date';
-import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
+import { yearError } from '@/shared/domain/diagnosis-year';
 import type { BloodType, DiagnosisTest, Sex, Surgery } from '@/shared/domain/profile';
 import { phoneCountry, phoneError } from '@/shared/domain/phone';
 
 // The rules of «Mi perfil», pure: the same as onboarding for the personal data (RF-06), and the limits of the
 // surgeries, the height, the weight and the contacts. Each error is the text the field says.
 
-export const SURGERY_NAME_MAX = 80;
+export const SURGERY_NAME_MAX = 60; // decision 20
 export const MAX_CONTACTS = 3;
 export const HEIGHT_CM = { min: 40, max: 250 } as const;
 export const WEIGHT_KG = { min: 2, max: 300 } as const;
@@ -59,9 +59,8 @@ export function surgeryErrors(s: SurgeryDraft, rules: { birthYear: number | null
   const errors: { name?: string; year?: string } = {};
   if (!s.name.trim()) errors.name = 'Escribe el nombre de la cirugía.';
   else if (s.name.trim().length > SURGERY_NAME_MAX) errors.name = `Hasta ${SURGERY_NAME_MAX} letras.`;
-  if (!s.year.trim()) {
-    if (s.month !== null) errors.year = 'Falta: el año de la cirugía';
-  } else if (!isValidDiagnosisYear(s.year.trim(), rules.birthYear, rules.currentYear)) errors.year = 'Escribe un año de 4 cifras, desde tu nacimiento.';
+  const year = yearError(s.year, { ...rules, emptyText: s.month !== null ? 'Falta: el año de la cirugía' : null });
+  if (year) errors.year = year;
   return errors;
 }
 
@@ -106,7 +105,7 @@ export const bloodLabel = (b: BloodType) => BLOOD_TYPES.find((o) => o.value === 
 // A number typed with a comma or a point; null when empty or not a number.
 export function typedNumber(typed: string): number | null {
   const t = typed.trim().replace(',', '.');
-  if (!t || !/^\d+(\.\d+)?$/.test(t)) return null;
+  if (!t || !/^\d+(\.\d*)?$/.test(t)) return null;
   return Number(t);
 }
 

@@ -45,6 +45,7 @@ export function SignInScreen() {
           <View style={styles.block}>
             <TextField
               label="Correo electrónico"
+              kind="email"
               value={vm.email}
               onChangeText={vm.setEmail}
               onSubmitEditing={vm.sendLink}
@@ -56,8 +57,8 @@ export function SignInScreen() {
               textContentType="emailAddress"
               returnKeyType="send"
               placeholder="nombre@correo.com"
+              supporting="Te enviaremos un enlace para acceder a tu cuenta."
             />
-            <Text style={type.hint}>Te enviaremos un enlace para acceder a tu cuenta.</Text>
             <Button
               disabled={busy}
               title={vm.busy === 'link' ? 'Enviando…' : 'Enviarme el enlace'}
@@ -101,7 +102,7 @@ export function SignInScreen() {
 
 const useStyles = makeStyles(({ colors, type }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: 28, paddingBottom: 24, gap: 24 },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: space.section },
   brand: { alignItems: 'center', gap: 4 },
   byline: { ...type.caption, letterSpacing: 0.9, textTransform: 'uppercase' },
   tagline: { marginTop: 20, textAlign: 'center' },

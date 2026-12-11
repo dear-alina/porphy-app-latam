@@ -1,8 +1,9 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { todayLocal } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
 import type { DiagnosedType, DiagnosisTest, Family } from '@/shared/domain/profile';
 import { parseBirthDate } from '@/shared/domain/birth-date';
+import { yearError } from '@/shared/domain/diagnosis-year';
 import { missingLine, yourPorphyriaMissing } from './missing';
 import { createOnboardingDraftStore } from './onboarding-draft-store';
 
@@ -13,7 +14,12 @@ export function useYourPorphyria() {
   const draft = useSyncExternalStore(store.subscribe, store.read);
   const today = todayLocal(new Date(clock.now()));
   const birth = parseBirthDate(draft.birthDate, today);
-  const missing = yourPorphyriaMissing(draft, birth ? Number(birth.slice(0, 4)) : null, Number(today.slice(0, 4)));
+  const birthYear = birth ? Number(birth.slice(0, 4)) : null;
+  const currentYear = Number(today.slice(0, 4));
+  const missing = yourPorphyriaMissing(draft, birthYear, currentYear);
+  // The year says what is wrong once its field was left, never while typing; an empty year is told by «Falta: …».
+  const [yearLeft, setYearLeft] = useState(false);
+  const typedYearError = draft.diagnosed && !draft.yearUnknown && yearLeft ? yearError(draft.year, { birthYear, currentYear, emptyText: null }) : null;
 
   const conditions = draft.otherConditions.length > 0 ? draft.otherConditions : [''];
 
@@ -23,6 +29,8 @@ export function useYourPorphyria() {
     missing,
     missingLine: missingLine(missing),
     canContinue: missing.length === 0,
+    yearError: typedYearError,
+    leaveYear: () => setYearLeft(true),
     setDiagnosed: (diagnosed: boolean) => store.update({ diagnosed }),
     setType: (type: DiagnosedType) => store.update({ type }),
     setYear: (typed: string) => store.update({ year: typed.replace(/\D/g, '').slice(0, 4), yearUnknown: false }),

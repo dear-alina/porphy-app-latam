@@ -61,10 +61,10 @@ export function AboutYouScreen() {
         {vm.draft.role === 'patient' && (
           <>
             <View onLayout={at('givenNames')} style={styles.field}>
-              <TextField inputRef={givenNamesRef} required label="Nombres" value={vm.draft.givenNames} onChangeText={vm.setGivenNames} autoComplete="given-name" textContentType="givenName" />
+              <TextField inputRef={givenNamesRef} required label="Nombres" kind="personName" value={vm.draft.givenNames} onChangeText={vm.setGivenNames} autoComplete="given-name" textContentType="givenName" />
             </View>
-            <View onLayout={at('familyNames')} style={styles.field}>
-              <TextField inputRef={familyNamesRef} required label="Apellidos" value={vm.draft.familyNames} onChangeText={vm.setFamilyNames} autoComplete="family-name" textContentType="familyName" />
+            <View onLayout={at('familyNames')} style={[styles.field, styles.nextName]}>
+              <TextField inputRef={familyNamesRef} required label="Apellidos" kind="personName" value={vm.draft.familyNames} onChangeText={vm.setFamilyNames} autoComplete="family-name" textContentType="familyName" />
             </View>
 
             <View onLayout={at('birthDate')} style={styles.field}>
@@ -87,7 +87,7 @@ export function AboutYouScreen() {
                 <SelectField
                   controlRef={levelRefs[i]}
                   required={level.required}
-                  supporting={level.required ? undefined : 'opcional'}
+                  optional={!level.required}
                   label={level.label}
                   options={level.options}
                   value={level.value}
@@ -112,6 +112,8 @@ export function AboutYouScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: 6, paddingBottom: 24, gap: 24 },
+  // Nombres and Apellidos go together: 12 between them, not the 24 between sections (decision 28).
+  nextName: { marginTop: space.field - space.section },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: space.section },
   field: { gap: space.aboveField }, // a question and its field or pills
 }));

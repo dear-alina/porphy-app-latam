@@ -160,7 +160,12 @@ describe('«Tu porfiria»', () => {
     await act(() => result.current.setType('AIP'));
     await act(() => result.current.setYear('2030'));
     await act(() => result.current.setTests(['genetic']));
-    expect(result.current.missingLine).toBe('Falta: año del diagnóstico');
+    expect(result.current.canContinue).toBe(false);
+    expect(result.current.missingLine).toBe('Revisa: año del diagnóstico');
+    // Nothing under the field while typing; it says why once the field is left.
+    expect(result.current.yearError).toBeNull();
+    await act(() => result.current.leaveYear());
+    expect(result.current.yearError).toMatch(/^Ese año todavía no llega\. Escribe \d{4} o antes\.$/);
   });
 
   it('without a diagnosis, the family; other conditions never block', async () => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { phoneCountriesFor, phoneCountry, readPhone, storedPhone, type PhoneCountry } from '@/shared/domain/phone';
 import type { BloodType, EmergencyInfo } from '@/shared/domain/profile';
 import { BLOOD_TYPES, MAX_CONTACTS, allergiesError, contactErrors, heightError, typedNumber, weightError, withAllergy, type ContactDraft } from './profile-rules';
+import { cleanWeight } from '@/shared/domain/limits';
 
 export const EMPTY_EMERGENCY: EmergencyInfo = { bloodType: null, hasAllergies: null, allergies: [], heightCm: null, weightKg: null, contacts: [] };
 
@@ -80,7 +81,7 @@ export function useEmergencyEditor() {
     openAllergyField: () => update({ addingAllergy: true }),
     removeAllergy: (name: string) => update({ allergies: draft.allergies.filter((a) => a !== name) }),
     setHeight: (height: string) => update({ height: height.replace(/[^\d]/g, '').slice(0, 3) }),
-    setWeight: (weight: string) => update({ weight: weight.replace(/[^\d,.]/g, '').slice(0, 5) }),
+    setWeight: (weight: string) => update({ weight: cleanWeight(weight) }),
     setContactGivenNames: (i: number, givenNames: string) => setContact(i, { givenNames }),
     setContactFamilyNames: (i: number, familyNames: string) => setContact(i, { familyNames }),
     setContactCountry: (i: number, c: PhoneCountry) => setContact(i, { country: c.iso, digits: (draft.contacts[i]?.digits ?? '').slice(0, Math.max(...c.lengths)) }),

@@ -61,9 +61,9 @@ describe('surgeries', () => {
     expect(surgeryErrors({ name: 'Apendicectomía', month: 3, year: '' }, rules).year).toBe('Falta: el año de la cirugía');
   });
 
-  it('a name of 80 letters at most, and a year since birth', () => {
-    expect(surgeryErrors({ name: 'a'.repeat(81), month: null, year: '' }, rules).name).toBe('Hasta 80 letras.');
-    expect(surgeryErrors({ name: 'a'.repeat(80), month: null, year: '' }, rules).name).toBeUndefined();
+  it('a name of 60 letters at most, and a year since birth', () => {
+    expect(surgeryErrors({ name: 'a'.repeat(61), month: null, year: '' }, rules).name).toBe('Hasta 60 letras.');
+    expect(surgeryErrors({ name: 'a'.repeat(60), month: null, year: '' }, rules).name).toBeUndefined();
     expect(surgeryErrors({ name: '', month: null, year: '' }, rules).name).toBe('Escribe el nombre de la cirugía.');
     expect(surgeryErrors({ name: 'x', month: null, year: '1985' }, rules).year).toBeDefined();
     expect(surgeryErrors({ name: 'x', month: null, year: '2030' }, rules).year).toBeDefined();

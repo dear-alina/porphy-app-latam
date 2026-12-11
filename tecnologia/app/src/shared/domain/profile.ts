@@ -85,7 +85,8 @@ export type EmergencyInfo = {
   readonly contacts: readonly EmergencyContact[];
 };
 
-export type Specialist = { readonly name: string; readonly phone: string };
+// `specialty` came later (decision 23): one saved before reads as without it.
+export type Specialist = { readonly name: string; readonly phone: string; readonly specialty?: string };
 
 // A past surgery: its name, and the month only with a year.
 export type Surgery = { readonly name: string; readonly year: number | null; readonly month: number | null };

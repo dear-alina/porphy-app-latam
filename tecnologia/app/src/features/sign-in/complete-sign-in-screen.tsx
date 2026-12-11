@@ -36,9 +36,11 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
               Falta un paso
             </Text>
             <Text style={[type.subtitle, styles.centerText]}>Escribe el correo donde te llegó el enlace.</Text>
+            <View style={styles.fieldTop} />
             <TextField
               required
               label="Tu correo"
+              kind="email"
               value={vm.email}
               onChangeText={vm.setEmail}
               onSubmitEditing={vm.confirmEmail}
@@ -78,4 +80,5 @@ const useStyles = makeStyles(({ colors }) => ({
   centerText: { textAlign: 'center' },
   spinner: { marginTop: 8 },
   block: { gap: space.field },
+  fieldTop: { marginTop: space.aboveField - 2 * space.field }, // 16 from the subtitle to the field (decision 28)
 }));

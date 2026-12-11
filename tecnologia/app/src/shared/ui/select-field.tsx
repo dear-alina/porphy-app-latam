@@ -3,6 +3,7 @@ import { useImperativeHandle, useMemo, useState, type RefObject } from 'react';
 import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { useSurfaceColor } from './surface';
 import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
+import { FIELD_RULES } from '@/shared/domain/limits';
 
 // Lets a screen open the list itself, e.g. when «Falta: …» points at this field.
 export type SelectFieldHandle = { open: () => void };
@@ -27,6 +28,8 @@ export function SelectField({
   disabled,
   controlRef,
   required,
+  optional,
+  raised,
   supporting,
 }: {
   label: string;
@@ -37,6 +40,8 @@ export function SelectField({
   disabled?: boolean;
   controlRef?: RefObject<SelectFieldHandle | null>;
   required?: boolean;
+  optional?: boolean; // «(opcional)» beside the label, smaller and muted (decision 27)
+  raised?: boolean; // the label always on the border, so a short field keeps it whole («Mes (opcional)»)
   supporting?: string; // a line of help under the field
 }) {
   const styles = useStyles();
@@ -69,20 +74,22 @@ export function SelectField({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${selected?.name ?? placeholder}`}
+        accessibilityLabel={`${optional ? `${label}, opcional` : label}: ${selected?.name ?? placeholder}`}
         accessibilityState={{ disabled: !!disabled }}
         disabled={disabled}
         onPress={() => setOpen(true)}
         style={[styles.field, disabled && styles.disabled]}>
-        {selected && (
+        {(selected || raised) && (
           <Text numberOfLines={1} style={[styles.label, { backgroundColor: notch }]}>
             {label}
             {required && <Text style={styles.required}> *</Text>}
+            {optional && <Text style={styles.optional}> (opcional)</Text>}
           </Text>
         )}
-        <Text style={selected ? styles.value : styles.placeholder}>
-          {selected?.name ?? label}
-          {!selected && required && <Text style={styles.required}> *</Text>}
+        <Text numberOfLines={1} style={selected ? styles.value : styles.placeholder}>
+          {selected?.name ?? (raised ? placeholder : label)}
+          {!selected && !raised && required && <Text style={styles.required}> *</Text>}
+          {!selected && !raised && optional && <Text style={styles.optional}> (opcional)</Text>}
         </Text>
         <Feather name="chevron-down" size={20} color={colors.onSurfaceVariant} />
       </Pressable>
@@ -98,7 +105,7 @@ export function SelectField({
             </Pressable>
           </View>
           {options.length > 8 && (
-            <TextInput accessibilityLabel={`Buscar ${label.toLowerCase()}`} placeholder="Buscar" placeholderTextColor={colors.muted} value={query} onChangeText={setQuery} style={styles.search} autoCorrect={false} />
+            <TextInput accessibilityLabel={`Buscar ${label.toLowerCase()}`} placeholder="Buscar" placeholderTextColor={colors.muted} value={query} onChangeText={(t) => setQuery(FIELD_RULES.word.clean(t))} maxLength={FIELD_RULES.word.max} style={styles.search} autoCorrect={false} />
           )}
           <FlatList
             data={rows}
@@ -134,6 +141,7 @@ const useStyles = makeStyles(({ colors, type }) => ({
   disabled: { opacity: 0.5 },
   label: { position: 'absolute', left: 12, top: -9, paddingHorizontal: 4, fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant },
   required: { color: colors.primary },
+  optional: { fontFamily: fonts.body, fontSize: 11, color: colors.onSurfaceVariant },
   supporting: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onSurfaceVariant, paddingHorizontal: 16, marginTop: 4 },
   value: { ...type.body, fontSize: 16, color: colors.onSurface, flex: 1 },
   placeholder: { ...type.body, fontSize: 16, color: colors.onSurfaceVariant, flex: 1 },

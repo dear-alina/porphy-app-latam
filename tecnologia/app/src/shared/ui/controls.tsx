@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { AccessibilityInfo, Modal, Pressable, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
+import { Modal, Pressable, Text, View, useWindowDimensions, type HostInstance } from 'react-native';
 import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
 
 type IconName = ComponentProps<typeof Feather>['name'];
@@ -149,33 +149,6 @@ export function MenuButton({ label, items }: { label: string; items: readonly Me
   );
 }
 
-// Material 3 tooltip: an «i» button of 48 dp that shows a short help under it, and reads it out.
-export function Tooltip({ label, text }: { label: string; text: string }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={styles.tooltipWrap}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ expanded: open }}
-        onPress={() => {
-          if (!open) AccessibilityInfo.announceForAccessibility(text);
-          setOpen(!open);
-        }}
-        style={styles.iconButton}>
-        <Feather name="info" size={20} color={colors.onSurfaceVariant} />
-      </Pressable>
-      {open && (
-        <Pressable accessibilityRole="text" onPress={() => setOpen(false)} style={styles.tooltip}>
-          <Text style={styles.tooltipText}>{text}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
   iconButton: { width: sizes.touch, height: sizes.touch, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
   iconButtonPressed: { backgroundColor: colors.surfaceContainer },
@@ -196,7 +169,4 @@ const useStyles = makeStyles(({ colors }) => ({
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   menu: { position: 'absolute', minWidth: 160, backgroundColor: colors.surfaceContainer, borderRadius: radii.control, paddingVertical: 8, elevation: 3, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   menuItem: { minHeight: sizes.touch, justifyContent: 'center', paddingHorizontal: 16 },
-  tooltipWrap: { alignItems: 'flex-start' },
-  tooltip: { maxWidth: 260, backgroundColor: colors.inverseSurface, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10, marginTop: -4 },
-  tooltipText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.inverseOnSurface },
 }));

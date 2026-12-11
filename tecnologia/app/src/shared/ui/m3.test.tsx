@@ -3,9 +3,10 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { useState } from 'react';
 import { StyleSheet, Text, type ViewStyle } from 'react-native';
 import { ColorPicker } from './color-picker';
-import { Card, ListItem, SwitchRow, Tooltip } from './controls';
+import { Card, ListItem, SwitchRow } from './controls';
 import { Dialog } from './dialog';
-import { Button, InputChip, TextField } from './form';
+import { Button, InputChip, Question, TextField } from './form';
+import { SelectField } from './select-field';
 import { Banner, FieldError, Hint, splitFirstSentence } from './notices';
 import { AddPill, PillChecks, PillGroup } from './pills';
 import { Snackbar } from './snackbar';
@@ -47,6 +48,57 @@ describe('TextField', () => {
     await render(<TextField label="Fecha de nacimiento" value="14/03/1988" onPressField={onPress} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Fecha de nacimiento: 14/03/1988' }));
     expect(onPress).toHaveBeenCalled();
+  });
+});
+
+describe('«(opcional)», always the same (decision 27)', () => {
+  it('beside the title, smaller and muted, and read as «{title}, opcional»', async () => {
+    await render(
+      <>
+        <Question optional>Grupo sanguíneo</Question>
+        <TextField label="Nota de hoy" optional value="" onChangeText={() => {}} />
+        <SelectField label="Distrito" optional options={[{ code: '1', name: 'Miraflores' }]} value={null} onChange={() => {}} />
+      </>,
+    );
+    expect(screen.getByLabelText('Grupo sanguíneo, opcional')).toBeTruthy();
+    expect(screen.getByLabelText('Nota de hoy, opcional')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Distrito, opcional: Elegir' })).toBeTruthy();
+    const marks = screen.getAllByText(' (opcional)');
+    expect(marks).toHaveLength(3);
+    for (const m of marks) expect(StyleSheet.flatten(m.props.style).fontSize).toBeLessThanOrEqual(12);
+    expect(screen.queryByText('opcional')).toBeNull(); // never a loose line under a field
+  });
+});
+
+describe('TextField with its kind (decision 20)', () => {
+  function Typed({ kind, start = '' }: { kind: 'personName' | 'note' | 'weight'; start?: string }) {
+    const [v, setV] = useState(start);
+    return <TextField label="Campo" kind={kind} value={v} onChangeText={setV} />;
+  }
+
+  it('what the kind does not take does not go in, with no error', async () => {
+    await render(<Typed kind="personName" />);
+    await fireEvent.changeText(screen.getByLabelText('Campo'), 'Ma4ría');
+    expect(screen.getByLabelText('Campo').props.value).toBe('María');
+    expect(screen.getByLabelText('Campo').props.maxLength).toBe(40);
+  });
+
+  it('the note always shows its counter', async () => {
+    await render(<Typed kind="note" start="Dormí mal" />);
+    expect(screen.getByText('9/500')).toBeTruthy();
+  });
+
+  it('a name shows it only near the limit, with «Máximo 40 letras.»', async () => {
+    await render(<Typed kind="personName" start={'a'.repeat(36)} />);
+    expect(screen.getByText('36/40')).toBeTruthy();
+    expect(screen.getByText('Máximo 40 letras.')).toBeTruthy();
+  });
+
+  it('the weight keeps one comma and two decimals, with the decimal keyboard', async () => {
+    await render(<Typed kind="weight" />);
+    await fireEvent.changeText(screen.getByLabelText('Campo'), '72.456');
+    expect(screen.getByLabelText('Campo').props.value).toBe('72,45');
+    expect(screen.getByLabelText('Campo').props.keyboardType).toBe('decimal-pad');
   });
 });
 
@@ -166,18 +218,6 @@ describe('ListItem', () => {
     await fireEvent.press(more);
     await fireEvent.press(await screen.findByRole('menuitem', { name: 'Archivar' }));
     expect(archive).toHaveBeenCalled();
-  });
-});
-
-describe('Tooltip', () => {
-  it('a 48 dp «i» shows the help', async () => {
-    await render(<Tooltip label="Qué es la última hospitalización" text="Sale de tu registro, cuando marcas que te quedaste en el hospital." />);
-    const button = screen.getByRole('button', { name: 'Qué es la última hospitalización' });
-    expect(flat(button).height).toBeGreaterThanOrEqual(48);
-    expect(screen.queryByText(/Sale de tu registro/)).toBeNull();
-    await fireEvent.press(button);
-    expect(screen.getByText('Sale de tu registro, cuando marcas que te quedaste en el hospital.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Qué es la última hospitalización' }).props.accessibilityState).toMatchObject({ expanded: true });
   });
 });
 

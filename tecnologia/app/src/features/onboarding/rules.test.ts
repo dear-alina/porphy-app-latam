@@ -99,9 +99,12 @@ describe('«Tu porfiria»', () => {
     expect(yourPorphyriaMissing({ ...draft, type: 'AIP', yearUnknown: true, tests: ['biochemical'] }, 1990, 2026)).toEqual([]);
   });
 
-  it('an impossible year is still missing', () => {
+  it('an impossible year asks to check it, not that it is missing', () => {
     expect(missingLine(yourPorphyriaMissing({ ...PATIENT, diagnosed: true, type: 'AIP', year: '2030', tests: ['genetic'] }, 1990, 2026))).toBe(
-      'Falta: año del diagnóstico',
+      'Revisa: año del diagnóstico',
+    );
+    expect(missingLine(yourPorphyriaMissing({ ...PATIENT, diagnosed: true, year: '2030' }, 1990, 2026))).toBe(
+      'Falta: tipo de porfiria, cómo se confirmó. Revisa: año del diagnóstico',
     );
   });
 
