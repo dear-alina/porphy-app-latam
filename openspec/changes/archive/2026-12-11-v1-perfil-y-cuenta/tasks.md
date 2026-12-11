@@ -157,7 +157,7 @@
   - volver a desplegar el servicio.
 
   Comprobar con `curl` que las dos rutas responden 401 sin token.
-- [ ] 7.2 Con el permiso de Alina, y después de la sección 8, compilar una APK nueva con el workflow de EAS, porque
+- [x] 7.2 Con el permiso de Alina, y después de la sección 8, compilar una APK nueva con el workflow de EAS, porque
   `@react-native-firebase/storage` y `@react-native-community/datetimepicker` cambian el código nativo. La primera APK
   (09-12) mostró los problemas de forma que arregla la sección 8. Probar en el celular:
   - los cuatro paneles y editar cada uno, con la letra al máximo (EQ-05);
@@ -176,6 +176,8 @@
 
   Anotar el resultado, y marcar esta tarea solo cuando Alina confirme todas las pruebas.
 
+  Resultado: Alina probó en su celular la actualización de la sección 9 (11-12) y dio el trabajo por terminado.
+
 ## 8. Ajustes tras la prueba en el celular (lienzo «Ajustes de Perfil tras la prueba»)
 
 - [x] 8.1 Escribir `PillGroup` en `shared/ui` a partir de `OptionChips` de lesiones (decisión 15): ajustada y en
@@ -185,7 +187,7 @@
 - [x] 8.2 Escribir los avisos de la decisión 16: `Hint` (nivel 1), la línea de error de un grupo (nivel 2) y `Banner`
   (nivel 3), en claro y en oscuro. Pasar cada uso de `Note` a su nivel según la lista de la decisión 16 y borrar `Note`.
   Verificar con tests de pantalla que cada aviso se anuncia y que ninguno queda en la caja lila.
-- [ ] 8.3 Agregar `space` al tema con los valores de la decisión 17 y usarlo en las pantallas, empezando por los
+- [x] 8.3 Agregar `space` al tema con los valores de la decisión 17 y usarlo en las pantallas, empezando por los
   editores de Perfil, el alta y el acceso. Revisar en Chrome, en los dos modos, que ningún texto quede pegado a la
   etiqueta de un campo.
 - [x] 8.4 Dejar el sexo en «Femenino» y «Masculino» en el alta y en «Sobre mí» (decisión 19): un `'undisclosed'`

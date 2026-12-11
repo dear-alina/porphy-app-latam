@@ -14,15 +14,19 @@ mientras falte un dato obligatorio del paso, y encima SHALL mostrarse una línea
 campo pendiente, sin color de error. Lo respondido SHALL guardarse en el teléfono a medida que se escribe.
 
 El aspecto SHALL ser el de la pantalla `details` del prototipo:
-- las etiquetas van sobre los campos, con `*` en los obligatorios y «opcional» en los opcionales;
+- cada campo lleva su etiqueta dentro, con `*` en los obligatorios y «(opcional)», más chico y en gris, en los opcionales
+  (spec `appearance`);
+- un año del diagnóstico escrito que no vale SHALL decir qué está mal en el campo (spec `profile`, «El año dice qué está
+  mal»), y el pie SHALL decir «Revisa: año del diagnóstico» en vez de «Falta: …»;
 - nombres y apellidos van en dos columnas;
-- los segmentados van en un contenedor lavanda, y la opción elegida en índigo con ✓;
-- las opciones múltiples son píldoras.
+- las opciones, de una o de varias, van en la píldora única de la app (la de «Lesión nueva»): la elegida con el borde
+  marcado y el texto en negrita, sin ✓; las pocas y cortas, en columnas del mismo ancho;
+- las ayudas y los avisos siguen los tres niveles de la spec `appearance`.
 
 #### Scenario: «Falta» corto y que lleva a cualquier campo
 - **GIVEN** el paso «Sobre ti» con siete datos pendientes
 - **WHEN** la persona mira el pie
-- **THEN** se lee «Falta: nombres, apellidos, fecha de nacimiento y 4 más» en una o dos líneas, y al tocarlo la pantalla se desplaza al primer campo pendiente; si es una lista, la abre, y si es un segmentado, lo deja a la vista
+- **THEN** se lee «Falta: nombres, apellidos, fecha de nacimiento y 4 más» en una o dos líneas, y al tocarlo la pantalla se desplaza al primer campo pendiente; si es una lista, la abre, y si es un grupo de píldoras, lo deja a la vista
 
 #### Scenario: Sí siempre primero
 - **WHEN** se muestra cualquier pregunta de sí o no del alta
@@ -57,8 +61,8 @@ Como en el prototipo, la primera opción SHALL ser una tarjeta seleccionable con
 - **THEN** aparecen los datos personales
 
 ### Requirement: Datos personales con la dirección del país
-El sistema SHALL pedir como obligatorios nombres, apellidos, fecha de nacimiento, sexo asignado al nacer («Femenino»,
-«Masculino» o «Prefiero no decirlo») y los dos primeros niveles de la división territorial del país. En Perú, la
+El sistema SHALL pedir como obligatorios nombres, apellidos, fecha de nacimiento, sexo asignado al nacer («Femenino» o
+«Masculino», en dos píldoras del mismo ancho) y los dos primeros niveles de la división territorial del país. En Perú, la
 división SHALL ser departamento y provincia (obligatorios) y distrito (opcional, decisión de Alina del 03-12), con listas
 encadenadas tomadas del catálogo oficial de ubigeo. La edad mínima SHALL salir de la configuración del país (18 en Perú).
 Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los nombres compuestos.
@@ -66,7 +70,13 @@ Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los no
 #### Scenario: Distrito opcional
 - **GIVEN** la persona eligió departamento y provincia y no eligió distrito
 - **WHEN** mira el pie del paso
-- **THEN** «Falta: …» no menciona el distrito y «Continuar» está activo; el campo dice «opcional»
+- **THEN** «Falta: …» no menciona el distrito y «Continuar» está activo; la etiqueta dice «Distrito (opcional)», sin
+  texto debajo del campo
+
+#### Scenario: Un año que no llega en el alta
+- **WHEN** la persona escribe 2100 en «Año del diagnóstico» y sale del campo
+- **THEN** el campo dice «Ese año todavía no llega. Escribe 2026 o antes.», el pie dice «Revisa: año del diagnóstico» y
+  «Continuar» queda desactivado
 
 #### Scenario: Listas encadenadas
 - **GIVEN** la persona eligió el departamento «Cusco»
@@ -79,7 +89,7 @@ Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los no
 
 #### Scenario: Con qué cuenta entró
 - **WHEN** se muestra el paso «Sobre ti»
-- **THEN** arriba se lee, en un aviso lavanda con ✓, «Entraste con {correo}», con el correo de la sesión (del enlace o de Google). Ese correo no se guarda en el perfil.
+- **THEN** arriba se lee, como ayuda en texto pequeño con un ✓ verde y sin caja, «Entraste con {correo}», con el correo de la sesión (del enlace o de Google). Ese correo no se guarda en el perfil.
 
 #### Scenario: Qué muestra la tarjeta
 - **WHEN** se muestra el paso «Sobre ti»
