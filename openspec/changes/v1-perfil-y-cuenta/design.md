@@ -290,7 +290,8 @@ prueba». Se aplican en toda la app, también en el alta y en el acceso.
     - la píldora punteada «+ Añadir …» (en `link`) es un botón, con la misma forma.
 
     Reemplaza a `ChoiceChips`, `ConnectedButtons` y `Chip` en todas las pantallas. Cuadrículas aprobadas: sexo en 2,
-    «Apariencia» en 3, «¿Cómo se confirmó?» en 3, grupo sanguíneo en 4 con «No lo sé» a lo ancho, «No» y «Sí» en 2.
+    «Apariencia» en 3, grupo sanguíneo en 4 con «No lo sé» a lo ancho, «No» y «Sí» en 2. «¿Cómo se confirmó?» va
+    ajustada (decisión 23).
 
     *Riesgo aceptado:* el borde de la no elegida (`outlineVariant`) no llega a 3:1, como en lesiones. La píldora se
     reconoce por su texto y su forma, y la elegida sí tiene un borde de 3:1 o más.
@@ -355,6 +356,72 @@ prueba». Se aplican en toda la app, también en el alta y en el acceso.
     `Sex` conserva `'undisclosed'` para leer los perfiles que ya lo tienen: se ve sin elegir y no obliga a cambiarlo al
     editar otro dato de «Sobre mí». En el alta sigue siendo obligatorio.
 
+Las decisiones 20 a 28 salen de la segunda prueba en el celular (11-12, update OTA de la sección 8) y del lienzo
+«Ajustes finales de Perfil», aprobado por Alina el 11-12.
+
+20. **Una regla por tipo de campo (`shared/domain/limits.ts`).** Cada campo toma de una sola tabla su largo máximo
+    (`maxLength` nativo), los caracteres que acepta (lo demás no entra al escribir, sin error) y su teclado. El rango se
+    valida al guardar. Referencias: E.164 (15 dígitos), RFC 3696 (correo de 254) y Material 3 (contador si hay límite
+    largo).
+
+    | Tipo | Campos | Acepta | Máximo |
+    |---|---|---|---|
+    | Nombre de persona | nombres, apellidos, nombre y apellido del contacto, nombre del especialista | letras con tilde, ü y ñ, espacio, apóstrofo, guion y punto («Dra.»); empieza con letra; sin números ni dos espacios seguidos | 40 |
+    | Correo | acceso, «Tu correo» | sin espacios, en minúsculas | 254 |
+    | Nombre corto | enfermedad, síntoma propio, alergia, especialidad | letras, números, espacio y `- ( ) / , .`; sin emojis ni dos espacios | 40 |
+    | Nombre de cirugía | cirugía | como el nombre corto | 60 |
+    | Palabra suelta | «Otra opción» de lesiones, buscar en listas | como el nombre corto | 30 |
+    | Nota | nota del día | texto libre, con emojis; sin líneas vacías seguidas; contador «45/500» | 500 |
+    | Año | diagnóstico, cirugía | dígitos | 4 |
+    | Talla | talla | dígitos, entero, de 40 a 250 | 3 |
+    | Peso | peso | hasta 3 enteros, una coma y 2 decimales; el punto pasa a coma; de 2 a 300 | 6 («999,99») |
+    | Minutos | minutos en la luz | dígitos, de 0 a 720 | 3 |
+    | Celular | especialista, contactos | dígitos según el país (decisión 18) | 7 a 11 |
+
+    Fuera de la nota, el contador aparece solo cuando faltan 5 o menos para el límite, con «Máximo {n} letras.».
+21. **El año dice qué está mal.** Para el año del diagnóstico y el de la cirugía, en el alta y en Perfil, bajo el campo:
+    - vacío: «Falta: el año» (en la cirugía, «Falta: el año de la cirugía», solo con mes);
+    - con menos de 4 números: «Escribe el año con 4 números.»;
+    - después de este año: «Ese año todavía no llega. Escribe {año actual} o antes.»;
+    - antes de nacer: «Escribe {año de nacimiento} o después: el año en que naciste.».
+
+    Sale al salir del campo o al tocar «Continuar» o «Guardar», no mientras se escribe. En el pie del alta, un año escrito
+    que no vale dice «Revisa: año del diagnóstico», y «Falta: …» queda para el vacío. El año actual sale del reloj.
+22. **La ayuda de una fila va debajo, siempre visible.** `Tooltip` sale: su burbuja clara brillaba más que los datos en
+    oscuro y le quitaba ancho a la fila. La fila queda como las demás, con su valor a la derecha, y debajo va un `Hint`
+    (nivel 1 de la decisión 16) con el ícono «i» al lado del texto. Solo se usaba en «Última hospitalización».
+23. **«Mi salud», segunda vuelta.**
+    - «¿Cómo se confirmó?»: solo «Bioquímica» y «Genética», de varias opciones (`checkbox`), con «Puedes elegir las
+      dos.», como en el alta. Ajustadas: se acomodan en la fila y bajan si no caben, sin partir palabras. Lo guardado
+      como «las dos» se ve con las dos marcadas.
+    - El año y «No lo recuerdo» comparten la fila también en la tarjeta: el campo pide menos ancho.
+    - «Cambiar» el tipo pasa a botón de texto, como «Editar».
+    - El especialista va en un recuadro con el título «Especialista» y la papelera en la misma fila. Tiene «Nombre»,
+      «Especialidad (opcional)» y «Celular». Para guardarlo basta el nombre o el celular. `Specialist` suma
+      `specialty?`, y lo guardado antes se lee sin especialidad.
+    - En la cirugía, «Mes (opcional)» lleva la etiqueta siempre arriba del campo, para caber en media fila.
+    - Las archivadas van plegadas bajo la fila «Archivadas (n)», que no aparece sin archivadas. Abiertas, cada una se ve
+      como las activas, con su punto atenuado, y su «Más opciones» ofrece «Restaurar».
+24. **«Celulares» muestra solo los que tienen la sesión abierta.** El cerrado sigue en el servidor con `closedAt` (el
+    celular perdido lo necesita para borrarse), pero no se lista. Así, un celular que se cerró y vuelve a entrar con otro
+    identificador sale una sola vez. Se descartó reabrir el mismo identificador en el servidor: un celular perdido que
+    aún tiene su sesión podría reabrirse solo.
+25. **Cerrar sesión y borrar la cuenta, lejos uno del otro.** «Cerrar sesión» va en su grupo «Sesión», con ícono de salida
+    y «Tus datos se quedan en la nube y en este celular.». Al final de la página, separada por 40 dp, la fila plegable
+    «Más opciones de la cuenta» guarda «Borrar mi cuenta» (ícono de papelera, en rojo, con «Borra tus datos de este
+    celular y de la nube. No se puede deshacer.»), que abre el diálogo de siempre. Se pliega al salir de Perfil.
+26. **«Privacidad y términos» dice qué y cuándo.** Una fila: «Política de privacidad y términos de uso», debajo «Versión
+    {versionLabel}» (hoy «provisional · diciembre de 2026») y «Los aceptaste el {día} de {mes} de {año}», con «Leer».
+27. **«(opcional)» siempre igual.** Los componentes compartidos (pregunta, campo y lista) llevan la prop `optional`, que
+    pone «(opcional)» junto al título, un punto más chico y en `onSurfaceVariant`, y TalkBack lo lee «{título},
+    opcional». Nunca debajo del campo, que es para ayuda y errores, ni junto a `*`. Si toda una sección es opcional, se
+    dice una vez arriba. Cambian «Distrito» (alta y «Sobre mí»), «Mes» de la cirugía, la nota del día, «Especialidad» y
+    las preguntas de «Para urgencias».
+28. **Espacio, segunda vuelta.** El tema suma `space.screenTop` (16, arriba de cada pantalla: el alta tenía 6, el acceso
+    28 y las pestañas 8 o 12) y `space.section` (24, entre secciones). Una hoja deja 16 entre su subtítulo y el primer
+    campo, igual que la regla de la decisión 17. Lo demás sigue la auditoría del lienzo: campos seguidos a 12, títulos
+    de sección a 8 de su contenido, errores a 4 de su grupo, y filas de dos líneas con 8 arriba y abajo.
+
 ## Risks / Trade-offs
 
 - **[La clave de las fotos vive en Firestore]** Quien tenga acceso de administrador al proyecto podría leer la clave y las
@@ -385,6 +452,8 @@ prueba». Se aplican en toda la app, también en el alta y en el acceso.
 - Los teléfonos guardados sin código se leen como del país del perfil, y se guardan con código la próxima vez que se
   edita su panel (decisión 18).
 - Un sexo `'undisclosed'` guardado se queda así hasta que la persona elija otro (decisión 19).
+- Un especialista guardado sin especialidad se lee igual, y un texto guardado más largo que su nuevo límite se muestra
+  entero: el límite solo frena lo que se escribe (decisiones 20 y 23).
 - **Orden del despliegue:**
   1. reglas de Firestore y de Storage;
   2. el servicio;

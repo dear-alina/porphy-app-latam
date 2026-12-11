@@ -62,8 +62,14 @@ En toda la app:
 - ningún estado (elegido, encendido, activo, con error) SHALL comunicarse solo con el color: SHALL llevar además ✓, un
   ícono, un borde más grueso o el texto en negrita;
 - ningún campo SHALL repetir su nombre en un texto encima de su etiqueta;
-- el espacio SHALL salir de los valores del tema: 16 dp entre un texto y un campo con contorno debajo, 12 entre campos y
-  entre un campo y una píldora en la misma fila, y 8 entre píldoras;
+- el espacio SHALL salir de los valores del tema: 16 dp entre un texto y un campo con contorno debajo (también el primer
+  campo de una hoja), 12 entre campos y entre un campo y una píldora en la misma fila, 8 entre píldoras, 16 arriba de
+  cada pantalla y 24 entre secciones;
+- cada campo que se escribe SHALL seguir la regla de su tipo de dato (nombre de persona, correo, nombre corto, nota, año,
+  talla, peso, minutos o celular): un largo máximo y solo los caracteres que acepta, sin mostrar error por lo que no
+  entra. La nota SHALL mostrar su contador;
+- lo opcional SHALL decir «(opcional)» junto a su título, más chico y en gris, nunca debajo del campo; si toda una
+  sección es opcional, SHALL decirse una vez arriba;
 - cada campo SHALL tener su etiqueta, que SHALL NOT ser solo un texto de ejemplo dentro del campo;
 - un error de un campo SHALL aparecer en ese mismo campo y anunciarse en TalkBack. Siguiendo la regla del alta, sin rojo:
   con un borde índigo más grueso y un ícono;
@@ -82,6 +88,19 @@ cada uno para TalkBack.
 - **GIVEN** la persona elige «O+» en el grupo sanguíneo
 - **WHEN** lo mira o lo recorre con TalkBack
 - **THEN** «O+» lleva un borde más grueso y el texto en negrita, sin ✓, y TalkBack dice que está elegido
+
+#### Scenario: Un nombre sin números
+- **WHEN** la persona escribe «Ma4ría» en «Nombres»
+- **THEN** el 4 no entra y el campo dice «María», sin error
+
+#### Scenario: Un peso con decimales
+- **WHEN** la persona escribe «72.456» en «Peso (kg)»
+- **THEN** el campo queda en «72,45»
+
+#### Scenario: Lo opcional pesa menos
+- **WHEN** la persona mira «Distrito» en el alta
+- **THEN** la etiqueta dice «Distrito (opcional)», con «(opcional)» más chico y en gris, y TalkBack lee «Distrito,
+  opcional»
 
 #### Scenario: Un botón de texto pequeño
 - **WHEN** la persona toca cerca del borde de «Editar» en un panel

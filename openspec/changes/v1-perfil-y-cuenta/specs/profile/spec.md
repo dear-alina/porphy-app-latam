@@ -61,27 +61,39 @@ celular y verse al instante en el saludo del Inicio.
 ### Requirement: Mi salud
 «Mi salud» SHALL mostrar estos datos, en orden:
 - **la porfiria:** el nombre del tipo o de la familia en negrita y, debajo, cómo se confirmó y el año, o «Sin
-  diagnóstico». Su botón «Cambiar» SHALL abrir la hoja «Cambiar tu tipo» que ya existe;
+  diagnóstico». Su botón de texto «Cambiar» SHALL abrir la hoja «Cambiar tu tipo» que ya existe;
 - **«Otras enfermedades»:** cada una con su punto de color;
 - **«Historia médica»:** «Cirugías previas» y «Última hospitalización»;
-- **«Especialista»:** nombre y teléfono, opcionales.
+- **«Especialista»:** nombre, especialidad y celular, opcionales.
 
 El editor de «Mi salud» SHALL permitir:
-- **la prueba del diagnóstico y el año** (bioquímica, genética o ambas, y «No lo recuerdo»), con las reglas del alta.
-  Solo aparece con un tipo confirmado. La prueba SHALL ir en tres píldoras del mismo ancho. El campo «Año del
-  diagnóstico» y la píldora «No lo recuerdo» SHALL ir en la misma fila, sin texto de ayuda. Con «No lo recuerdo», el
-  campo SHALL quedar vacío y apagado. Sin año ni «No lo recuerdo», SHALL decir «Falta: año del diagnóstico»;
-- **las cirugías previas:** cada una con su nombre, de hasta 80 caracteres, y «Mes (opcional)» y año. SHALL NOT aceptar
+- **la prueba del diagnóstico y el año**, con las reglas del alta. Solo aparece con un tipo confirmado. La prueba SHALL ir
+  en dos píldoras de varias opciones, «Bioquímica» y «Genética», con «Puedes elegir las dos.»; SHALL acomodarse en la
+  fila y bajar si no caben, sin partir una palabra. El campo «Año del diagnóstico» y la píldora «No lo recuerdo» SHALL
+  ir en la misma fila, sin texto de ayuda. Con «No lo recuerdo», el campo SHALL quedar vacío y apagado. El año SHALL
+  decir qué está mal (requisito «El año dice qué está mal»);
+- **las cirugías previas:** cada una con su nombre, de hasta 60 caracteres, y «Mes (opcional)» y año. SHALL NOT aceptar
   un mes sin año. «+ Añadir una cirugía» suma una, y cada una va en su recuadro con un botón «Quitar» de papelera;
-- **el especialista:** SHALL empezar con «+ Añadir especialista», igual que las cirugías, y quitarse con «Quitar
-  especialista». Su teléfono SHALL llevar el código de país, con el largo de ese país (requisito «Teléfono con código de
-  país»).
+- **el especialista:** SHALL empezar con «+ Añadir especialista», igual que las cirugías, e ir en un recuadro con el
+  título «Especialista» y su papelera «Quitar especialista» en la misma fila. SHALL tener «Nombre», «Especialidad
+  (opcional)» y «Celular», y guardarse con el nombre o el celular. El celular SHALL llevar el código de país, con el
+  largo de ese país (requisito «Teléfono con código de país»).
 
 Con «Guardar» apagado por un dato que falta, junto a los botones SHALL leerse «Revisa lo marcado arriba.».
 
 «Última hospitalización» SHALL ser de solo lectura: la fecha del último día marcado «Me quedé en el hospital» en el
-registro, o «Sin añadir». Un botón «i» SHALL mostrar «Sale de tu registro, cuando marcas que te quedaste en el
-hospital.».
+registro, o «Sin añadir», alineada como las otras filas. Debajo SHALL leerse siempre, como ayuda con el ícono «i» al
+lado, «Sale de tu registro, cuando marcas que te quedaste en el hospital.».
+
+#### Scenario: Las dos pruebas
+- **GIVEN** Ana con PCT confirmada por prueba bioquímica y genética
+- **WHEN** edita «Mi salud»
+- **THEN** «Bioquímica» y «Genética» están marcadas, cada una en su píldora entera, y TalkBack dice que las dos están
+  elegidas
+
+#### Scenario: Especialista con especialidad
+- **WHEN** Ana añade a «Alan Ríos», «Hematología» y el celular «987 654 321» con +51, y toca «Guardar»
+- **THEN** el panel muestra «Alan Ríos», «Hematología» y «+51 987 654 321»
 
 #### Scenario: La hospitalización sale del registro
 - **GIVEN** Ana marcó «Me quedé en el hospital» el 12 de noviembre y nunca después
@@ -112,8 +124,9 @@ botón «Más opciones» SHALL ofrecer «Archivar». La hoja SHALL tener:
   con su nombre;
 - «Guardar», activo solo si algo cambió, y «Cancelar».
 
-Archivar SHALL sacar la enfermedad del registro sin borrar lo anotado. Las archivadas SHALL verse aparte, bajo
-«Archivadas», con «Restaurar». «Añadir una enfermedad» SHALL sumar una nueva. Un nombre que ya existe SHALL NOT duplicarse:
+Archivar SHALL sacar la enfermedad del registro sin borrar lo anotado. Las archivadas SHALL ir plegadas bajo la fila
+«Archivadas (n)», que SHALL NOT aparecer sin archivadas. Al abrirla, cada archivada SHALL verse con su nombre y su punto
+de color atenuado, y su «Más opciones» SHALL ofrecer «Restaurar». «Añadir una enfermedad» SHALL sumar una nueva. Un nombre que ya existe SHALL NOT duplicarse:
 si está archivada, se ofrece restaurarla, y si no, se avisa.
 
 #### Scenario: Cambia el color
@@ -124,7 +137,12 @@ si está archivada, se ofrece restaurarla, y si no, se avisa.
 #### Scenario: Archiva sin perder lo anotado
 - **GIVEN** Ana anotó síntomas de «Asma» en varios días
 - **WHEN** toca «Archivar» en «Más opciones» de «Asma»
-- **THEN** «Asma» pasa a «Archivadas», ya no sale en el registro, y los días anotados conservan sus valores
+- **THEN** «Asma» pasa a «Archivadas (1)», plegada, ya no sale en el registro, y los días anotados conservan sus valores
+
+#### Scenario: Restaura desde las archivadas
+- **GIVEN** «Asma» archivada
+- **WHEN** Ana abre «Archivadas (1)» y toca «Restaurar» en «Más opciones» de «Asma»
+- **THEN** «Asma» vuelve a la lista con su color y la fila «Archivadas» desaparece
 
 #### Scenario: Un nombre repetido
 - **GIVEN** Ana tiene «Asma» archivada
@@ -172,8 +190,28 @@ copia en la nube si está activa.
 - **WHEN** Ana escribe 400 en la talla
 - **THEN** el campo de la talla dice «La talla va de 40 a 250 cm.» y la app no la guarda
 
+### Requirement: El año dice qué está mal
+El año del diagnóstico y el año de una cirugía, en el alta y en «Mi salud», SHALL decir bajo su campo, al salir del
+campo o al intentar seguir:
+- vacío: «Falta: el año» («Falta: el año de la cirugía» en una cirugía con mes);
+- con menos de 4 números: «Escribe el año con 4 números.»;
+- después de este año: «Ese año todavía no llega. Escribe {año actual} o antes.»;
+- antes del año de nacimiento: «Escribe {año de nacimiento} o después: el año en que naciste.».
+
+Mientras se escribe, SHALL NOT mostrar el error.
+
+#### Scenario: Un año que no llega
+- **GIVEN** el 11 de diciembre de 2026
+- **WHEN** Ana escribe 2100 en «Año del diagnóstico» y sale del campo
+- **THEN** el campo dice «Ese año todavía no llega. Escribe 2026 o antes.» y la app no guarda
+
+#### Scenario: Antes de nacer
+- **GIVEN** Ana nació en 1988
+- **WHEN** escribe 1975 en «Año del diagnóstico» y sale del campo
+- **THEN** el campo dice «Escribe 1988 o después: el año en que naciste.»
+
 ### Requirement: Teléfono con código de país
-El teléfono del especialista y el celular de cada contacto de urgencia SHALL llevar el código de país dentro del campo,
+El celular del especialista y el de cada contacto de urgencia SHALL llevar el código de país dentro del campo,
 con su bandera. SHALL empezar con el país del perfil. Al tocar el código, SHALL abrirse la hoja «Código de país» con los
 19 países de Latinoamérica, el del perfil primero.
 
@@ -182,7 +220,7 @@ números.» (por ejemplo, «En Perú son 8 o 9 números.») y no guardar. El nú
 guardado antes sin código SHALL leerse como del país del perfil.
 
 #### Scenario: No deja escribir de más
-- **GIVEN** el teléfono del especialista con el código +51
+- **GIVEN** el celular del especialista con el código +51
 - **WHEN** Ana escribe 12 números
 - **THEN** el campo se queda con los 9 primeros
 

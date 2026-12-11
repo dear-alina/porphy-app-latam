@@ -28,10 +28,13 @@ SHALL seguir diciendo la verdad sobre el guardado, como en `daily-log-sync`.
 - **THEN** el día que guarda después dice «Guardado en el celular» y no sale del celular
 
 ### Requirement: Celulares con la sesión
-«App y cuenta» SHALL mostrar «Celulares», con cada celular donde la cuenta tiene sesión:
+«App y cuenta» SHALL mostrar «Celulares», solo con los celulares donde la cuenta tiene la sesión abierta:
 - un nombre legible del modelo;
 - «Este celular» en el actual;
 - «Activo ahora» o «Activo por última vez el 30 ago».
+
+Un celular cerrado SHALL NOT listarse, aunque su registro siga en el servidor. Así, un celular que se cerró y volvió a
+entrar SHALL verse una sola vez.
 
 Cada celular que no es este SHALL llevar «Cerrar sesión», con confirmación («¿Cerrar la sesión en ese celular?», «Se
 cerrará la próxima vez que se abra con conexión, y se borrarán los datos que tiene.», con «Cerrar sesión» y «Cancelar»).
@@ -49,7 +52,12 @@ días en la cuenta.
 #### Scenario: Cierra el celular perdido
 - **GIVEN** Ana entró en un celular nuevo y su celular anterior figura en «Celulares»
 - **WHEN** toca «Cerrar sesión» en el anterior y confirma
-- **THEN** el anterior aparece como cerrado, y al abrirse con conexión vuelve al acceso sin los datos de Ana
+- **THEN** el anterior sale de la lista, y al abrirse con conexión vuelve al acceso sin los datos de Ana
+
+#### Scenario: Vuelve a entrar en el mismo celular
+- **GIVEN** la sesión del celular de Ana se cerró desde otro celular
+- **WHEN** Ana vuelve a entrar en ese celular
+- **THEN** en «Celulares» ese celular se ve una sola vez, como «Este celular»
 
 #### Scenario: Sin conexión
 - **GIVEN** Ana sin conexión
@@ -57,7 +65,10 @@ días en la cuenta.
 - **THEN** ve «Necesitas conexión para cerrar la sesión en otro celular.» con «Reintentar», y nada cambia
 
 ### Requirement: Borrar la cuenta
-La última fila de «App y cuenta» SHALL ser «Borrar mi cuenta», en rojo. Al tocarla, SHALL abrir un diálogo: «¿Borrar tu
+«Cerrar sesión» SHALL ir en su grupo «Sesión», con su ícono y «Tus datos se quedan en la nube y en este celular.».
+«Borrar mi cuenta» SHALL NOT estar junto a él: SHALL ir al final de la página, separada, dentro de la fila plegable «Más
+opciones de la cuenta», en rojo, con su ícono y «Borra tus datos de este celular y de la nube. No se puede deshacer.».
+La fila SHALL volver a plegarse al salir de «Perfil». Al tocar «Borrar mi cuenta», SHALL abrir un diálogo: «¿Borrar tu
 cuenta?», «Se borran tu cuenta y todos tus datos, también los de la nube. No se puede deshacer.», con «Cancelar» y
 «Borrar cuenta» en rojo. El borrado SHALL necesitar conexión.
 
@@ -73,7 +84,7 @@ otra vez.», «Cancelar» e «Intentar otra vez», y SHALL NOT borrar nada del c
 
 #### Scenario: Borra su cuenta
 - **GIVEN** Luis con la copia en la nube y fotos subidas
-- **WHEN** toca «Borrar mi cuenta» y confirma
+- **WHEN** abre «Más opciones de la cuenta», toca «Borrar mi cuenta» y confirma
 - **THEN** su perfil, sus días, sus lesiones y sus fotos ya no están en la nube ni en el celular, su cuenta no existe, y
   ve el acceso con «Tu cuenta se borró.»
 
@@ -86,8 +97,15 @@ otra vez.», «Cancelar» e «Intentar otra vez», y SHALL NOT borrar nada del c
 - **THEN** su cuenta y sus datos siguen igual
 
 ### Requirement: Releer la privacidad y los términos
-«App y cuenta» SHALL mostrar «Privacidad y términos», con «Aceptados el 3 dic 2026» y «Leer», que abre los textos de la
-versión aceptada sin pedir aceptarlos otra vez.
+«App y cuenta» SHALL mostrar «Privacidad y términos», con una fila «Política de privacidad y términos de uso» que diga
+debajo la versión aceptada («Versión provisional · diciembre de 2026») y cuándo («Los aceptaste el 3 de diciembre de
+2026»), y «Leer», que abre los textos de esa versión sin pedir aceptarlos otra vez.
+
+#### Scenario: Ve qué aceptó
+- **GIVEN** Ana aceptó la versión «provisional · diciembre de 2026» el 3 de diciembre de 2026
+- **WHEN** mira «Privacidad y términos»
+- **THEN** lee «Política de privacidad y términos de uso», «Versión provisional · diciembre de 2026» y «Los aceptaste el
+  3 de diciembre de 2026»
 
 #### Scenario: Relee los términos
 - **WHEN** Ana toca «Leer» en «Privacidad y términos»

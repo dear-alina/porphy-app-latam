@@ -169,7 +169,10 @@
   - cerrar la sesión del otro celular;
   - borrar una cuenta de prueba;
   - los ajustes de la sección 8: las píldoras, los avisos, el año del diagnóstico, el teléfono, las alergias, los
-    colores y el acceso, en claro y en oscuro.
+    colores y el acceso, en claro y en oscuro;
+  - los de la sección 9: los límites de los campos, los avisos del año, la ayuda de la hospitalización, el especialista,
+    las archivadas, «Celulares» tras volver a entrar, «Más opciones de la cuenta», los términos, «(opcional)» y el
+    espacio de cada pantalla, en claro y en oscuro.
 
   Anotar el resultado, y marcar esta tarea solo cuando Alina confirme todas las pruebas.
 
@@ -203,4 +206,38 @@
 - [x] 8.9 En el acceso y en «Falta un paso», quitar el texto «Correo electrónico» y «Tu correo» de encima de su campo,
   para que el nombre salga una sola vez. Verificar con los tests del acceso.
 - [x] 8.10 Correr `npm run verify` en `tecnologia/app`.
+
+## 9. Ajustes finales (lienzo «Ajustes finales de Perfil», 11-12)
+
+- [x] 9.1 Escribir `shared/domain/limits.ts` con la tabla de la decisión 20 (largo, filtro y teclado por tipo) y usarla
+  en cada campo que se escribe: acceso, alta, «Sobre mí», «Mi salud», «Para urgencias», enfermedades, síntomas propios,
+  lesiones, nota y minutos de luz. Agregar el contador a `TextField` (siempre en la nota; en los demás, a 5 del límite).
+  Verificar con tests puros de cada regla («Ma4ría» → «María», «72.456» → «72,45», 720 minutos) y de pantalla del
+  contador.
+- [x] 9.2 Avisos del año (decisión 21) en el año del diagnóstico y de la cirugía, en el alta y en «Mi salud», con
+  «Revisa: año del diagnóstico» en el pie del alta. Verificar con tests: 2100, un año antes de nacer, vacío, y que no
+  sale mientras se escribe.
+- [x] 9.3 Quitar `Tooltip` y poner la ayuda de «Última hospitalización» como `Hint` bajo la fila (decisión 22).
+  Verificar con un test de pantalla que la ayuda se lee sin tocar nada y que la fila tiene su valor.
+- [x] 9.4 «Mi salud» (decisión 23): la prueba en dos píldoras de varias opciones ajustadas, con «Puedes elegir las dos.»
+  y lo guardado como «las dos» marcado en ambas; el año en una fila dentro de la tarjeta; «Cambiar» como botón de texto;
+  el especialista con título, «Especialidad (opcional)» y «Celular» (`Specialist.specialty?`); y «Mes (opcional)» con
+  la etiqueta arriba. Verificar con tests de pantalla y de reglas, también los escenarios «Las dos pruebas» y
+  «Especialista con especialidad».
+- [x] 9.5 Archivadas plegadas bajo «Archivadas (n)», con su punto atenuado y «Restaurar» en «Más opciones». Verificar
+  con los escenarios «Archiva sin perder lo anotado» y «Restaura desde las archivadas».
+- [x] 9.6 «Celulares» solo con los abiertos (decisión 24). Verificar con tests de la lista: un cerrado no sale, y el
+  escenario «Vuelve a entrar en el mismo celular».
+- [x] 9.7 Grupo «Sesión» con «Cerrar sesión» y su texto, y «Más opciones de la cuenta» plegable al final con «Borrar mi
+  cuenta» (decisión 25), que se pliega al salir de Perfil. Verificar con tests de pantalla y el escenario «Borra su
+  cuenta».
+- [x] 9.8 La fila de «Privacidad y términos» con la versión y la fecha completa (decisión 26). Verificar con el escenario
+  «Ve qué aceptó».
+- [x] 9.9 Prop `optional` en la pregunta, el campo y la lista (decisión 27) y pasar a ella cada «opcional» de la app:
+  «Distrito», «Mes», la nota, «Especialidad» y «Para urgencias». Verificar con tests de que se anuncia «{título},
+  opcional» y que no queda ningún «opcional» suelto.
+- [x] 9.10 Agregar `space.screenTop` y `space.section` al tema y corregir el espacio de cada pantalla según la auditoría
+  del lienzo (decisión 28): alta, acceso, «Tu correo», hojas, Registro, lesiones, Luz de hoy, Perfil y términos.
+  Verificar con los tests de pantalla que siguen en verde; la revisión visual va en la 7.2.
+- [x] 9.11 Correr `npm run verify` en `tecnologia/app`.
 

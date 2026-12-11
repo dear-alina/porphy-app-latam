@@ -8,7 +8,10 @@ mientras falte un dato obligatorio del paso, y encima SHALL mostrarse una línea
 campo pendiente, sin color de error. Lo respondido SHALL guardarse en el teléfono a medida que se escribe.
 
 El aspecto SHALL ser el de la pantalla `details` del prototipo:
-- cada campo lleva su etiqueta dentro, con `*` en los obligatorios y «opcional» en los opcionales (spec `appearance`);
+- cada campo lleva su etiqueta dentro, con `*` en los obligatorios y «(opcional)», más chico y en gris, en los opcionales
+  (spec `appearance`);
+- un año del diagnóstico escrito que no vale SHALL decir qué está mal en el campo (spec `profile`, «El año dice qué está
+  mal»), y el pie SHALL decir «Revisa: año del diagnóstico» en vez de «Falta: …»;
 - nombres y apellidos van en dos columnas;
 - las opciones, de una o de varias, van en la píldora única de la app (la de «Lesión nueva»): la elegida con el borde
   marcado y el texto en negrita, sin ✓; las pocas y cortas, en columnas del mismo ancho;
@@ -47,7 +50,13 @@ Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los no
 #### Scenario: Distrito opcional
 - **GIVEN** la persona eligió departamento y provincia y no eligió distrito
 - **WHEN** mira el pie del paso
-- **THEN** «Falta: …» no menciona el distrito y «Continuar» está activo; el campo dice «opcional»
+- **THEN** «Falta: …» no menciona el distrito y «Continuar» está activo; la etiqueta dice «Distrito (opcional)», sin
+  texto debajo del campo
+
+#### Scenario: Un año que no llega en el alta
+- **WHEN** la persona escribe 2100 en «Año del diagnóstico» y sale del campo
+- **THEN** el campo dice «Ese año todavía no llega. Escribe 2026 o antes.», el pie dice «Revisa: año del diagnóstico» y
+  «Continuar» queda desactivado
 
 #### Scenario: Listas encadenadas
 - **GIVEN** la persona eligió el departamento «Cusco»
