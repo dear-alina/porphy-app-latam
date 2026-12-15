@@ -148,6 +148,8 @@ export function useDailyLog(date: LocalDate) {
     symptomCodes,
     status: saveStatus(saved, draft, pendingUpload, rejected, cloudSync.isEnabled()),
     loadFailed,
+    loaded: snapshot?.date === date || loadFailed, // what is saved that day is known
+    savedDay: saved, // without the draft: what the home says
     saved: saved !== null,
     logged: saved !== null && isLogged(saved), // the day is saved with an answer (the home's «Registrado hoy.»)
     canUndoNoSymptoms: beforeNoSymptoms?.date === date,

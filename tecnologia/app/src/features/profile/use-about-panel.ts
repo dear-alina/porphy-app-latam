@@ -6,6 +6,7 @@ import { formatBirthDateInput, parseBirthDate } from '@/shared/domain/birth-date
 import type { Division } from '@/shared/domain/country';
 import type { PatientProfile, Sex } from '@/shared/domain/profile';
 import { aboutErrors, shortDate, typedDate, type AboutDraft } from './profile-rules';
+import { identityLine, initials } from './summaries';
 import type { PanelArgs } from './use-profile-screen';
 
 // Two options since the phone test of 09-12 (decision 19). A saved «Prefiero no decirlo» shows as nothing
@@ -65,6 +66,12 @@ export function useAboutPanel(args: PanelArgs) {
   return {
     editing,
     locked,
+    // «Sobre mí» as a card (decision 18 of v1-resto-de-pantallas): the initials, the whole name and one line.
+    identity: {
+      initials: initials(profile),
+      name: `${profile.givenNames} ${profile.familyNames}`.trim(),
+      line: identityLine(profile, today, places.flatMap((p) => (p ? [p.name] : []))),
+    },
     rows: [
       { label: 'Nombres', value: profile.givenNames || null },
       { label: 'Apellidos', value: profile.familyNames || null },

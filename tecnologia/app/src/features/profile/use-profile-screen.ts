@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { createPatientProfileStore, createProfileStore, useProfileState } from '@/features/access-profile';
 import { useEraseRecords, type EraseChoice } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
@@ -30,6 +31,8 @@ const DONE: Record<EraseChoice, string> = {
 };
 
 export type PanelName = 'about' | 'health' | 'emergency';
+// The three folding panels (decision 18 of v1-resto-de-pantallas); «Sobre mí» is always open as a card.
+export type FoldName = 'health' | 'emergency' | 'account';
 
 // What each panel's ViewModel gets: the saved profile, whether it is the one being edited, and whether
 // another one is (one panel at a time).
@@ -40,6 +43,7 @@ export type PanelArgs = {
   readonly locked: boolean;
   readonly open: () => void;
   readonly close: () => void;
+  readonly fold: { readonly open: boolean; readonly onToggle: () => void } | null;
 };
 
 // «Mi perfil»: four panels in order (Sobre mí, Mi salud, Para urgencias, App y cuenta), one being edited at
@@ -49,6 +53,15 @@ export function useProfileScreen() {
   const uid = session.current()?.uid ?? null;
   const state = useProfileState(uid);
   const [editing, setEditing] = useState<PanelName | null>(null);
+  // One folding panel open at a time; all folded each time the tab gets the focus.
+  const [unfolded, setUnfolded] = useState<FoldName | null>(null);
+  useFocusEffect(useCallback(() => setUnfolded(null), []));
+  // While a panel is being edited, no other opens or closes: first save or cancel.
+  const toggle = (name: FoldName) => {
+    if (editing !== null) return;
+    setUnfolded((now) => (now === name ? null : name));
+  };
+  const fold = (name: FoldName) => ({ open: unfolded === name, onToggle: () => toggle(name) });
   const [signingOut, setSigningOut] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
@@ -88,6 +101,7 @@ export function useProfileScreen() {
           locked: editing !== null && editing !== name,
           open: () => setEditing((now) => now ?? name),
           close: () => setEditing((now) => (now === name ? null : now)),
+          fold: name === 'about' ? null : fold(name),
         }
       : null;
 
@@ -95,7 +109,7 @@ export function useProfileScreen() {
     about: panel('about'),
     health: panel('health'),
     emergency: panel('emergency'),
-    account: profile && uid ? { profile, uid } : null,
+    account: profile && uid ? { profile, uid, fold: fold('account'), locked: editing !== null } : null,
     name: profile ? `${profile.givenNames} ${profile.familyNames}`.trim() : null,
     type: profile ? typeLabel(profile.porphyria) : null,
     signingOut,

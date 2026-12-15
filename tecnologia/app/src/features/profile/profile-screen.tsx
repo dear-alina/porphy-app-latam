@@ -1,5 +1,6 @@
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Form } from '@/shared/ui/keyboard-form';
 import { Snackbar } from '@/shared/ui/snackbar';
 import { makeStyles, sizes, useTheme, space } from '@/shared/ui/theme';
 import { AboutPanel } from './about-panel';
@@ -9,14 +10,15 @@ import { EmergencyPanel } from './emergency-panel';
 import { HealthPanel } from './health-panel';
 import { useProfileScreen } from './use-profile-screen';
 
-// «Mi perfil»: Sobre mí, Mi salud, Para urgencias and App y cuenta, in this order (board B).
+// «Mi perfil»: Sobre mí as a card, then Mi salud, Para urgencias and App y cuenta folded, in this order (decision 18
+// of v1-resto-de-pantallas). The editors fill in without going back (the Form).
 export function ProfileScreen() {
   const styles = useStyles();
   const { type } = useTheme();
   const vm = useProfileScreen();
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Form contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={type.screenTitle}>
           Mi perfil
         </Text>
@@ -24,7 +26,7 @@ export function ProfileScreen() {
         {vm.health && <HealthPanel args={vm.health} onChangeType={vm.openSheet} say={vm.toast.show} />}
         {vm.emergency && <EmergencyPanel args={vm.emergency} />}
         {vm.account && <AccountPanel args={vm.account} onSignOut={vm.signOut} signingOut={vm.signingOut} say={vm.toast.show} />}
-      </ScrollView>
+      </Form>
       <ChangeTypeSheet vm={vm} />
       <Snackbar message={vm.toast.message} action={vm.toast.action} onAction={vm.toast.hide} />
     </SafeAreaView>

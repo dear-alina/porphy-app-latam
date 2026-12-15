@@ -10,3 +10,8 @@ export { useConditions } from './use-conditions';
 export { useLastHospitalStay } from './use-last-hospital-stay';
 export { hasPhotoConsent, usePhotoBackup } from './use-photo-backup';
 export { useLesions } from './use-lesions';
+export { useLoggedDays } from './use-logged-days';
+export { useOwnFields } from './use-own-fields';
+export type { DailyEntry } from './daily-entry';
+export { LESION_WORDS } from './lesion';
+export type { Lesion } from './lesion';

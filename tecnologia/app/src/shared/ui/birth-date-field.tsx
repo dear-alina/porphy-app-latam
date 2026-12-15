@@ -1,28 +1,14 @@
-import { Feather } from '@expo/vector-icons';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import type { RefObject } from 'react';
-import { Platform } from 'react-native';
-import { useServices } from '@/platform/use-services';
-import { TextField, type TextFieldRef } from './form';
-import { useTheme } from './theme';
+import { useRef, type RefObject } from 'react';
+import { Text, View } from 'react-native';
+import { birthDateError, birthDateWords, joinBirthDate, parseBirthDate, splitBirthDate, type BirthDateParts } from '@/shared/domain/birth-date';
+import { toLocalDate } from '@/shared/domain/date-label';
+import { Question, TextField, type TextFieldRef } from './form';
+import { fonts, makeStyles, space, useTheme } from './theme';
 
-// DD/MM/AAAA ↔ Date at local noon (noon, so no time zone moves the day).
-function toDate(typed: string): Date | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(typed);
-  if (!match) return null;
-  return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 12);
-}
-export function formatDayMonthYear(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
-}
-
-// Where the picker opens when there is no date yet: 30 years back, so the keyboard mode is one edit away.
-const startDate = (today: Date) => new Date(today.getFullYear() - 30, 0, 1, 12);
-
-// The birth date, the same in onboarding and in «Sobre mí» (decision 13): on Android, the Material 3 date
-// picker opening in keyboard mode, so nobody scrolls through decades, with today as the latest date. In Expo
-// Go, on the web and in tests there is no native picker: the same field takes the date typed as DD/MM/AAAA.
+// The birth date, the same in onboarding and in «Sobre mí» (decision 17 of v1-resto-de-pantallas): three number
+// boxes, «Día», «Mes» and «Año», with no dialog. Filling the day moves to the month, and the month to the year;
+// deleting in an empty box goes back. Below, the date in words with the Spanish months. Colors come from the
+// theme, as in every field, so it reads the same in light and dark.
 export function BirthDateField({
   label = 'Fecha de nacimiento',
   value,
@@ -31,58 +17,109 @@ export function BirthDateField({
   error,
   inputRef,
   today = new Date(),
+  future,
 }: {
   label?: string;
   value: string;
   onChange: (typed: string) => void;
   required?: boolean;
+  // A rule from outside the date itself (the minimum age); a date that does not exist is said here.
   error?: string | null;
   inputRef?: RefObject<TextFieldRef | null>;
   today?: Date;
+  future?: boolean; // a date still to come is fine too (the end of a treatment)
 }) {
-  const { mode } = useServices();
-  const { colors } = useTheme();
-  const hasPicker = mode === 'native' && Platform.OS === 'android';
+  const styles = useStyles();
+  const { type } = useTheme();
+  const ownDay = useRef<TextFieldRef>(null);
+  const dayRef = inputRef ?? ownDay;
+  const monthRef = useRef<TextFieldRef>(null);
+  const yearRef = useRef<TextFieldRef>(null);
+  const parts = splitBirthDate(value);
+  const todayIso = future ? '9999-12-31' : toLocalDate(today);
+  const iso = parseBirthDate(value, todayIso);
+  const shown = error ?? birthDateError(value, todayIso);
 
-  if (!hasPicker) {
-    return (
-      <TextField
-        inputRef={inputRef}
-        label={label}
-        required={required}
-        error={error}
-        value={value}
-        onChangeText={onChange}
-        placeholder="DD/MM/AAAA"
-        keyboardType="number-pad"
-        autoComplete="birthdate-full"
-        maxLength={10}
-      />
-    );
-  }
-
-  const open = () =>
-    DateTimePickerAndroid.open({
-      value: toDate(value) ?? startDate(today),
-      mode: 'date',
-      design: 'material',
-      initialInputMode: 'keyboard',
-      title: label,
-      maximumDate: today,
-      onChange: (event, date) => {
-        if (event.type === 'set' && date) onChange(formatDayMonthYear(date));
-      },
-    });
+  const set = (patch: Partial<BirthDateParts>) => onChange(joinBirthDate({ ...parts, ...patch }));
+  // Deleting in an empty box goes back to the one before.
+  const isBack = (e: { nativeEvent: { key: string } }, current: string) => e.nativeEvent.key === 'Backspace' && current === '';
 
   return (
-    <TextField
-      label={label}
-      required={required}
-      error={error}
-      value={value}
-      placeholder="DD/MM/AAAA"
-      onPressField={open}
-      trailing={<Feather name="calendar" size={20} color={colors.onSurfaceVariant} />}
-    />
+    <View style={styles.wrap}>
+      <Question required={required}>{label}</Question>
+      <View style={styles.boxes}>
+        <View style={styles.row}>
+          <View style={styles.short}>
+            <TextField
+              inputRef={dayRef}
+              label="Día"
+              accessibilityLabel={`${label}: día`}
+              value={parts.day}
+              keyboardType="number-pad"
+              maxLength={2}
+              error={shown}
+              showErrorText={false}
+              onChangeText={(t) => {
+                const day = t.replace(/\D/g, '');
+                set({ day });
+                if (day.length === 2) monthRef.current?.focus();
+              }}
+            />
+          </View>
+          <View style={styles.short}>
+            <TextField
+              inputRef={monthRef}
+              label="Mes"
+              accessibilityLabel={`${label}: mes`}
+              value={parts.month}
+              keyboardType="number-pad"
+              maxLength={2}
+              error={shown}
+              showErrorText={false}
+              onKeyPress={(e) => isBack(e, parts.month) && dayRef.current?.focus()}
+              onChangeText={(t) => {
+                const month = t.replace(/\D/g, '');
+                set({ month });
+                if (month.length === 2) yearRef.current?.focus();
+              }}
+            />
+          </View>
+          <View style={styles.long}>
+            <TextField
+              inputRef={yearRef}
+              label="Año"
+              accessibilityLabel={`${label}: año`}
+              value={parts.year}
+              keyboardType="number-pad"
+              maxLength={4}
+              error={shown}
+              showErrorText={false}
+              onKeyPress={(e) => isBack(e, parts.year) && monthRef.current?.focus()}
+              onChangeText={(t) => set({ year: t.replace(/\D/g, '') })}
+            />
+          </View>
+        </View>
+        {shown ? (
+          <Text accessibilityLiveRegion="polite" style={styles.error}>
+            {shown}
+          </Text>
+        ) : iso ? (
+          <Text style={[type.hint, styles.words]}>{birthDateWords(iso)}</Text>
+        ) : null}
+      </View>
+    </View>
   );
 }
+
+const useStyles = makeStyles(({ colors }) => ({
+  wrap: { gap: space.aboveField },
+  boxes: { gap: space.error },
+  row: { flexDirection: 'row', gap: space.field },
+  short: { flex: 2 },
+  long: { flex: 3 },
+  words: { paddingHorizontal: 16 },
+  error: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.onSurface, paddingHorizontal: 16 },
+}));
+
+// The same three boxes for any other date («Empecé el», «Dejé el»).
+export { BirthDateField as DateField };

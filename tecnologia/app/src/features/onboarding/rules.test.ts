@@ -1,6 +1,6 @@
 import { PERU } from '@/platform/synthetic/country';
 import { ageOn, isAdult } from '@/shared/domain/age';
-import { formatBirthDateInput, parseBirthDate } from '@/shared/domain/birth-date';
+import { birthDateError, birthDateWords, formatBirthDateInput, joinBirthDate, parseBirthDate, splitBirthDate, typedBirthDate } from '@/shared/domain/birth-date';
 import { buildProfile } from './build-profile';
 import { isValidDiagnosisYear } from '@/shared/domain/diagnosis-year';
 import { EMPTY_DRAFT, type OnboardingDraft } from './draft';
@@ -23,8 +23,27 @@ describe('age', () => {
 });
 
 describe('birth date', () => {
-  it('reads DD/MM/AAAA as a local date', () => {
+  it('reads the three boxes as a local date, with one or two digits for the day and the month', () => {
     expect(parseBirthDate('07/03/1990', TODAY)).toBe('1990-03-07');
+    expect(parseBirthDate('7/3/1990', TODAY)).toBe('1990-03-07');
+  });
+
+  it('Una fecha que no existe: 31, 02 and 1996 says it in the field', () => {
+    expect(birthDateError('31/02/1996', TODAY)).toBe('Esa fecha no existe.');
+    expect(parseBirthDate('31/02/1996', TODAY)).toBeNull();
+    expect(birthDateError('31/02/', TODAY)).toBeNull(); // still typing
+    expect(birthDateError('14/03/1996', TODAY)).toBeNull();
+  });
+
+  it('says the date in words with the Spanish months', () => {
+    expect(birthDateWords('1996-03-14')).toBe('14 de marzo de 1996');
+    expect(typedBirthDate('1996-03-14')).toBe('14/03/1996');
+  });
+
+  it('joins the boxes and keeps only their digits', () => {
+    expect(joinBirthDate({ day: '14', month: '3', year: '19960' })).toBe('14/3/1996');
+    expect(joinBirthDate({ day: '', month: '', year: '' })).toBe('');
+    expect(splitBirthDate('14/03/')).toEqual({ day: '14', month: '03', year: '' });
   });
 
   it('rejects empty, impossible and future dates', () => {
@@ -32,7 +51,6 @@ describe('birth date', () => {
     expect(parseBirthDate('31/02/1990', TODAY)).toBeNull();
     expect(parseBirthDate('29/02/2023', TODAY)).toBeNull();
     expect(parseBirthDate('03/12/2026', TODAY)).toBeNull();
-    expect(parseBirthDate('7/3/1990', TODAY)).toBeNull();
   });
 
   it('adds the slashes while typing', () => {
@@ -93,7 +111,7 @@ describe('«Sobre ti»', () => {
 });
 
 describe('«Tu porfiria»', () => {
-  it('with a diagnosis: type, year or «No lo recuerdo», and the test', () => {
+  it('with a diagnosis: type, year or «No recuerdo», and the test', () => {
     const draft = { ...PATIENT, diagnosed: true };
     expect(yourPorphyriaMissing(draft, 1990, 2026).map((m) => m.field)).toEqual(['type', 'year', 'tests']);
     expect(yourPorphyriaMissing({ ...draft, type: 'AIP', yearUnknown: true, tests: ['biochemical'] }, 1990, 2026)).toEqual([]);

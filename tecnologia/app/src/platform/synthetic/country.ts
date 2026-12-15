@@ -10,6 +10,14 @@ export const PERU: CountryProfile = {
   levels: ['Departamento', 'Provincia', 'Distrito'],
   requiredLevels: 2, // the district is optional (decision of 03-12-2026)
   divisions: PERU_DIVISIONS,
+  // SAMU 106, Bomberos 116 and Policía 105.
+  emergency: {
+    medical: { label: 'Emergencias médicas', number: '106' },
+    others: [
+      { label: 'Bomberos', number: '116' },
+      { label: 'Policía', number: '105' },
+    ],
+  },
 };
 
 // Placeholder texts so onboarding can be built and tested. They are NOT the real policy or terms: those

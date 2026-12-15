@@ -1,5 +1,5 @@
 import { isAdult } from '@/shared/domain/age';
-import { parseBirthDate } from '@/shared/domain/birth-date';
+import { birthDateError, parseBirthDate } from '@/shared/domain/birth-date';
 import { yearError } from '@/shared/domain/diagnosis-year';
 import type { BloodType, DiagnosisTest, Sex, Surgery } from '@/shared/domain/profile';
 import { phoneCountry, phoneError } from '@/shared/domain/phone';
@@ -31,7 +31,7 @@ export function aboutErrors(draft: AboutDraft, rules: { today: string; adultAge:
   if (!draft.familyNames.trim()) errors.familyNames = 'Escribe tus apellidos.';
   const birth = parseBirthDate(draft.birthDate, rules.today);
   if (!draft.birthDate.trim()) errors.birthDate = 'Escribe tu fecha de nacimiento.';
-  else if (!birth) errors.birthDate = 'Escribe la fecha como DD/MM/AAAA.';
+  else if (!birth) errors.birthDate = birthDateError(draft.birthDate, rules.today) ?? 'Completa el día, el mes y el año.';
   else if (!isAdult(birth, rules.today, rules.adultAge)) errors.birthDate = `Necesitas tener ${rules.adultAge} años o más.`;
   for (let i = 0; i < rules.requiredLevels; i++) {
     if (!draft.divisions[i]) {

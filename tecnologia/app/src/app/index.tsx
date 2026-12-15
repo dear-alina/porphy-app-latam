@@ -1,5 +1,7 @@
-import { Redirect } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { useProfileState } from '@/features/access-profile';
+import { useUpdateRequired } from '@/features/app-update';
 import { useSignedIn } from '@/features/sign-in';
 import { useServices } from '@/platform/use-services';
 
@@ -9,9 +11,23 @@ export default function Index() {
   const signedIn = useSignedIn();
   const { session } = useServices();
   const profile = useProfileState(signedIn ? (session.current()?.uid ?? null) : null);
-  if (!signedIn) return <Redirect href="/sign-in" />;
-  if (profile.status === 'loading') return null;
-  if (profile.status === 'missing') return <Redirect href="/onboarding" />;
-  if (profile.status === 'terms-outdated') return <Redirect href="/renew-terms" />;
-  return <Redirect href="/home" />;
+  const updateRequired = useUpdateRequired();
+  const href = updateRequired
+    ? '/update-required'
+    : !signedIn
+      ? '/sign-in'
+      : profile.status === 'loading'
+        ? null
+        : profile.status === 'missing'
+          ? '/onboarding'
+          : profile.status === 'terms-outdated'
+            ? '/renew-terms'
+            : '/home';
+  // An effect and not <Redirect>: when the session ends the app falls back to this entry, and since expo-router 58.1
+  // a Redirect shown there no longer jumps (its focus effect never runs).
+  const router = useRouter();
+  useEffect(() => {
+    if (href) router.replace(href);
+  }, [href, router]);
+  return null;
 }

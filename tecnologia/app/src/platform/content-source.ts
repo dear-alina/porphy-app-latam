@@ -1,3 +1,4 @@
+import type { CommunityEvent, ContentLinks, DrugList, HeminGuide, TypeInfo, VideoItem } from '@/shared/domain/content';
 import type { CountryProfile, LegalTexts } from '@/shared/domain/country';
 import type { PorphyriaType, TypeLog } from '@/shared/domain/profile';
 
@@ -13,4 +14,13 @@ export type ContentSource = {
   allSymptomCodes(): ReadonlySet<string>;
   country(): CountryProfile; // the country profile (ADR-007)
   legalTexts(): LegalTexts; // the privacy policy and terms in force (RF-48)
+  // The header and the texts approved for this type, and only those (RF-11). Without a diagnosis, the family's.
+  typeInfo(type: PorphyriaType): TypeInfo;
+  videos(type: PorphyriaType): readonly VideoItem[]; // the videos of the type, or of the family without a diagnosis (RF-44)
+  // The preparation of hemin, only for AIP, VP, HCP and ADP; null for every other type and for the families.
+  heminGuide(type: PorphyriaType): HeminGuide | null;
+  drugList(): DrugList; // the Porphyria Drug List kept on the phone (RF-30)
+  events(): readonly CommunityEvent[]; // every event; the screen keeps the ones the person can see (RF-31)
+  links(): ContentLinks; // porphyria.lat's library and specialists (RF-33)
+  pain(): ReadonlySet<string>; // the codes of the pain fields of every type (CU-04 4b)
 };

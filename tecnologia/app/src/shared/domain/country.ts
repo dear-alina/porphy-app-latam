@@ -15,7 +15,11 @@ export type CountryProfile = {
   readonly levels: readonly string[]; // the names of the division levels, from the top
   readonly requiredLevels: number; // how many levels, from the top, onboarding requires (2 in Peru: the district is optional)
   readonly divisions: readonly Division[];
+  // The numbers to call in an emergency (RF-27): the medical one, and the others the country has.
+  readonly emergency: { readonly medical: EmergencyNumber; readonly others: readonly EmergencyNumber[] };
 };
+
+export type EmergencyNumber = { readonly label: string; readonly number: string };
 
 // The privacy policy and terms the person accepts during onboarding (RF-48).
 export type LegalTexts = {

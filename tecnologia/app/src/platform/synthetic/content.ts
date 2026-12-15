@@ -2,7 +2,7 @@ import type { LesionWords, LogField, PorphyriaType, TypeLog } from '@/shared/dom
 
 // Synthetic content, shaped like the signed package. Never real clinical text (RNF-10). The fields follow
 // RF-16 and the prototype's log (LOG-V2); the codes are stable, because the days store them.
-const ABDOMINAL_PAIN: LogField = { code: 'abdominal-pain', label: 'Dolor abdominal', kind: 'scale' };
+const ABDOMINAL_PAIN: LogField = { code: 'abdominal-pain', label: 'Dolor abdominal', kind: 'scale', pain: true };
 const URINE_COLOR: LogField = { code: 'urine-color', label: 'Color de la orina', kind: 'urine' };
 const FATIGUE: LogField = { code: 'fatigue', label: 'Cansancio', kind: 'yes-no' };
 const BURN: LogField = { code: 'burn-intensity', label: 'Cuánto ardor', kind: 'scale' };
@@ -18,7 +18,7 @@ const WARNING_SIGNS: LogField = {
     { code: 'gt30', label: 'Más de 30 min' },
   ],
 };
-const SKIN_PAIN: LogField = { code: 'skin-pain', label: 'Dolor en la piel', kind: 'scale' };
+const SKIN_PAIN: LogField = { code: 'skin-pain', label: 'Dolor en la piel', kind: 'scale', pain: true };
 
 // «Luz de hoy»: the minutes are the option's code; «Otro» takes her own number.
 const LIGHT_MINUTES: LogField = {
@@ -80,8 +80,8 @@ const ACUTE_WITH_SKIN: TypeLog = {
   ...ACUTE,
   lesion: LESION_BLISTER,
   suggestions: [
-    { code: 'limb-pain', label: 'Dolor de espalda, brazos o piernas', kind: 'scale' },
-    { code: 'headache', label: 'Dolor de cabeza', kind: 'scale' },
+    { code: 'limb-pain', label: 'Dolor de espalda, brazos o piernas', kind: 'scale', pain: true },
+    { code: 'headache', label: 'Dolor de cabeza', kind: 'scale', pain: true },
   ],
 };
 

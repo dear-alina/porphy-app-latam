@@ -34,6 +34,25 @@ const PAIRS: [Key, Key][] = [
   ['calMidInk', 'calMid'],
   ['calHighInk', 'calHigh'],
   ['onSecondaryContainer', 'chosen'],
+  ['amberInk', 'amberSoft'],
+  ['successInk', 'successSoft'],
+  ['crimson', 'dangerSoft'],
+  ['crimson', 'erSoft'],
+  ['title', 'erSoft'],
+  ['text2', 'erSoft'],
+  ['text2', 'drugSafe'],
+  ['text2', 'drugCaution'],
+  ['text2', 'lavender'],
+  ['link', 'lavender'],
+  ['text', 'soft'],
+];
+// The icons in their tinted squares: 3:1.
+const ICONS: [Key, Key][] = [
+  ['tintDrugInk', 'tintDrug'],
+  ['tintLightInk', 'tintLight'],
+  ['tintCommunityInk', 'tintCommunity'],
+  ['tintTypeInk', 'tintType'],
+  ['crimson', 'surface'],
 ];
 // Borders of what you can tap, and the marks that carry a meaning: 3:1 on the screen and on dialogs.
 const BORDERS: Key[] = ['outline', 'border', 'primary'];
@@ -55,6 +74,10 @@ describe.each([
 
   it.each(BORDERS.flatMap((t) => BORDER_BACKGROUNDS.map((b) => [t, b] as const)))('%s on %s reaches 3:1', (border, bg) => {
     expect(contrast(c[border], c[bg])).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(ICONS)('the icon %s on %s reaches 3:1', (icon, bg) => {
+    expect(contrast(c[icon], c[bg])).toBeGreaterThanOrEqual(3);
   });
 
   it.each(MARKS)('%s on the screen reaches 3:1', (mark) => {

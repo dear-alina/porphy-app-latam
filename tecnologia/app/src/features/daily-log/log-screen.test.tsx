@@ -6,6 +6,9 @@ import { emptyDay, withErOrHospital, withSymptoms, withValue } from './daily-ent
 import { createDayStore } from './day-store';
 import { LogScreen } from './log-screen';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: mockPush }) }));
+
 const NOW = new Date(2026, 11, 4, 10).getTime(); // viernes 4 de diciembre de 2026
 const UID = 'synthetic-patient-01';
 
@@ -477,13 +480,15 @@ describe('LogScreen', () => {
       expect(screen.getByText('Llegó tu insignia de 15 días.')).toBeTruthy();
     });
 
-    it('with ER it says «Guardado. Cuídate hoy.» and shows the ER card row', async () => {
+    it('with ER it says «Guardado. Cuídate hoy.» and its row opens the ER card', async () => {
       await renderLog();
       await press('Emergencia u hospital');
       await pressText('Fui a emergencia');
       await pressSave();
       expect(screen.getByText('Guardado. Cuídate hoy.')).toBeTruthy();
-      expect(screen.getByLabelText('Tarjeta de urgencias, para quien te atienda')).toBeTruthy();
+      await press('Tarjeta de urgencias, para quien te atienda');
+      expect(mockPush).toHaveBeenCalledWith('/emergency-card');
+      expect(screen.queryByText('Guardado. Cuídate hoy.')).toBeNull();
     });
   });
 

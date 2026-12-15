@@ -1,8 +1,9 @@
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, TextField } from '@/shared/ui/form';
+import { Form } from '@/shared/ui/keyboard-form';
 import { Banner } from '@/shared/ui/notices';
 import { GoogleButton } from '@/shared/ui/google-button';
 import { Porphy } from '@/shared/ui/porphy';
@@ -19,7 +20,7 @@ export function SignInScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Form contentContainerStyle={styles.content}>
         <View style={styles.brand}>
           <Porphy height={132} />
           <Text accessibilityRole="header" style={type.brand}>
@@ -95,7 +96,7 @@ export function SignInScreen() {
           </Link>
           .
         </Text>
-      </ScrollView>
+      </Form>
     </SafeAreaView>
   );
 }

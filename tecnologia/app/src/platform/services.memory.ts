@@ -1,5 +1,14 @@
 import type { PatientProfile, Porphyria, PorphyriaType } from '@/shared/domain/profile';
 import { createMemoryAccountService, type MemoryAccountService } from './account-service.memory';
+import { createMemoryAppInfo, type MemoryAppInfo } from './app-info.memory';
+import { createMemoryBrowser, type MemoryBrowser } from './browser.memory';
+import { createMemoryDocuments, type MemoryDocuments } from './documents.memory';
+import { createMemoryLocalNotifications, type MemoryLocalNotifications } from './local-notifications.memory';
+import { createMemoryPhone, type MemoryPhone } from './phone.memory';
+import { createFirestoreRemoteConfig } from './remote-config.firestore';
+import { createMemoryTeamDb, type MemoryTeamDb } from './team-db.memory';
+import { createMemoryVideo, type MemoryVideo } from './video.memory';
+import { createMemoryWidgetBridge, type MemoryWidgetBridge } from './widget-bridge.memory';
 import { systemClock, type Clock } from './clock';
 import { SYNC_ENABLED_KEY } from './cloud-sync';
 import { createMemoryCloudSync } from './cloud-sync.memory';
@@ -25,6 +34,14 @@ export type MemoryServices = Services & {
   account: MemoryAccountService;
   devices: MemoryDevices;
   photoBackup: MemoryPhotoBackup;
+  notifications: MemoryLocalNotifications;
+  documents: MemoryDocuments;
+  phone: MemoryPhone;
+  browser: MemoryBrowser;
+  teamDb: MemoryTeamDb;
+  appInfo: MemoryAppInfo;
+  widget: MemoryWidgetBridge;
+  video: MemoryVideo;
 };
 
 const SYNTHETIC_UID = 'synthetic-patient-01';
@@ -68,6 +85,8 @@ export function createMemoryServices(
     camera?: MemoryCamera;
     devices?: MemoryDevices;
     photoBackup?: MemoryPhotoBackup;
+    notifications?: MemoryLocalNotifications;
+    appInfo?: MemoryAppInfo;
   } = {},
 ): MemoryServices {
   const clock = opts.clock ?? systemClock;
@@ -112,5 +131,15 @@ export function createMemoryServices(
     account,
     devices,
     photoBackup: opts.photoBackup ?? createMemoryPhotoBackup({ files: camera.files }),
+    notifications: opts.notifications ?? createMemoryLocalNotifications(),
+    documents: createMemoryDocuments(),
+    phone: createMemoryPhone(),
+    browser: createMemoryBrowser(),
+    // The same reader as the app's, over the in-memory store: a test seeds `app-config/current` and `corrections`.
+    remoteConfig: createFirestoreRemoteConfig(localDb, keyValue),
+    teamDb: createMemoryTeamDb(localDb),
+    appInfo: opts.appInfo ?? createMemoryAppInfo(),
+    widget: createMemoryWidgetBridge(),
+    video: createMemoryVideo(),
   };
 }

@@ -2,7 +2,7 @@
 // its keyboard. What a rule does not take simply does not go in while typing, with no error; ranges are checked when
 // saving. References: E.164 (15 digits), RFC 3696 (254 for an email) and Material 3 (a counter for long limits).
 
-export type FieldKind = 'personName' | 'email' | 'shortName' | 'surgeryName' | 'word' | 'note' | 'year' | 'height' | 'weight' | 'minutes';
+export type FieldKind = 'personName' | 'email' | 'shortName' | 'surgeryName' | 'word' | 'note' | 'year' | 'height' | 'weight' | 'minutes' | 'doseAmount';
 
 export type Keyboard = 'default' | 'email-address' | 'number-pad' | 'decimal-pad';
 
@@ -36,6 +36,12 @@ export function cleanWeight(typed: string): string {
   return `${wholePart},${rest.join('').slice(0, 2)}`;
 }
 
+// The amount of a dose: up to 5 whole digits, one comma and 2 decimals («2,5», «10000»).
+export function cleanDoseAmount(typed: string): string {
+  const [whole = '', ...rest] = typed.replace(/\./g, ',').replace(/[^0-9,]/g, '').split(',');
+  return rest.length === 0 ? whole.slice(0, 5) : `${whole.slice(0, 5)},${rest.join('').slice(0, 2)}`;
+}
+
 const digits = (n: number) => (t: string) => t.replace(/\D/g, '').slice(0, n);
 
 // The minutes in the light of one day: from 0 to 720 (12 hours).
@@ -58,6 +64,7 @@ export const FIELD_RULES: Record<FieldKind, FieldRule> = {
   year: { max: 4, keyboard: 'number-pad', clean: digits(4), counter: 'near' },
   height: { max: 3, keyboard: 'number-pad', clean: digits(3), counter: 'near' },
   weight: { max: 6, keyboard: 'decimal-pad', clean: cleanWeight, counter: 'near' },
+  doseAmount: { max: 8, keyboard: 'decimal-pad', clean: cleanDoseAmount, counter: 'near' },
   minutes: { max: 3, keyboard: 'number-pad', clean: (t) => clampDigits(t, MAX_LIGHT_MINUTES), counter: 'near' },
 };
 

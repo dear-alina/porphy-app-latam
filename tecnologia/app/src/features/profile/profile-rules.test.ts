@@ -31,7 +31,7 @@ describe('Sobre mí', () => {
   it('uses the age rule of onboarding, with its text', () => {
     expect(aboutErrors({ ...ANA, birthDate: '09/12/2011' }, RULES).birthDate).toBe('Necesitas tener 18 años o más.');
     expect(aboutErrors({ ...ANA, birthDate: '09/12/2008' }, RULES).birthDate).toBeUndefined();
-    expect(aboutErrors({ ...ANA, birthDate: '31/02/1990' }, RULES).birthDate).toBe('Escribe la fecha como DD/MM/AAAA.');
+    expect(aboutErrors({ ...ANA, birthDate: '31/02/1990' }, RULES).birthDate).toBe('Esa fecha no existe.');
     expect(aboutErrors({ ...ANA, birthDate: '' }, RULES).birthDate).toBe('Escribe tu fecha de nacimiento.');
   });
 

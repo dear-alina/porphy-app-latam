@@ -5,8 +5,12 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Platform, Text } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useProfileState } from '@/features/access-profile';
+import { useUpdateRequired } from '@/features/app-update';
+import { CorrectionDialog, useNoticesAgent } from '@/features/notifications';
 import { useSignedIn } from '@/features/sign-in';
+import { useWidgetInside, useWidgetOutside } from '@/features/widget';
 import { ServicesProvider } from '@/platform/services';
 import { useServices, type Services } from '@/platform/use-services';
 import { makeStyles, ThemeProvider, useTheme } from '@/shared/ui/theme';
@@ -23,6 +27,13 @@ function DemoNotice() {
 // The policy and terms open from the bottom, as the prototype's sheet.
 const SHEET = { presentation: 'formSheet' as const, sheetAllowedDetents: [0.9], sheetCornerRadius: 16, sheetGrabberVisible: true, headerShown: false };
 
+// What runs while the person is inside the app, whatever the screen.
+function InsideApp() {
+  useNoticesAgent();
+  useWidgetInside();
+  return <CorrectionDialog />;
+}
+
 // Four states decide what can be reached: no session → sign-in; a session without a profile →
 // onboarding; a profile with older terms → accept the new ones; everything done → the app.
 export function RootNavigator() {
@@ -30,31 +41,53 @@ export function RootNavigator() {
   const signedIn = useSignedIn();
   const { session } = useServices();
   const profile = useProfileState(signedIn ? (session.current()?.uid ?? null) : null);
+  useWidgetOutside(signedIn);
 
   // Always the Stack, even while the profile loads: replacing it with a spinner would lose the link that
   // opened the app. While loading, no protected group is open and `index` waits before redirecting.
+  // An older version than the minimum stops here, before any other screen (RF-45).
+  const updateRequired = useUpdateRequired();
+  const open = !updateRequired;
+  const inside = open && signedIn && profile.status === 'ready';
   return (
-    <Stack screenOptions={{ contentStyle: { backgroundColor: colors.surface } }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Protected guard={signedIn && profile.status === 'ready'}>
-        <Stack.Screen name="(app)" options={{ headerShown: false }} />
-        <Stack.Screen name="light" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && profile.status === 'missing'}>
-        <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding/about-you" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding/your-porphyria" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding/terms" options={SHEET} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && profile.status === 'terms-outdated'}>
-        <Stack.Screen name="renew-terms" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-in-complete" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Screen name="legal" options={SHEET} />
-    </Stack>
+    <>
+      {inside && <InsideApp />}
+      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.surface } }}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Protected guard={inside}>
+          <Stack.Screen name="(app)" options={{ headerShown: false }} />
+          <Stack.Screen name="light" options={{ headerShown: false }} />
+          <Stack.Screen name="emergency-card" options={{ headerShown: false }} />
+          <Stack.Screen name="treatment/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="export" options={{ headerShown: false }} />
+          <Stack.Screen name="drugs" options={{ headerShown: false }} />
+          <Stack.Screen name="notifications/index" options={{ headerShown: false }} />
+          <Stack.Screen name="notifications/scheduled" options={{ headerShown: false }} />
+          <Stack.Screen name="my-porphyria" options={{ headerShown: false }} />
+          <Stack.Screen name="community" options={{ headerShown: false }} />
+          <Stack.Screen name="feedback" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={open && signedIn && profile.status === 'missing'}>
+          <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding/about-you" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding/your-porphyria" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding/terms" options={SHEET} />
+        </Stack.Protected>
+        <Stack.Protected guard={open && signedIn && profile.status === 'terms-outdated'}>
+          <Stack.Screen name="renew-terms" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={open && !signedIn}>
+          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+          <Stack.Screen name="sign-in-complete" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={open}>
+          <Stack.Screen name="legal" options={SHEET} />
+        </Stack.Protected>
+        <Stack.Protected guard={updateRequired}>
+          <Stack.Screen name="update-required" options={{ headerShown: false, gestureEnabled: false }} />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 
@@ -78,14 +111,17 @@ function ThemedStatusBar() {
 
 export function AppShell({ services }: { services?: Services }) {
   useWebFonts();
+  // The keyboard's bar and the forms that follow the focus (decision 16 of v1-resto-de-pantallas).
   return (
-    <ServicesProvider services={services}>
-      <ServicesThemeProvider>
-        <ThemedStatusBar />
-        <DemoNotice />
-        <RootNavigator />
-      </ServicesThemeProvider>
-    </ServicesProvider>
+    <KeyboardProvider>
+      <ServicesProvider services={services}>
+        <ServicesThemeProvider>
+          <ThemedStatusBar />
+          <DemoNotice />
+          <RootNavigator />
+        </ServicesThemeProvider>
+      </ServicesProvider>
+    </KeyboardProvider>
   );
 }
 

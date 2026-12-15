@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { SwitchRow } from '@/shared/ui/controls';
@@ -9,18 +10,27 @@ import { LegalSheet } from '@/shared/ui/legal-sheet';
 import type { SnackbarAction } from '@/shared/ui/snackbar';
 import { fonts, makeStyles, radii, sizes, space, useTheme } from '@/shared/ui/theme';
 import { Group, Panel } from './panel';
+import { accountSummary } from './summaries';
 import { useAccountPanel } from './use-account-panel';
 
 const PHOTO_CONSENT =
   'Tus fotos de la piel se guardan en la nube cifradas con una clave de tu cuenta: nadie más puede verlas. Así vuelven contigo si cambias de celular. Puedes apagarlo cuando quieras, y se borran las copias de la nube.';
 
 // «App y cuenta» (board B4): what the person decides about the app and the account.
-export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { profile: Parameters<typeof useAccountPanel>[0]['profile']; uid: string }; onSignOut: () => void; signingOut: boolean; say: (text: string, action?: SnackbarAction | null) => void }) {
+type AccountArgs = {
+  profile: Parameters<typeof useAccountPanel>[0]['profile'];
+  uid: string;
+  fold?: { open: boolean; onToggle: () => void };
+  locked?: boolean;
+};
+
+export function AccountPanel({ args, onSignOut, signingOut, say }: { args: AccountArgs; onSignOut: () => void; signingOut: boolean; say: (text: string, action?: SnackbarAction | null) => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const router = useRouter();
   const vm = useAccountPanel({ profile: args.profile, uid: args.uid, say });
   return (
-    <Panel title="App y cuenta">
+    <Panel title="App y cuenta" locked={args.locked} accordion={args.fold ? { ...args.fold, summary: accountSummary(vm.appearance, vm.cloudOn) } : undefined}>
       <Group title="Apariencia">
         <PillGroup label="Apariencia" options={vm.appearances} value={vm.appearance} onChange={vm.setAppearance} columns={3} />
       </Group>
@@ -28,6 +38,11 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
       <Group title="Copias">
         <SwitchRow label="Copia en la nube" description={vm.cloudLine} value={vm.cloudOn} onChange={(next) => void vm.setCloud(next)} />
         <SwitchRow label="Fotos en la nube" description={vm.photosLine} value={vm.photosOn} onChange={vm.setPhotos} disabled={!vm.photosEnabled} />
+        <OpenRow title="Llevarme mi registro" line="Un archivo con todo lo que anotaste" onPress={() => router.push('/export')} />
+      </Group>
+
+      <Group title="Avisos">
+        <OpenRow title="Mis avisos" line="Recordatorios y lo que está programado" onPress={() => router.push('/notifications')} />
       </Group>
 
       <Group title="Celulares">
@@ -37,7 +52,7 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
               <Text style={styles.name}>{p.name}</Text>
               <Text style={styles.line}>{p.line}</Text>
             </View>
-            {p.canClose && <Button kind="text" title="Cerrar sesión" accessibilityLabel={`Cerrar sesión en ${p.name}`} onPress={() => vm.askCloseDevice(p.id)} />}
+            {p.canClose && <Button kind="text" edge="end" title="Cerrar sesión" accessibilityLabel={`Cerrar sesión en ${p.name}`} onPress={() => vm.askCloseDevice(p.id)} />}
           </View>
         ))}
       </Group>
@@ -49,16 +64,12 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
             <Text style={styles.line}>{vm.termsVersion}</Text>
             <Text style={styles.line}>{vm.termsLine}</Text>
           </View>
-          <Button kind="text" title="Leer" accessibilityLabel="Leer la privacidad y los términos" onPress={vm.openLegal} />
+          <Button kind="text" edge="end" title="Leer" accessibilityLabel="Leer la privacidad y los términos" onPress={vm.openLegal} />
         </View>
       </Group>
 
-      <Group title="Sesión">
-        <Button kind="secondary" title="Cerrar sesión" icon={<Feather name="log-out" size={18} color={colors.primary} />} disabled={signingOut} onPress={onSignOut} />
-        <Text style={styles.line}>Tus datos se quedan en la nube y en este celular.</Text>
-      </Group>
-
-      {/* Deleting the account lives apart, folded at the end (decision 25): never next to «Cerrar sesión». */}
+      {/* «Más opciones de la cuenta» and then, as the last thing of the page, «Cerrar sesión», with 24 dp and a line
+          between them, also with the options open (decision 19 of v1-resto-de-pantallas). */}
       <View style={styles.more}>
         <Pressable
           accessibilityRole="button"
@@ -70,7 +81,12 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
           <Feather name={vm.moreOpen ? 'chevron-up' : 'chevron-down'} size={20} color={colors.onSurfaceVariant} />
         </Pressable>
         {vm.moreOpen && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Borrar mi cuenta" accessibilityHint="Borra tus datos de este celular y de la nube. No se puede deshacer." onPress={vm.askDelete} style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Borrar mi cuenta"
+            accessibilityHint="Borra tus datos de este celular y de la nube. No se puede deshacer."
+            onPress={vm.askDelete}
+            style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
             <Feather name="trash-2" size={22} color={colors.error} />
             <View style={styles.flex}>
               <Text style={styles.deleteTitle}>Borrar mi cuenta</Text>
@@ -78,6 +94,9 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
             </View>
           </Pressable>
         )}
+      </View>
+      <View style={styles.signOut}>
+        <Button kind="secondary" title="Cerrar sesión" icon={<Feather name="log-out" size={18} color={colors.primary} />} disabled={signingOut} onPress={onSignOut} />
       </View>
 
       <BottomSheet
@@ -159,12 +178,28 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: { pro
   );
 }
 
+// A row that opens its own screen.
+function OpenRow({ title, line, onPress }: { title: string; line: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityHint={line} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <View style={styles.flex}>
+        <Text style={styles.name}>{title}</Text>
+        <Text style={styles.line}>{line}</Text>
+      </View>
+      <Feather name="chevron-right" size={20} color={colors.onSurfaceVariant} />
+    </Pressable>
+  );
+}
+
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
   name: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.onSurface },
   line: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.onSurfaceVariant },
-  more: { marginTop: 40 - space.aboveField, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
+  more: { marginTop: space.section - space.aboveField, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
+  signOut: { marginTop: space.section - space.aboveField, paddingTop: space.section, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
   moreRow: { minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: radii.control },
   moreText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant },
   delete: { minHeight: sizes.listItem, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderRadius: radii.control },

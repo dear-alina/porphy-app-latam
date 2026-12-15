@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useProfileState } from '@/features/access-profile';
 import { useServices } from '@/platform/use-services';
 import type { OwnField } from '@/shared/domain/profile';
@@ -45,11 +45,6 @@ export function useLogScreen() {
   const summaryOf = (date: LocalDate) => summaries.get(date) ?? emptySummary(date);
 
   const isToday = selected === today;
-  // The conditions written at onboarding come to the log once, as soon as both lists are read.
-  const onboardingConditions = profile.status === 'ready' || profile.status === 'terms-outdated' ? profile.profile.otherConditions : null;
-  useEffect(() => {
-    if (onboardingConditions && conditionsState.conditions) conditionsState.store.seedFromProfile(conditionsState.conditions, onboardingConditions);
-  }, [onboardingConditions, conditionsState.conditions, conditionsState.store]);
   const conditions = (conditionsState.conditions ?? []).filter((c) => !c.archived);
   // «Periodo» only once the profile is read, and never if «Masculino» was chosen at onboarding.
   const sex = profile.status === 'ready' || profile.status === 'terms-outdated' ? profile.profile.sex : null;

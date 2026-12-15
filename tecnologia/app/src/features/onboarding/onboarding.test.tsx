@@ -117,7 +117,7 @@ describe('the birth date field', () => {
       </ServicesContext.Provider>,
     );
     expect(screen.getByText(/^Necesitas tener \d+ años o más\.$/)).toBeTruthy();
-    expect(screen.getByLabelText(/Fecha de nacimiento/).props.accessibilityHint).toMatch(/Necesitas tener \d+ años o más/);
+    expect(screen.getByLabelText('Fecha de nacimiento: día').props.accessibilityHint).toMatch(/Necesitas tener \d+ años o más/);
     expect(screen.getByText('* Obligatorio')).toBeTruthy();
   });
 });
@@ -139,7 +139,7 @@ describe('«Falta» takes the person to the field', () => {
 });
 
 describe('«Tu porfiria»', () => {
-  it('with a diagnosis and «No lo recuerdo»', async () => {
+  it('with a diagnosis and «No recuerdo»', async () => {
     const { wrapper, services } = setup();
     await fillAboutYou(services);
     const { result } = await renderHook(() => useYourPorphyria(), { wrapper });
@@ -253,7 +253,11 @@ describe('accepting the terms', () => {
     expect(services.localDb.uploaded).toBe(1);
 
     let saved: { cloudCopyAuthorizedAt: number | null; termsAccepted: { version: string } } | null = null;
-    services.localDb.observeDoc<typeof saved>(`patients/${services.session.uid()}`, (doc) => (saved = doc), () => {});
+    services.localDb.observeDoc<typeof saved>(
+      `patients/${services.session.uid()}`,
+      (doc) => (saved = doc),
+      () => {},
+    );
     expect(saved!.cloudCopyAuthorizedAt).toBe(NOW);
     expect(saved!.termsAccepted.version).toBe(services.content.legalTexts().version);
     // The session's email lives in memory only: it is not in the profile.

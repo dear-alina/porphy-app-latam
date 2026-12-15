@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { Porphy } from '@/shared/ui/porphy';
 import { fonts, makeStyles, radii, useTheme } from '@/shared/ui/theme';
@@ -7,8 +7,8 @@ import { MILESTONES, type Reward } from './use-log-screen';
 
 // After saving a day for the first time (LOG-V2 openReward and openHospitalSaved): the days logged, the badge
 // reached or the next one; with ER or hospital, «Guardado. Cuídate hoy.» and the row of the ER card, which
-// opens it once the card exists (G6).
-export function RewardSheet({ reward, onClose }: { reward: Reward | null; onClose: () => void }) {
+// opens it (G6).
+export function RewardSheet({ reward, onClose, onCard }: { reward: Reward | null; onClose: () => void; onCard: () => void }) {
   const styles = useStyles();
   const { colors, type } = useTheme();
   if (!reward) return <BottomSheet visible={false} onClose={onClose}>{null}</BottomSheet>;
@@ -23,15 +23,16 @@ export function RewardSheet({ reward, onClose }: { reward: Reward | null; onClos
           Guardado. Cuídate hoy.
         </Text>
         <Text style={styles.sub}>{days}</Text>
-        <View accessible accessibilityLabel="Tarjeta de urgencias, para quien te atienda" style={styles.er}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Tarjeta de urgencias, para quien te atienda" onPress={onCard} style={styles.er}>
           <View style={styles.erIcon}>
-            <Feather name="plus-square" size={18} color={colors.crimson} />
+            <Feather name="file" size={18} color={colors.crimson} />
           </View>
           <View style={styles.erText}>
             <Text style={styles.erTitle}>Tarjeta de urgencias</Text>
             <Text style={type.hint}>Para quien te atienda</Text>
           </View>
-        </View>
+          <Feather name="chevron-right" size={18} color={colors.crimson} />
+        </Pressable>
       </BottomSheet>
     );
   }

@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFieldJump } from '@/shared/ui/field-jump';
 import { Button, MissingLine, Question, RequiredNote, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Form, useForm } from '@/shared/ui/keyboard-form';
 import { FieldError, Hint } from '@/shared/ui/notices';
 import { Pill, PillChecks, PillGroup } from '@/shared/ui/pills';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
@@ -52,7 +52,8 @@ export function YourPorphyriaScreen() {
   const router = useRouter();
   const yearInput = useRef<TextFieldRef>(null);
   const typeField = useRef<SelectFieldHandle>(null);
-  const { scrollRef, at, jump } = useFieldJump();
+  const form = useForm();
+  const { at, jump } = form;
   // «Falta: …» scrolls to the first missing field; the year takes the focus and the type list opens.
   const goToMissing = () => {
     const first = vm.missing[0]?.field;
@@ -63,20 +64,26 @@ export function YourPorphyriaScreen() {
   };
   const diagnosed = vm.draft.diagnosed === null ? null : vm.draft.diagnosed ? 'yes' : 'no';
   const others = vm.draft.hasOtherConditions === null ? null : vm.draft.hasOtherConditions ? 'yes' : 'no';
-  const subtitle =
-    vm.draft.diagnosed === false
-      ? 'Verás información general hasta que tu médico confirme tu tipo.'
-      : 'Sale en tu tarjeta de urgencias.';
+  const subtitle = vm.draft.diagnosed === false ? 'Verás información general hasta que tu médico confirme tu tipo.' : 'Sale en tu tarjeta de urgencias.';
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Form form={form} contentContainerStyle={styles.content}>
         <StepHeader step={2} total={2} title="Tu porfiria" subtitle={subtitle} />
         <RequiredNote />
 
         <View onLayout={at('diagnosed')} style={styles.field}>
           <Question required>¿Tienes un diagnóstico?</Question>
-          <PillGroup label="¿Tienes un diagnóstico?" options={YES_NOT_YET} value={diagnosed} onChange={(v) => vm.setDiagnosed(v === 'yes')} columns={2} />
+          <PillGroup
+            label="¿Tienes un diagnóstico?"
+            options={YES_NOT_YET}
+            value={diagnosed}
+            onChange={(v) => {
+              vm.setDiagnosed(v === 'yes');
+              form.advance(v === 'yes' ? 'type' : 'family');
+            }}
+            columns={2}
+          />
         </View>
 
         {vm.draft.diagnosed === true && (
@@ -90,7 +97,10 @@ export function YourPorphyriaScreen() {
                 supporting="Si tienes dudas, pregúntale a tu médico."
                 options={TYPES}
                 value={vm.draft.type}
-                onChange={(code) => vm.setType(code as (typeof TYPES)[number]['code'])}
+                onChange={(code) => {
+                  vm.setType(code as (typeof TYPES)[number]['code']);
+                  form.advance('year', vm.draft.yearUnknown ? undefined : yearInput);
+                }}
               />
             </View>
             <View onLayout={at('year')}>
@@ -110,7 +120,7 @@ export function YourPorphyriaScreen() {
                     showErrorText={false}
                   />
                 </View>
-                <Pill label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
+                <Pill label="No recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
               </View>
               {vm.yearError && <FieldError>{vm.yearError}</FieldError>}
             </View>
@@ -128,7 +138,16 @@ export function YourPorphyriaScreen() {
             <Question required hint="Cuando tengas el diagnóstico, actualízalo en Mi perfil.">
               ¿Cómo son tus síntomas?
             </Question>
-            <PillGroup label="¿Cómo son tus síntomas?" options={FAMILIES} value={vm.draft.family} onChange={vm.setFamily} columns={2} />
+            <PillGroup
+              label="¿Cómo son tus síntomas?"
+              options={FAMILIES}
+              value={vm.draft.family}
+              onChange={(family) => {
+                vm.setFamily(family);
+                form.advance('others');
+              }}
+              columns={2}
+            />
             <Hint>Verás información general. No es un diagnóstico.</Hint>
           </View>
         )}
@@ -146,7 +165,7 @@ export function YourPorphyriaScreen() {
             {vm.draft.hasOtherConditions && <Button kind="text" title="Agregar otra" onPress={vm.addCondition} />}
           </View>
         )}
-      </ScrollView>
+      </Form>
 
       <StickyFooter>
         <MissingLine text={vm.missingLine} onPress={goToMissing} />

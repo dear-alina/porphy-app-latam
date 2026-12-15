@@ -2,7 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices, syntheticProfile, type MemoryServices } from '@/platform/services.memory';
 import type { PorphyriaType } from '@/shared/domain/profile';
+import { Text } from 'react-native';
 import { LogScreen } from './log-screen';
+import { useConditions } from './use-conditions';
 
 const NOW = new Date(2026, 11, 4, 10).getTime(); // viernes 4 de diciembre de 2026
 const UID = 'synthetic-patient-01';
@@ -27,6 +29,54 @@ describe('other conditions on the log', () => {
     expect(screen.getByText('Mi porfiria')).toBeTruthy();
     expect(screen.getByText('Diabetes')).toBeTruthy();
     expect(screen.getByLabelText('Diabetes: Sí, algunos')).toBeTruthy();
+  });
+
+  it('the log and another reader of the list seed the onboarding conditions once', async () => {
+    const s = createMemoryServices({ type: 'AIP', clock: { now: () => NOW } });
+    s.localDb.seed(`patients/${UID}`, { ...syntheticProfile('AIP'), otherConditions: ['diabetes', 'Asma'] });
+    function Reader() {
+      useConditions();
+      return null;
+    }
+    await render(
+      <ServicesProvider services={s}>
+        <Reader />
+        <LogScreen />
+      </ServicesProvider>,
+    );
+    let docs: string[] = [];
+    s.localDb.observeCollection(
+      `patients/${UID}/conditions`,
+      (d) => (docs = [...d.keys()]),
+      () => {},
+    )();
+    expect(docs.sort()).toEqual(['cond-asma', 'cond-diabetes']);
+    expect(screen.getAllByText('Diabetes')).toHaveLength(1);
+  });
+
+  it('a failed read of the list seeds nothing', async () => {
+    const s = createMemoryServices({ type: 'AIP', clock: { now: () => NOW } });
+    s.localDb.seed(`patients/${UID}`, { ...syntheticProfile('AIP'), otherConditions: ['diabetes'] });
+    const set = jest.spyOn(s.localDb, 'set');
+    const observeCollection = s.localDb.observeCollection.bind(s.localDb);
+    jest.spyOn(s.localDb, 'observeCollection').mockImplementation(((path: string, listener: never, onError: (e: Error) => void) => {
+      if (path.endsWith('/conditions')) {
+        onError(new Error('permission-denied'));
+        return () => {};
+      }
+      return observeCollection(path, listener, onError as never);
+    }) as never);
+    function Reader() {
+      const { conditions } = useConditions();
+      return <Text>{conditions === null ? 'reading' : `list:${conditions.length}`}</Text>;
+    }
+    await render(
+      <ServicesProvider services={s}>
+        <Reader />
+      </ServicesProvider>,
+    );
+    expect(screen.getByText('list:0')).toBeTruthy();
+    expect(set.mock.calls.filter(([path]) => String(path).includes('/conditions/'))).toHaveLength(0);
   });
 
   it('without other conditions the porphyria has no label', async () => {

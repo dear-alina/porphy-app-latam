@@ -34,7 +34,7 @@ export function useYourPorphyria() {
     setDiagnosed: (diagnosed: boolean) => store.update({ diagnosed }),
     setType: (type: DiagnosedType) => store.update({ type }),
     setYear: (typed: string) => store.update({ year: typed.replace(/\D/g, '').slice(0, 4), yearUnknown: false }),
-    // «No lo recuerdo» empties the year.
+    // «No recuerdo» empties the year.
     setYearUnknown: (yearUnknown: boolean) => store.update({ yearUnknown, year: yearUnknown ? '' : draft.year }),
     setTests: (tests: DiagnosisTest[]) => store.update({ tests }),
     setFamily: (family: Family) => store.update({ family }),

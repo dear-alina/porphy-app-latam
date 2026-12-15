@@ -1,4 +1,6 @@
+import { isFor } from '@/shared/domain/content';
 import type { Division } from '@/shared/domain/country';
+import { ALL_PROFILES } from '@/shared/domain/profile';
 import { createMemoryContentSource } from './content-source.memory';
 
 describe('memory content source', () => {
@@ -115,6 +117,93 @@ describe('memory content source', () => {
       expect(lesion.noun).toBe('reacción de la piel');
       expect([...lesion.signs, ...lesion.causes].some((o) => /ampolla/i.test(o.label))).toBe(false);
     });
+  });
+
+  it('gives Peru its emergency numbers (RF-27)', () => {
+    expect(content.country().emergency).toEqual({
+      medical: { label: 'Emergencias médicas', number: '106' },
+      others: [
+        { label: 'Bomberos', number: '116' },
+        { label: 'Policía', number: '105' },
+      ],
+    });
+  });
+
+  it('marks the pain fields (CU-04 4b)', () => {
+    expect([...content.pain()].sort()).toEqual(['abdominal-pain', 'headache', 'limb-pain', 'skin-pain']);
+  });
+
+  describe.each(ALL_PROFILES)('the information for %s', (type) => {
+    const info = content.typeInfo(type);
+    const general = type === 'hepatic-general' || type === 'cutaneous-general';
+
+    it('has a header, triggers and texts that declare the type, each with its source and review date (RF-11)', () => {
+      expect(info.name).not.toBe('');
+      expect(info.summary).not.toBe('');
+      expect(info.triggers.length).toBeGreaterThan(0);
+      expect(info.texts.length).toBeGreaterThan(0);
+      for (const t of info.texts) {
+        expect(t.types.length).toBeGreaterThan(0);
+        expect(isFor(t.types, type)).toBe(true);
+        expect(t.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(t.source).not.toBe('');
+        expect(`${t.title} ${t.body}`).not.toMatch(/sintétic|muestra|provisional/i);
+      }
+    });
+
+    it(general ? 'is the family information, with no abbreviation nor gene' : 'carries its abbreviation and its gene', () => {
+      expect(info.general).toBe(general);
+      if (general) {
+        expect(info.abbr).toBeNull();
+        expect(info.gene).toBeNull();
+        expect(info.name).toMatch(/^Sobre la porfiria (hepática|cutánea)$/);
+        // Nothing of a specific type.
+        for (const t of info.texts) expect(t.types.every((a) => a === 'hepatic' || a === 'cutaneous')).toBe(true);
+      } else {
+        expect(info.abbr).toBe(type);
+        expect(info.gene).not.toBeNull();
+        for (const t of info.texts) expect(t.types).toContain(type);
+      }
+    });
+
+    it('lists only the videos of the type, with an address without parameters (RF-44)', () => {
+      const videos = content.videos(type);
+      expect(videos).toHaveLength(1);
+      for (const v of videos) {
+        expect(isFor(v.types, type)).toBe(true);
+        expect(v.url).toMatch(/^https:\/\/porphyapp-latam\.web\.app\/contenido\/videos\/[a-z0-9-]+\.mp4$/);
+      }
+    });
+
+    it('has the hemin guide only for the confirmed acute types', () => {
+      const guide = content.heminGuide(type);
+      if (['AIP', 'VP', 'HCP', 'ADP'].includes(type)) expect(guide?.sections.map((s) => s.title)).toEqual(['Dosis', 'Preparación', 'Administración']);
+      else expect(guide).toBeNull();
+    });
+  });
+
+  it('EPP says «Cutánea» and «EPP · gen FECH»', () => {
+    const epp = content.typeInfo('EPP');
+    expect([epp.familyLabel, epp.name, `${epp.abbr} · gen ${epp.gene}`]).toEqual(['Cutánea', 'Protoporfiria eritropoyética', 'EPP · gen FECH']);
+  });
+
+  it('the drug list has its versions, and every entry a class of the list', () => {
+    const list = content.drugList();
+    expect(list.version).toBe('2026-12');
+    expect(list.phrasesVersion).not.toBe('');
+    const classes = new Set(list.classes.map((c) => c.code));
+    for (const e of list.entries) {
+      expect(classes.has(e.classCode)).toBe(true);
+      expect(e.brands.length).toBeGreaterThan(0);
+    }
+    expect(list.entries.find((e) => e.name === 'Ibuprofeno')?.brands).toContain('Advil');
+  });
+
+  it('events say who they are for, and the links carry no data', () => {
+    expect(content.events().some((e) => e.audience === 'all')).toBe(true);
+    expect(content.events().some((e) => e.audience === 'AIP')).toBe(true);
+    for (const e of content.events()) expect(Number.isNaN(Date.parse(e.startsAt))).toBe(false);
+    expect(content.links()).toEqual({ library: 'https://porphyria.lat/biblioteca', specialists: 'https://porphyria.lat/especialistas', site: 'https://porphyria.lat' });
   });
 });
 

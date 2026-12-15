@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { createRef, useMemo, useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFieldJump } from '@/shared/ui/field-jump';
 import { BirthDateField } from '@/shared/ui/birth-date-field';
 import { Button, LinkRow, MissingLine, Question, RequiredNote, RoleCard, StepHeader, StickyFooter, TextField, type TextFieldRef } from '@/shared/ui/form';
+import { Form, useForm } from '@/shared/ui/keyboard-form';
 import { Banner, Hint } from '@/shared/ui/notices';
 import { PillGroup } from '@/shared/ui/pills';
 import { SelectField, type SelectFieldHandle } from '@/shared/ui/select-field';
@@ -23,7 +23,8 @@ export function AboutYouScreen() {
   const styles = useStyles();
   const vm = useAboutYou(); // the only logic the screen knows
   const router = useRouter();
-  const { scrollRef, at, jump } = useFieldJump();
+  const form = useForm();
+  const { at, jump } = form;
   const givenNamesRef = useRef<TextFieldRef>(null);
   const familyNamesRef = useRef<TextFieldRef>(null);
   const birthDateRef = useRef<TextFieldRef>(null);
@@ -42,7 +43,7 @@ export function AboutYouScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Form form={form} contentContainerStyle={styles.content}>
         <StepHeader step={1} total={2} title="Sobre ti" subtitle="Tu nombre y tu fecha de nacimiento salen en tu tarjeta de urgencias." />
         <RequiredNote />
 
@@ -54,17 +55,33 @@ export function AboutYouScreen() {
           <LinkRow label="Alguien que cuido" selected={vm.draft.role === 'caregiver'} onPress={() => vm.setRole('caregiver')} />
         </View>
 
-        {vm.stop === 'caregiver' && (
-          <Banner text="Por ahora es solo para quien tiene porfiria. Pronto podrás usarla como cuidador." icon="info" />
-        )}
+        {vm.stop === 'caregiver' && <Banner text="Por ahora es solo para quien tiene porfiria. Pronto podrás usarla como cuidador." icon="info" />}
 
         {vm.draft.role === 'patient' && (
           <>
             <View onLayout={at('givenNames')} style={styles.field}>
-              <TextField inputRef={givenNamesRef} required label="Nombres" kind="personName" value={vm.draft.givenNames} onChangeText={vm.setGivenNames} autoComplete="given-name" textContentType="givenName" />
+              <TextField
+                inputRef={givenNamesRef}
+                required
+                label="Nombres"
+                kind="personName"
+                value={vm.draft.givenNames}
+                onChangeText={vm.setGivenNames}
+                autoComplete="given-name"
+                textContentType="givenName"
+              />
             </View>
             <View onLayout={at('familyNames')} style={[styles.field, styles.nextName]}>
-              <TextField inputRef={familyNamesRef} required label="Apellidos" kind="personName" value={vm.draft.familyNames} onChangeText={vm.setFamilyNames} autoComplete="family-name" textContentType="familyName" />
+              <TextField
+                inputRef={familyNamesRef}
+                required
+                label="Apellidos"
+                kind="personName"
+                value={vm.draft.familyNames}
+                onChangeText={vm.setFamilyNames}
+                autoComplete="family-name"
+                textContentType="familyName"
+              />
             </View>
 
             <View onLayout={at('birthDate')} style={styles.field}>
@@ -79,7 +96,16 @@ export function AboutYouScreen() {
 
             <View onLayout={at('sex')} style={styles.field}>
               <Question required>Sexo asignado al nacer</Question>
-              <PillGroup label="Sexo asignado al nacer" options={SEXES} value={vm.draft.sex} onChange={vm.setSex} columns={2} />
+              <PillGroup
+                label="Sexo asignado al nacer"
+                options={SEXES}
+                value={vm.draft.sex}
+                onChange={(sex) => {
+                  vm.setSex(sex);
+                  form.advance('division-0');
+                }}
+                columns={2}
+              />
             </View>
 
             {vm.levels.map((level, i) => (
@@ -98,7 +124,7 @@ export function AboutYouScreen() {
             ))}
           </>
         )}
-      </ScrollView>
+      </Form>
 
       {vm.stop !== 'caregiver' && (
         <StickyFooter>

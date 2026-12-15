@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { FIELD_RULES, counterText, type FieldKind } from '@/shared/domain/limits';
+import { useFormKey } from './keyboard-form';
 import { useSurfaceColor } from './surface';
 import { fonts, makeStyles, radii, sizes, space, useTheme } from './theme';
 
@@ -100,6 +101,9 @@ export function TextField({
   const { colors } = useTheme();
   const notch = useSurfaceColor();
   const [focused, setFocused] = useState(false);
+  // Inside a Form, the keyboard's key says «Siguiente» and moves on, or «Listo» in the last field (decision 16).
+  const formKey = useFormKey(focused);
+  const keyProps = formKey && !props.multiline ? formKey : {};
   const raised = focused || !!value || !!onPressField || !!leading;
   const help = error ? (showErrorText ? error : null) : supporting;
   const field = (
@@ -131,6 +135,7 @@ export function TextField({
         }}
         pointerEvents={onPressField ? 'none' : undefined}
         style={[styles.input, style]}
+        {...keyProps}
         {...props}
       />
       {error ? <Feather name="alert-circle" size={20} color={colors.primary} accessibilityElementsHidden importantForAccessibility="no" /> : trailing}
@@ -227,11 +232,15 @@ export function Button({
   icon,
   accessibilityLabel,
   accessibilityHint,
+  edge,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   kind?: ButtonKind;
+  // «end»: a text button at the end of a row ends its word where the row's values end; the touch area stays
+  // 48 dp (decision 19 of v1-resto-de-pantallas).
+  edge?: 'end';
   size?: 'regular' | 'sheet';
   icon?: ReactNode;
   accessibilityLabel?: string;
@@ -255,6 +264,7 @@ export function Button({
         kind === 'primary' && pressed && styles.primaryPressed,
         kind === 'secondary' && styles.secondary,
         (kind === 'text' || kind === 'danger-text') && styles.textButton,
+        edge === 'end' && styles.edgeEnd,
         kind === 'danger' && styles.danger,
         pressed && styles.pressed,
         disabled && styles.disabled,
@@ -361,6 +371,7 @@ const useStyles = makeStyles(({ colors }) => ({
   secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.outline },
   secondaryText: { color: colors.primary },
   textButton: { backgroundColor: 'transparent', paddingHorizontal: 12 },
+  edgeEnd: { marginRight: -12 }, // the text button's own padding
   danger: { backgroundColor: colors.error },
   textButtonText: { color: colors.link, fontFamily: fonts.bodySemi, fontSize: 14 },
   dangerText: { color: colors.error, fontFamily: fonts.bodySemi, fontSize: 14 }, // «Borrar mi cuenta»

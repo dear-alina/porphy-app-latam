@@ -16,6 +16,7 @@ export type LogField = {
   readonly label: string;
   readonly kind: FieldKind;
   readonly caption?: string; // a short line under the name
+  readonly pain?: true; // a pain field: 6 or more today raises the emergency card on Home (CU-04 4b)
   readonly options?: readonly FieldOption[];
 };
 

@@ -41,6 +41,9 @@ export const DURATIONS: readonly { code: Duration; label: string; said: string }
   { code: '6-24', label: '6 a 24 h', said: '6 a 24 horas' },
 ];
 
+// The fixed options in words, for whoever writes a lesion outside the log (the export).
+export const LESION_WORDS = { places: PLACES, compared: COMPARED, durations: DURATIONS } as const;
+
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // A code's words: the option's label, or her own words as they are.

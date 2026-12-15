@@ -2,19 +2,24 @@ import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Porphy } from '@/shared/ui/porphy';
+import { GroupCard, GroupRow, IconBox, SectionLabel } from '@/shared/ui/blocks';
 import { fonts, makeStyles, radii, sizes, useTheme, space } from '@/shared/ui/theme';
+import { PorphyStage } from './porphy-stage';
 import { useHome } from './use-home';
 
-// The prototype's «home»: .home-hero, the indigo «Today» card (.status-card) with Porphy on its light strip
-// (.porphy-card), and the quick access below.
+// The filled row after a crisis: white text on it reaches 8:1, in light and dark.
+const ER_FILL = '#9C172D';
+
+// The prototype's home (renderHomeV2): the greeting, the indigo «Hoy» card with its fact and Porphy's stage, the
+// emergency card's own row — first and filled in after a crisis — and the quick access below.
 export function HomeScreen() {
   const styles = useStyles();
-  const { colors, type } = useTheme();
-  const vm = useHome();
+  const { colors, type, scheme } = useTheme();
+  const vm = useHome(scheme === 'dark');
   const router = useRouter();
-  const openLight = () => router.push('/light');
-  const openLog = () => router.navigate('/log');
+  const { fact, dose } = vm;
+  const openFact = () => (fact?.opens === 'light' ? router.push('/light') : router.navigate('/care'));
+  const openCard = () => router.push('/emergency-card');
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
@@ -24,65 +29,88 @@ export function HomeScreen() {
           {vm.greeting}
         </Text>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>Hoy</Text>
-          {vm.fact.opensLight ? (
-            <Pressable accessibilityRole="link" accessibilityHint="Abre la Luz del día" onPress={openLight} style={styles.factRow}>
-              <Text style={styles.fact}>{vm.fact.text}</Text>
-              <Feather name="chevron-right" size={20} color={colors.onPrimary} style={styles.chevron} />
-            </Pressable>
-          ) : (
-            <Text style={[styles.fact, styles.factLong]}>{vm.fact.text}</Text>
-          )}
+        {vm.crisis && <EmergencyRow crisis={vm.crisis} onPress={openCard} />}
 
-          <View style={styles.strip}>
-            <View style={styles.porphyRow}>
-              <Porphy pose="point" height={64} />
-              <View style={styles.porphyBody}>
-                {vm.countText && (
-                  <Text style={styles.unit}>
-                    <Text style={styles.number}>{vm.countText.number}</Text> {vm.countText.unit}
-                  </Text>
-                )}
-                {vm.loggedToday && <Text style={styles.status}>Registrado hoy.</Text>}
+        <View style={styles.card}>
+          <Text style={styles.label}>{fact?.label ?? 'Hoy'}</Text>
+          {fact && (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={[fact.text, fact.detail].filter(Boolean).join('. ')}
+              accessibilityHint={fact.opens === 'light' ? 'Abre la Luz del día' : 'Abre Cuidados'}
+              onPress={openFact}
+              style={styles.fact}>
+              <View style={styles.factRow}>
+                <Text style={styles.factText}>{fact.text}</Text>
+                <Feather name="chevron-right" size={18} color={colors.onPrimary} style={styles.chevron} />
               </View>
-            </View>
-            <View style={styles.actions}>
-              <Pressable accessibilityRole="button" onPress={openLog} style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}>
-                <Text style={[type.button, styles.ctaText]}>Registrar</Text>
-              </Pressable>
-              {vm.canUndo ? (
-                <Pressable accessibilityRole="button" onPress={vm.undo} style={styles.quiet}>
-                  <Text style={styles.quietText}>Deshacer</Text>
+              {fact.detail ? <Text style={styles.detail}>{fact.detail}</Text> : null}
+            </Pressable>
+          )}
+          {dose &&
+            (dose.answered ? (
+              <View style={styles.done}>
+                <Feather name="check" size={18} color={colors.onPrimary} accessibilityElementsHidden importantForAccessibility="no" />
+                <Text style={styles.doneText}>{dose.answered}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Cambiar la toma de ${dose.name}`} onPress={dose.clear} style={styles.change}>
+                  <Text style={styles.changeText}>Cambiar</Text>
                 </Pressable>
-              ) : (
-                !vm.loggedToday && (
-                  <Pressable accessibilityRole="button" onPress={vm.noSymptoms} style={styles.quiet}>
-                    <Text style={styles.quietText}>Sin síntomas</Text>
-                  </Pressable>
-                )
-              )}
-            </View>
-          </View>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint={`${dose.name}, ${dose.time}`}
+                onPress={() => dose.answer('yes')}
+                style={({ pressed }) => [styles.dose, pressed && styles.dosePressed]}>
+                <Text style={styles.doseText}>{dose.yes}</Text>
+              </Pressable>
+            ))}
+          <PorphyStage
+            scene={vm.scene}
+            pose={vm.pose}
+            stage={vm.stage}
+            ready={vm.ready}
+            logged={vm.logged}
+            onPress={(action) => (action === 'log' ? router.navigate('/log') : action === 'undo' ? vm.undo() : vm.noSymptoms())}
+          />
         </View>
 
-        {vm.showsLight && (
-          <>
-            <Text style={[type.section, styles.section]}>Accesos rápidos</Text>
-            <Pressable accessibilityRole="button" onPress={openLight} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-              <View style={styles.rowIcon}>
-                <Feather name="sun" size={18} color={colors.link} />
-              </View>
-              <View style={styles.rowBody}>
-                <Text style={type.question}>Luz del día</Text>
-                <Text style={type.hint}>El índice UV de hoy en tu zona</Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.muted} />
-            </Pressable>
-          </>
-        )}
+        {!vm.crisis && <EmergencyRow crisis={null} onPress={openCard} />}
+
+        <SectionLabel style={styles.section}>Accesos rápidos</SectionLabel>
+        <GroupCard>
+          {vm.shortcuts.map((s) => (
+            <GroupRow key={s.id} icon={s.icon} tone={s.tone} title={s.title} subtitle={s.subtitle} onPress={() => router.push(s.href)} />
+          ))}
+        </GroupCard>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+// The only red on the home (.hm-er): pink under «Hoy», and full crimson on top with what was logged today.
+function EmergencyRow({ crisis, onPress }: { crisis: string | null; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const lines = crisis ? [crisis, 'Muéstrala a quien te atienda.'] : ['Úsala en una emergencia'];
+  return (
+    <Pressable
+      testID={crisis ? 'er-row-up' : 'er-row'}
+      accessibilityRole="button"
+      accessibilityLabel={`Tarjeta de urgencias. ${lines.join(' ')}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.er, crisis && styles.erUp, pressed && styles.erPressed]}>
+      <IconBox icon="file" tone={crisis ? 'onCrimson' : 'emergency'} />
+      <View style={styles.erBody}>
+        <Text style={[styles.erTitle, crisis && styles.onCrimson]}>Tarjeta de urgencias</Text>
+        {lines.map((line) => (
+          <Text key={line} style={[styles.erLine, crisis && styles.onCrimson]}>
+            {line}
+          </Text>
+        ))}
+      </View>
+      <Feather name="chevron-right" size={18} color={crisis ? '#FFFFFF' : colors.crimson} />
+    </Pressable>
   );
 }
 
@@ -90,35 +118,37 @@ const useStyles = makeStyles(({ colors, type }) => ({
   safe: { flex: 1, backgroundColor: colors.surface },
   content: { padding: sizes.screenPadding, paddingTop: space.screenTop },
   date: { ...type.caption, color: colors.text2, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
-  card: { backgroundColor: colors.primary, borderRadius: 24, paddingTop: 18, paddingHorizontal: 18, marginTop: 16, overflow: 'hidden' },
-  label: { ...type.caption, fontSize: 11, color: colors.onPrimary, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 1.3 },
-  factRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, minHeight: 48 },
-  fact: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.onPrimary, flexShrink: 1 },
-  factLong: { fontSize: 20, lineHeight: 26, marginTop: 4 },
+  card: { backgroundColor: colors.primary, borderRadius: 24, paddingTop: 14, paddingHorizontal: 16, marginTop: 14, overflow: 'hidden' },
+  label: { ...type.caption, fontSize: 11, color: colors.onPrimary, opacity: 0.85, textTransform: 'uppercase', letterSpacing: 1.3 },
+  fact: { minHeight: sizes.touch, justifyContent: 'center' },
+  factRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  factText: { flex: 1, fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.onPrimary },
   chevron: { opacity: 0.7 },
-  strip: { backgroundColor: colors.soft, marginTop: 14, marginHorizontal: -18, paddingHorizontal: 18, paddingVertical: 12, gap: 12 },
-  porphyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  porphyBody: { flex: 1, gap: 4 },
-  number: { fontFamily: fonts.bodyBold, fontSize: 21, color: colors.title },
-  unit: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2 },
-  status: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.text2 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  cta: {
-    flexGrow: 1,
-    minHeight: sizes.button,
-    borderRadius: radii.control,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  ctaPressed: { backgroundColor: colors.primaryPressed },
-  ctaText: { color: colors.onPrimary },
-  quiet: { minHeight: sizes.button, paddingHorizontal: 12, justifyContent: 'center' },
-  quietText: { ...type.control, color: colors.link },
+  detail: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.onPrimary, opacity: 0.85 },
+  dose: { minHeight: sizes.touch, marginTop: 10, borderRadius: radii.control, borderWidth: 1.5, borderColor: colors.onPrimary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  dosePressed: { opacity: 0.8 },
+  doseText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.onPrimary },
+  done: { marginTop: 4, minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  doneText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.onPrimary },
+  change: { minHeight: sizes.touch, justifyContent: 'center', paddingLeft: 8 },
+  changeText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.onPrimary, textDecorationLine: 'underline' },
   section: { marginTop: 22, marginBottom: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: colors.line, borderRadius: radii.card, padding: 14 },
-  rowPressed: { backgroundColor: colors.soft },
-  rowIcon: { width: 36, height: 36, borderRadius: radii.control, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
-  rowBody: { flex: 1, gap: 2 },
+  er: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    backgroundColor: colors.erSoft,
+    borderColor: colors.erEdge,
+  },
+  erUp: { backgroundColor: ER_FILL, borderColor: ER_FILL },
+  erPressed: { opacity: 0.9 },
+  erBody: { flex: 1, gap: 2 },
+  erTitle: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.crimson },
+  erLine: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.text2 },
+  onCrimson: { color: '#FFFFFF' },
 }));

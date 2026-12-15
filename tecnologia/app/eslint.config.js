@@ -15,6 +15,13 @@ const STORAGE = [
   'expo-location',
   'expo-camera',
   'expo-file-system',
+  'expo-print',
+  'expo-sharing',
+  'expo-mail-composer',
+  'expo-web-browser',
+  'expo-video',
+  'expo-application',
+  'react-native-android-widget',
 ];
 const UI = ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', '@expo/*'];
 // Adapters and the composition root are named `<contract>.<technology>` or `services`; contracts have no dot.
@@ -53,6 +60,8 @@ module.exports = defineConfig([
       'src/platform/*.mmkv.ts',
       'src/platform/*.expo.ts',
       'src/platform/*.expo.tsx',
+      'src/platform/*.android.ts',
+      'src/platform/*.android.tsx',
       'src/platform/services.tsx',
     ],
     rules: {

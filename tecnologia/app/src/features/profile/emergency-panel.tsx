@@ -1,6 +1,7 @@
 import { Hint } from '@/shared/ui/notices';
 import { EmergencyEditor } from './emergency-editor';
 import { Panel, Row } from './panel';
+import { emergencySummary } from './summaries';
 import { useEmergencyPanel } from './use-emergency-panel';
 import type { PanelArgs } from './use-profile-screen';
 
@@ -16,6 +17,7 @@ export function EmergencyPanel({ args }: { args: PanelArgs }) {
       onCancel={vm.cancel}
       onSave={vm.save}
       canSave={vm.canSave}
+      accordion={args.fold ? { ...args.fold, summary: emergencySummary(args.profile.emergency) } : undefined}
       editor={
         <>
           <Hint>Salen en tu tarjeta de urgencias. Todo es opcional.</Hint>

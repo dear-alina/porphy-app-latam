@@ -15,7 +15,7 @@ export function Pill({ label, on, onPress, role = 'checkbox', fill, accessibilit
   const state = role === 'radio' ? { selected: on, checked: on } : role === 'checkbox' ? { checked: on } : undefined;
   return (
     <Pressable accessibilityRole={role} accessibilityLabel={accessibilityLabel ?? label} accessibilityState={state} onPress={onPress} style={[styles.pill, on && styles.pillOn, fill && styles.fill]}>
-      <Text style={[styles.text, on && styles.textOn]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.text, on && styles.textOn]}>{label}</Text>
     </Pressable>
   );
 }

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, TextField } from '@/shared/ui/form';
+import { Form } from '@/shared/ui/keyboard-form';
 import { Banner } from '@/shared/ui/notices';
 import { Porphy } from '@/shared/ui/porphy';
 import { makeStyles, sizes, space, useTheme } from '@/shared/ui/theme';
@@ -18,7 +19,7 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Form contentContainerStyle={styles.content}>
         <Porphy height={vm.step === 'working' ? 150 : 110} />
 
         {vm.step === 'working' && (
@@ -68,7 +69,7 @@ export function CompleteSignInScreen({ fallbackLink }: { fallbackLink: string })
             <Button kind={vm.expired ? 'primary' : 'secondary'} title="Pedir un enlace nuevo" onPress={newLink} />
           </View>
         )}
-      </ScrollView>
+      </Form>
     </SafeAreaView>
   );
 }

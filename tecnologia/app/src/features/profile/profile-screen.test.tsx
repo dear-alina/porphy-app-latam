@@ -42,6 +42,8 @@ function routes(services: MemoryServices) {
 async function openTab(services: MemoryServices, name: RegExp) {
   await renderRouter(routes(services), { initialUrl: '/' });
   await act(async () => fireEvent.press(await screen.findByRole('button', { name })));
+  // In Perfil, «Mi salud» starts folded (decision 18 of v1-resto-de-pantallas): open it, as the person does.
+  if (String(name) === String(/Perfil/)) await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Mi salud\. / })));
 }
 
 // Ana, with `days` days logged in November.
@@ -58,7 +60,11 @@ function ana(type: PorphyriaType = 'cutaneous-general', days = 0) {
 
 function savedProfile(services: MemoryServices): PatientProfile | null {
   let profile: PatientProfile | null = null;
-  services.localDb.observeDoc<PatientProfile>(`patients/${UID}`, (p) => (profile = p), () => {})();
+  services.localDb.observeDoc<PatientProfile>(
+    `patients/${UID}`,
+    (p) => (profile = p),
+    () => {},
+  )();
   return profile;
 }
 
@@ -82,8 +88,8 @@ const sheetRadios = () => screen.getAllByRole('radio').filter((r) => !['Sistema'
 describe('profile and care tabs', () => {
   it('Perfil shows her names and, in «Mi salud», the family without a diagnosis with «Cambiar»', async () => {
     await openTab(ana().services, /Perfil/);
-    expect(screen.getByLabelText('Nombres: Ana')).toBeTruthy();
-    expect(screen.getByLabelText('Apellidos: Quispe')).toBeTruthy();
+    expect(screen.getByLabelText(/^Sobre mí\. Ana /)).toBeTruthy();
+    expect(screen.getByLabelText(/^Sobre mí\. Ana Quispe\./)).toBeTruthy();
     expect(screen.getByText('Porfiria cutánea, sin diagnóstico')).toBeTruthy();
     expect(screen.getByText('Sin diagnóstico')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cambiar' })).toBeTruthy();
@@ -97,18 +103,19 @@ describe('profile and care tabs', () => {
   it('«Cerrar sesión» goes back to sign-in and the tabs are out of reach; the data stays', async () => {
     const { services } = ana();
     await openTab(services, /Perfil/);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^App y cuenta\. / })));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' })));
     expect(screen.getByText('Entrar a PorphyApp')).toBeTruthy();
-    expect(screen.queryByLabelText('Nombres: Ana')).toBeNull();
+    expect(screen.queryByLabelText(/^Sobre mí\. Ana /)).toBeNull();
 
     await act(() => services.session.signInWithGoogle());
     expect(await screen.findByText('Buenos días, Ana.')).toBeTruthy();
   });
 
-  it('Cuidados says what it is for', async () => {
+  it('Cuidados opens the treatments', async () => {
     await openTab(ana().services, /Cuidados/);
     expect(screen.getByRole('header', { name: 'Cuidados' })).toBeTruthy();
-    expect(screen.getByText('Aquí vas a tener tus tratamientos y recordatorios.')).toBeTruthy();
+    expect(screen.getByText('Aún no tienes tratamientos.')).toBeTruthy();
   });
 });
 
@@ -169,8 +176,10 @@ describe('changing the type from Perfil', () => {
     expect(services.keyValue.get('profile.type')).toBe('PCT');
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
-    expect(await screen.findByText('12 días registrados')).toBeTruthy();
     expect(screen.getByText('Luz del día')).toBeTruthy();
+    // Today is the 13th: the 12 days stayed.
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Sin síntomas' })));
+    expect(await screen.findByText('13 días registrados')).toBeTruthy();
   });
 
   it('a person with PCT passes to AIP: the light leaves home and the location is not asked again', async () => {
@@ -181,7 +190,7 @@ describe('changing the type from Perfil', () => {
     const calls = location.calls;
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
-    expect(await screen.findByText('Tu registro está aquí cuando lo necesites.')).toBeTruthy();
+    expect(await screen.findByText('¿Registramos tu día?')).toBeTruthy();
     expect(screen.queryByText('Luz del día')).toBeNull();
     expect(location.calls).toBe(calls);
   });
@@ -189,12 +198,25 @@ describe('changing the type from Perfil', () => {
   it('«Borrar solo lo de tu tipo anterior» takes the old fields and keeps the mood and her own symptom', async () => {
     const { services } = ana('EPP');
     services.localDb.seed(`patients/${UID}/fields/own-1`, { code: 'own-1', label: 'Dolor en el pecho', kind: 'scale', block: 'symptoms', onlyDay: null, archived: false, createdAt: 1 });
-    services.localDb.seed(`patients/${UID}/days/2026-12-02`, { entryDate: '2026-12-02', symptoms: 'some', values: { 'burn-intensity': 5, 'own-1': 3 }, mood: 4, erVisit: false, hospitalStay: false, updatedAt: 1, deviceId: 'd' });
+    services.localDb.seed(`patients/${UID}/days/2026-12-02`, {
+      entryDate: '2026-12-02',
+      symptoms: 'some',
+      values: { 'burn-intensity': 5, 'own-1': 3 },
+      mood: 4,
+      erVisit: false,
+      hospitalStay: false,
+      updatedAt: 1,
+      deviceId: 'd',
+    });
     await openTab(services, /Perfil/);
     await changeTo('AIP · Porfiria aguda intermitente', 'Borrar solo lo de tu tipo anterior');
     expect(screen.getByText('Tipo cambiado · se borró lo del tipo anterior')).toBeTruthy();
     let day: { values: Record<string, unknown>; mood: number | null } | null = null;
-    services.localDb.observeDoc<{ values: Record<string, unknown>; mood: number | null }>(`patients/${UID}/days/2026-12-02`, (d) => (day = d), () => {})();
+    services.localDb.observeDoc<{ values: Record<string, unknown>; mood: number | null }>(
+      `patients/${UID}/days/2026-12-02`,
+      (d) => (day = d),
+      () => {},
+    )();
     expect(day).toMatchObject({ values: { 'own-1': 3 }, mood: 4 });
   });
 
@@ -212,10 +234,16 @@ describe('changing the type from Perfil', () => {
     await tap('button', 'Borrar todo'); // the dialog's
     expect(screen.getByText('Tipo cambiado · se borró lo anotado')).toBeTruthy();
     let fields = -1;
-    services.localDb.observeCollection(`patients/${UID}/fields`, (docs) => (fields = docs.size), () => {})();
+    services.localDb.observeCollection(
+      `patients/${UID}/fields`,
+      (docs) => (fields = docs.size),
+      () => {},
+    )();
     expect(fields).toBe(0);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
-    expect(await screen.findByText('0 días registrados')).toBeTruthy();
+    // The count starts again: today is day 1.
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Sin síntomas' })));
+    expect(await screen.findByText('1 día registrado')).toBeTruthy();
   });
 
   it('«Se arrepiente de borrar todo»: «Cancelar» in the dialog goes back to step 2 and nothing changes', async () => {
@@ -231,7 +259,11 @@ describe('changing the type from Perfil', () => {
     expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
     expect(savedProfile(services)?.porphyria).toMatchObject({ type: 'CEP' });
     let days = -1;
-    services.localDb.observeCollection(`patients/${UID}/days`, (docs) => (days = docs.size), () => {})();
+    services.localDb.observeCollection(
+      `patients/${UID}/days`,
+      (docs) => (days = docs.size),
+      () => {},
+    )();
     expect(days).toBe(12);
   });
 
@@ -243,6 +275,9 @@ describe('changing the type from Perfil', () => {
     expect(screen.queryByText(/Tipo cambiado/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Inicio/ })));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Perfil/ })));
+    // Back in Perfil, the panels are folded again; the summary already says the new type.
+    expect(screen.getByRole('button', { name: /^Mi salud\. EPP/, expanded: false })).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Mi salud\. / })));
     expect(screen.getByText('EPP · Protoporfiria eritropoyética')).toBeTruthy();
     expect(screen.queryByText(/Tipo cambiado|Listo, actualizamos/)).toBeNull();
   });

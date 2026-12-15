@@ -78,6 +78,25 @@ export const lightColors = {
   crimson: '#9C172D', // ER, hospital and the period mark; «Borrar»
   dangerSoft: '#FBE6E9',
   toast: '#221B47',
+  // The prototype's amber box (a warning that is not an error) and the tinted icon squares of each destination.
+  amberSoft: '#FBF1DD',
+  amberInk: '#3D2A00',
+  tintDrug: '#EDE8F7',
+  tintDrugInk: '#63499F',
+  tintLight: '#FFF2D8',
+  tintLightInk: '#8A5A00',
+  tintCommunity: '#E4F6FA',
+  tintCommunityInk: '#157A91',
+  tintType: '#FFF1D9',
+  tintTypeInk: '#9A5B00',
+  // The emergency card's row on Home (.hm-er).
+  erSoft: '#FFF5F6',
+  erEdge: '#E8B4BD',
+  // A drug's card, tinted by its class; the red one uses the row's above.
+  drugSafe: '#F2F8F4',
+  drugSafeEdge: '#C9E2D4',
+  drugCaution: '#FFF9EA',
+  drugCautionEdge: '#EBD9A8',
 };
 
 export type Colors = typeof lightColors;
@@ -146,6 +165,22 @@ export const darkColors: Colors = {
   crimson: '#F08A9B',
   dangerSoft: '#4A1A24',
   toast: '#ECEAF5',
+  amberSoft: '#3A2E12',
+  amberInk: '#F5DFA8',
+  tintDrug: '#2E2850',
+  tintDrugInk: '#C4B8F0',
+  tintLight: '#3A2E12',
+  tintLightInk: '#F0C870',
+  tintCommunity: '#12323A',
+  tintCommunityInk: '#8AD4E4',
+  tintType: '#3A2A12',
+  tintTypeInk: '#F0B870',
+  erSoft: '#2E1820',
+  erEdge: '#7A3A48',
+  drugSafe: '#16261E',
+  drugSafeEdge: '#2F5240',
+  drugCaution: '#2C2410',
+  drugCautionEdge: '#5A4A1C',
 };
 
 export const fonts = {

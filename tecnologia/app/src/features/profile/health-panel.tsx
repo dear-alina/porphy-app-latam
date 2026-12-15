@@ -2,13 +2,15 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import { IconButton, ListItem } from '@/shared/ui/controls';
 import { Button, Question, TextField } from '@/shared/ui/form';
+import { FormStep, useAdvance } from '@/shared/ui/keyboard-form';
 import { FieldError } from '@/shared/ui/notices';
 import { PhoneField } from '@/shared/ui/phone-field';
 import { AddPill, Pill, PillChecks } from '@/shared/ui/pills';
 import { SelectField } from '@/shared/ui/select-field';
 import { fonts, makeStyles, radii, sizes, space, useTheme } from '@/shared/ui/theme';
 import { ConditionSheet } from './condition-sheet';
-import { Group, Panel, Row } from './panel';
+import { healthSummary } from './summaries';
+import { Empty, Group, Panel, Row } from './panel';
 import { useConditionsPanel } from './use-conditions-panel';
 import { useHealthPanel } from './use-health-panel';
 import type { PanelArgs } from './use-profile-screen';
@@ -23,6 +25,7 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
   const { colors } = useTheme();
   const vm = useHealthPanel(args);
   const conditions = useConditionsPanel(say);
+  const advance = useAdvance();
   return (
     <>
       <Panel
@@ -34,19 +37,11 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
         onSave={vm.save}
         canSave={vm.canSave}
         blocked={vm.blocked}
+        accordion={args.fold ? { ...args.fold, summary: healthSummary(args.profile.porphyria, conditions.active.length) } : undefined}
         editor={
           <>
             {vm.diagnosed && (
               <>
-                <View style={styles.field}>
-                  <Question required hint="Puedes elegir las dos.">
-                    ¿Cómo se confirmó?
-                  </Question>
-                  <View>
-                    <PillChecks label="¿Cómo se confirmó?" options={vm.tests} value={vm.draft.tests} onChange={vm.setTests} />
-                    {vm.testsMissing && <FieldError>Falta: cómo se confirmó</FieldError>}
-                  </View>
-                </View>
                 <View>
                   <View style={styles.yearRow}>
                     <View style={styles.yearField}>
@@ -62,10 +57,26 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
                         showErrorText={false}
                       />
                     </View>
-                    <Pill label="No lo recuerdo" on={vm.draft.yearUnknown} onPress={() => vm.setYearUnknown(!vm.draft.yearUnknown)} />
+                    <Pill
+                      label="No recuerdo"
+                      on={vm.draft.yearUnknown}
+                      onPress={() => {
+                        vm.setYearUnknown(!vm.draft.yearUnknown);
+                        if (!vm.draft.yearUnknown) advance('tests'); // nothing to type: on to how it was confirmed
+                      }}
+                    />
                   </View>
                   {vm.yearError && <FieldError>{vm.yearError}</FieldError>}
                 </View>
+                <FormStep name="tests" style={styles.field}>
+                  <Question required hint="Puedes elegir las dos.">
+                    ¿Cómo se confirmó?
+                  </Question>
+                  <View>
+                    <PillChecks label="¿Cómo se confirmó?" options={vm.tests} value={vm.draft.tests} onChange={vm.setTests} columns={2} />
+                    {vm.testsMissing && <FieldError>Falta: cómo se confirmó</FieldError>}
+                  </View>
+                </FormStep>
               </>
             )}
             <Group title="Cirugías previas">
@@ -120,7 +131,7 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
             <Text style={styles.typeName}>{vm.porphyria.name}</Text>
             <Text style={styles.typeDetail}>{vm.porphyria.detail}</Text>
           </View>
-          <Button kind="text" title="Cambiar" onPress={onChangeType} />
+          <Button kind="text" edge="end" title="Cambiar" onPress={onChangeType} />
         </View>
 
         <Group title="Otras enfermedades">
@@ -135,7 +146,11 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
               menu={[{ label: 'Archivar', onPress: () => conditions.archive(c.id) }]}
             />
           ))}
-          {conditions.active.length === 0 && <Text style={styles.none}>Sin añadir</Text>}
+          {conditions.active.length === 0 && (
+            <View style={styles.none}>
+              <Empty />
+            </View>
+          )}
           <Button kind="text" title="+ Añadir una enfermedad" onPress={conditions.openAdd} />
           {conditions.archived.length > 0 && (
             <>
@@ -181,9 +196,9 @@ export function HealthPanel({ args, onChangeType, say }: { args: PanelArgs; onCh
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   field: { gap: space.aboveField }, // a question and its pills
-  // The year and «No lo recuerdo» share the row; with a very large font the pill goes to the next line.
+  // The year and «No recuerdo» share the row; with a very large font the pill goes to the next line.
   yearRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.field },
-  // Small basis: inside the card «No lo recuerdo» still fits beside it (decision 23).
+  // Small basis: inside the card «No recuerdo» still fits beside it (decision 23).
   yearField: { flexGrow: 1, flexBasis: 110 },
   pair: { flexDirection: 'row', alignItems: 'flex-start', gap: space.field },
   list: { gap: space.field },
@@ -195,7 +210,7 @@ const useStyles = makeStyles(({ colors }) => ({
   typeName: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: colors.onSurface },
   typeDetail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  none: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.onSurfaceVariant, paddingVertical: 8 },
+  none: { alignItems: 'flex-start', paddingVertical: 8 },
   dotArchived: { opacity: 0.45 },
   fold: { minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.outlineVariant, borderRadius: radii.control },
   foldPressed: { backgroundColor: colors.surfaceContainer },

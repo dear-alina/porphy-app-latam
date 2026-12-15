@@ -67,7 +67,9 @@ const config: ExpoConfig = {
     },
     ...(firebaseConfigured.android && { googleServicesFile }),
     // Approximate location only (ADR-005): expo-location's library manifest also declares FINE, removed here.
-    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
+    // Reminders are dated notifications, never exact alarms (decision 7 of v1-resto-de-pantallas): Android may
+    // delay them a few minutes in battery saving, and the app asks for no SCHEDULE_EXACT_ALARM.
+    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.USE_EXACT_ALARM'],
     // The email sign-in link opens the app, not the browser (App Links; needs the SHA-256 in Firebase).
     ...(auth && {
       intentFilters: [
@@ -115,8 +117,46 @@ const config: ExpoConfig = {
     ['expo-build-properties', { ios: { useFrameworks: 'static' }, android: { kotlinVersion: '2.3.21' } }],
     ...(firebaseConfigured.android || firebaseConfigured.ios ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
     ...(firebaseConfigured.android ? ['@react-native-google-signin/google-signin'] : []),
-    // The Material 3 date picker of the birth date needs a Material 3 Android theme.
-    './plugins/with-material3-theme',
+    // Local reminders (RF-25, RF-35): they work without connection and never name the porphyria. Android 13+
+    // asks for POST_NOTIFICATIONS the first time «Mis avisos» is used.
+    ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#3D2E7C' }],
+    // The card's PDF and mail (RF-46), the export (RF-28), porphyria.lat inside the app (RF-33) and the video of the
+    // type (RF-44).
+    'expo-sharing',
+    'expo-mail-composer',
+    'expo-web-browser',
+    ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
+    // The log widget (RF-50, decision 13): 2×2 and 4×2, redrawn every 30 minutes so the day changes on its own.
+    [
+      'react-native-android-widget',
+      {
+        fonts: ['./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf', './node_modules/@expo-google-fonts/josefin-sans/700Bold/JosefinSans_700Bold.ttf'],
+        widgets: [
+          {
+            name: 'LogSmall',
+            label: 'Mi registro',
+            description: 'Registra tu día con un toque.',
+            minWidth: '110dp',
+            minHeight: '110dp',
+            targetCellWidth: 2,
+            targetCellHeight: 2,
+            previewImage: './assets/widget/log-small-preview.png',
+            updatePeriodMillis: 30 * 60 * 1000,
+          },
+          {
+            name: 'LogWide',
+            label: 'Mi registro',
+            description: 'Registra tu día con un toque.',
+            minWidth: '250dp',
+            minHeight: '110dp',
+            targetCellWidth: 4,
+            targetCellHeight: 2,
+            previewImage: './assets/widget/log-wide-preview.png',
+            updatePeriodMillis: 30 * 60 * 1000,
+          },
+        ],
+      },
+    ],
   ],
   experiments: { typedRoutes: true },
   // Over-the-air updates (EAS Update). The fingerprint policy ties each update to the native code of
@@ -125,7 +165,8 @@ const config: ExpoConfig = {
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
   // EAS project @alina-devs-team/porphyapp-latam. servicesUrl: our REST services on Cloud Run (GET /v1/luz),
   // from the EAS variable PORPHY_SERVICES_URL; without it, the light says it could not get today's reading.
-  extra: { firebaseConfigured, auth, servicesUrl: process.env.PORPHY_SERVICES_URL ?? null, eas: { projectId: EAS_PROJECT_ID } },
+  // The key is left out without the variable: a null in extra reaches the app as {}.
+  extra: { firebaseConfigured, auth, ...(process.env.PORPHY_SERVICES_URL && { servicesUrl: process.env.PORPHY_SERVICES_URL }), eas: { projectId: EAS_PROJECT_ID } },
 };
 
 export default config;

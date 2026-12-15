@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView, useKeyboardState } from 'react-native-keyboard-controller';
+import { FormKeyboardBar, FormScope } from './keyboard-form';
 import { SurfaceContext } from './surface';
 import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
 
 // Material 3 bottom sheet: 28 dp corners on top, the 32 × 4 drag handle, the title, the content scrolling,
-// and a footer that stays in view. Tapping outside or the back button closes it.
+// and a footer that stays in view. Tapping outside or the back button closes it. Its fields fill in without going
+// back, with the keyboard's bar (decision 16 of v1-resto-de-pantallas), on Android as on iOS.
 export function BottomSheet({
   visible,
   onClose,
@@ -24,29 +27,34 @@ export function BottomSheet({
 }) {
   const styles = useStyles();
   const { type } = useTheme();
+  // The keyboard's bar sits over the sheet's foot: while it shows, the sheet keeps its height above the bar.
+  const keyboardOpen = useKeyboardState((s) => s.isVisible);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-        <Pressable accessible={false} style={styles.scrim} onPress={onClose} />
-        <SurfaceContext.Provider value="surfaceContainerLow">
-          <View accessibilityViewIsModal style={styles.sheet}>
-            <View style={styles.grab} />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-              {header ??
-                (title && (
-                  <View style={styles.head}>
-                    <Text accessibilityRole="header" style={type.sheetTitle}>
-                      {title}
-                    </Text>
-                    {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-                  </View>
-                ))}
-              {children}
-            </ScrollView>
-            {footer && <View style={styles.footer}>{footer}</View>}
-          </View>
-        </SurfaceContext.Provider>
-      </KeyboardAvoidingView>
+      <FormScope>
+        <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+          <Pressable accessible={false} style={styles.scrim} onPress={onClose} />
+          <SurfaceContext.Provider value="surfaceContainerLow">
+            <View accessibilityViewIsModal style={[styles.sheet, keyboardOpen && styles.aboveBar]}>
+              <View style={styles.grab} />
+              <KeyboardAwareScrollView bottomOffset={16} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+                {header ??
+                  (title && (
+                    <View style={styles.head}>
+                      <Text accessibilityRole="header" style={type.sheetTitle}>
+                        {title}
+                      </Text>
+                      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+                    </View>
+                  ))}
+                {children}
+              </KeyboardAwareScrollView>
+              {footer && <View style={styles.footer}>{footer}</View>}
+            </View>
+          </SurfaceContext.Provider>
+        </KeyboardAvoidingView>
+        <FormKeyboardBar />
+      </FormScope>
     </Modal>
   );
 }
@@ -71,6 +79,7 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   sheet: { maxHeight: '88%', backgroundColor: colors.surfaceContainerLow, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, paddingTop: 16, ...shadow.sheet },
+  aboveBar: { marginBottom: 48 }, // the bar's height
   grab: { width: 32, height: 4, borderRadius: 2, backgroundColor: colors.outline, alignSelf: 'center', marginBottom: 12, opacity: 0.6 },
   body: { paddingHorizontal: sizes.screenPadding, paddingBottom: 16, gap: 12 },
   head: { gap: 4, marginBottom: 4 }, // with the body's gap of 12: 16 to a first field (decision 28)

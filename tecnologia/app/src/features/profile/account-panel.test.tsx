@@ -51,11 +51,17 @@ function ana(type: PorphyriaType = 'PCT', extra: Partial<PatientProfile> = {}, o
 async function openProfile(services: MemoryServices) {
   await renderRouter(routes(services), { initialUrl: '/' });
   await act(async () => fireEvent.press(await screen.findByRole('button', { name: /Perfil/ })));
+  // «App y cuenta» starts folded, as the other two (decision 18 of v1-resto-de-pantallas).
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: /^App y cuenta\. / })));
 }
 
 function saved(services: MemoryServices): PatientProfile {
   let profile: PatientProfile | null = null;
-  services.localDb.observeDoc<PatientProfile>(`patients/${UID}`, (p) => (profile = p), () => {})();
+  services.localDb.observeDoc<PatientProfile>(
+    `patients/${UID}`,
+    (p) => (profile = p),
+    () => {},
+  )();
   return profile!;
 }
 
@@ -67,8 +73,17 @@ const toggle = async (name: string) => act(async () => fireEvent.press(switchOf(
 const lesionWithPhotos = (services: MemoryServices, ids: string[]) => {
   for (const id of ids) void services.camera.files.put(id, new Uint8Array([1, 2, 3]));
   services.localDb.seed(`patients/${UID}/lesions/les-1`, {
-    id: 'les-1', startDate: '2026-12-01', place: 'hands', cause: 'sun', signs: [], followUps: {},
-    photos: ids.map((id) => ({ id, date: '2026-12-01' })), closedDate: null, hours: null, deletedAt: null, createdAt: 1,
+    id: 'les-1',
+    startDate: '2026-12-01',
+    place: 'hands',
+    cause: 'sun',
+    signs: [],
+    followUps: {},
+    photos: ids.map((id) => ({ id, date: '2026-12-01' })),
+    closedDate: null,
+    hours: null,
+    deletedAt: null,
+    createdAt: 1,
   });
 };
 
@@ -263,18 +278,22 @@ describe('Privacidad y términos, y borrar la cuenta', () => {
     await press('Cerrar');
   });
 
-  it('«Borrar mi cuenta» is folded apart in «Más opciones de la cuenta», at the end, never beside «Cerrar sesión»', async () => {
+  it('Cerrar sesión al final: after «Más opciones de la cuenta», with no «Sesión» title and no line about the data', async () => {
     await openProfile(ana());
-    expect(screen.getByText('Tus datos se quedan en la nube y en este celular.')).toBeTruthy();
+    expect(screen.queryByText('Tus datos se quedan en la nube y en este celular.')).toBeNull();
+    expect(screen.queryByText('Sesión')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Borrar mi cuenta' })).toBeNull();
     const more = screen.getByRole('button', { name: 'Más opciones de la cuenta', expanded: false });
     const buttons = screen.getAllByRole('button');
-    expect(buttons.indexOf(more)).toBeGreaterThan(buttons.indexOf(screen.getAllByRole('button', { name: 'Cerrar sesión' }).at(-1)!));
+    const signOut = screen.getAllByRole('button', { name: 'Cerrar sesión' }).at(-1)!;
+    expect(buttons.indexOf(signOut)).toBe(buttons.indexOf(more) + 1);
     await press('Más opciones de la cuenta');
     expect(screen.getByRole('button', { name: 'Más opciones de la cuenta', expanded: true })).toBeTruthy();
     expect(screen.getByText('Borra tus datos de este celular y de la nube. No se puede deshacer.')).toBeTruthy();
     const after = screen.getAllByRole('button');
     expect(after.indexOf(screen.getByRole('button', { name: 'Borrar mi cuenta' }))).toBe(after.indexOf(screen.getByRole('button', { name: 'Más opciones de la cuenta' })) + 1);
+    // Con las opciones abiertas: «Borrar mi cuenta» right above «Cerrar sesión», which stays the last.
+    expect(after.indexOf(screen.getAllByRole('button', { name: 'Cerrar sesión' }).at(-1)!)).toBe(after.indexOf(screen.getByRole('button', { name: 'Borrar mi cuenta' })) + 1);
   });
 
   it('Borra su cuenta: «Borrando…» while it waits, then the phone is left as new with «Tu cuenta se borró.»', async () => {

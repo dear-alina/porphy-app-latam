@@ -1,5 +1,5 @@
 // The year of the diagnosis or of a surgery: four digits, not before the person was born and not in the future.
-// «No lo recuerdo» leaves the diagnosis year empty on purpose (RF-07: the year is optional).
+// «No recuerdo» leaves the diagnosis year empty on purpose (RF-07: the year is optional).
 export function isValidDiagnosisYear(typed: string, birthYear: number | null, currentYear: number): boolean {
   return yearProblem(typed, birthYear, currentYear) === null;
 }
