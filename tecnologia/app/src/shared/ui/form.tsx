@@ -104,7 +104,8 @@ export function TextField({
   // Inside a Form, the keyboard's key says «Siguiente» and moves on, or «Listo» in the last field (decision 16).
   const formKey = useFormKey(focused);
   const keyProps = formKey && !props.multiline ? formKey : {};
-  const raised = focused || !!value || !!onPressField || !!leading;
+  // With an example inside, the label stays up from the start and does not move when touched (Material 3, decision 21).
+  const raised = focused || !!value || !!placeholder || !!onPressField || !!leading;
   const help = error ? (showErrorText ? error : null) : supporting;
   const field = (
     <View style={[styles.field, focused && styles.fieldFocused, !!error && styles.fieldError, !editable && styles.fieldDisabled]}>

@@ -51,6 +51,17 @@ describe('TextField', () => {
   });
 });
 
+describe('the label of a field with an example (decision 21)', () => {
+  it('stays up from the start, with the example inside, before it is touched', async () => {
+    await render(<TextField label="Correo electrónico" kind="email" placeholder="nombre@correo.com" value="" onChangeText={() => {}} />);
+    expect(screen.getByPlaceholderText('nombre@correo.com')).toBeTruthy();
+    const label = screen.getByText('Correo electrónico');
+    await render(<TextField label="Nombre" kind="personName" value="" onChangeText={() => {}} />);
+    const resting = screen.getByText('Nombre');
+    expect(StyleSheet.flatten(label.props.style)).not.toEqual(StyleSheet.flatten(resting.props.style));
+  });
+});
+
 describe('«(opcional)», always the same (decision 27)', () => {
   it('beside the title, smaller and muted, and read as «{title}, opcional»', async () => {
     await render(

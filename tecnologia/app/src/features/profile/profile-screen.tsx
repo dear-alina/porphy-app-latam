@@ -1,3 +1,5 @@
+import { BottomTabBarHeightContext } from 'expo-router/tabs';
+import { useContext } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Form } from '@/shared/ui/keyboard-form';
@@ -16,9 +18,11 @@ export function ProfileScreen() {
   const styles = useStyles();
   const { type } = useTheme();
   const vm = useProfileScreen();
+  // Inside the tabs the keyboard's bar is lifted by their height; outside (tests) there is none.
+  const tabBar = useContext(BottomTabBarHeightContext) ?? 0;
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <Form contentContainerStyle={styles.content}>
+      <Form contentContainerStyle={styles.content} toolbarOffset={tabBar}>
         <Text accessibilityRole="header" style={type.screenTitle}>
           Mi perfil
         </Text>

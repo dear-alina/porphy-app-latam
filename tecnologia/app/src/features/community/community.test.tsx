@@ -50,12 +50,12 @@ describe('the events they can see', () => {
     await show(setup('AIP', []), <CommunityScreen />);
     expect(screen.getByText('No hay eventos por ahora.')).toBeTruthy();
   });
-  it('the list opens porphyria.lat and the opinion', async () => {
+  it('the list opens porfiria.lat and the opinion', async () => {
     const services = await show(setup('AIP'), <CommunityScreen />);
     await press(/Buscar un especialista/);
     await press(/Biblioteca UPA/);
     await press(/Ayúdanos a mejorar la app/);
-    expect(services.browser.opened).toEqual(['https://porphyria.lat/especialistas', 'https://porphyria.lat/biblioteca']);
+    expect(services.browser.opened).toEqual(['https://www.porfiria.lat/app', 'https://www.porfiria.lat/porfiria']);
     expect(mockPush).toHaveBeenCalledWith('/feedback');
   });
   it('with the community off, back to Home', async () => {

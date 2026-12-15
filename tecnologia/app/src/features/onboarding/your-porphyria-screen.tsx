@@ -193,7 +193,7 @@ export function YourPorphyriaScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: space.section },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop * 2 /* no «Volver» bar above: 32 */, paddingBottom: 24, gap: space.section },
   field: { gap: space.aboveField }, // a question and its field or pills
   yearRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.field },
   year: { flexGrow: 1, flexBasis: 160 },

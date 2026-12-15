@@ -9,7 +9,7 @@ import { SIGNUPS_KEY, type EventSignup } from './signups';
 import { useSignups } from './use-signups';
 
 // «Comunidad»: the events the person can see, signing up with what UPA gets shown first, and the way to
-// porphyria.lat and to the opinion.
+// porfiria.lat and to the opinion.
 export function useCommunity() {
   const { content, clock, session, keyValue, teamDb, documents, notifications, browser } = useServices();
   const { type } = useProfile();

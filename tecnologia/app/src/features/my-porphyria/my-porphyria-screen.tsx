@@ -26,7 +26,7 @@ const TRIGGER_ICON: Record<ViewModel['triggers'][number]['icon'], ComponentProps
 };
 
 // «Mi porfiria» with the prototype's head, the known triggers with their icon, the texts with their source, the
-// videos and the way to porphyria.lat.
+// videos and the way to porfiria.lat.
 export function MyPorphyriaScreen() {
   const styles = useStyles();
   const { colors, type } = useTheme();
@@ -63,8 +63,8 @@ export function MyPorphyriaScreen() {
               <Text style={type.caption}>
                 {t.source} · {t.reviewed}
               </Text>
-              <Pressable accessibilityRole="link" accessibilityLabel={`Más en porphyria.lat sobre ${t.title}`} onPress={vm.openSite} style={styles.more}>
-                <Text style={styles.moreText}>Más en porphyria.lat</Text>
+              <Pressable accessibilityRole="link" accessibilityLabel={`Más en porfiria.lat sobre ${t.title}`} onPress={vm.openSite} style={styles.more}>
+                <Text style={styles.moreText}>Más en porfiria.lat</Text>
                 <Feather name="chevron-right" size={16} color={colors.link} />
               </Pressable>
             </View>
@@ -82,8 +82,8 @@ export function MyPorphyriaScreen() {
 
         <View style={styles.section}>
           <GroupCard>
-            <GroupRow icon="book-open" title="Biblioteca" subtitle="Artículos en porphyria.lat" onPress={vm.openLibrary} />
-            <GroupRow icon="stethoscope" tone="community" title="Especialistas" subtitle="En porphyria.lat" onPress={vm.openSpecialists} />
+            <GroupRow icon="book-open" title="Biblioteca" subtitle="Artículos en porfiria.lat" onPress={vm.openLibrary} />
+            <GroupRow icon="stethoscope" tone="community" title="Especialistas" subtitle="En porfiria.lat" onPress={vm.openSpecialists} />
           </GroupCard>
         </View>
         <Text style={[type.caption, styles.version]}>{vm.version}</Text>

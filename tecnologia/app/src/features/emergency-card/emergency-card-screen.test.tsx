@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import { RootNavigator } from '@/app/_layout';
@@ -41,6 +41,10 @@ function routes(services: MemoryServices) {
     '(app)/home': label('Pantalla de inicio'),
     'emergency-card': EmergencyCardRoute,
     drugs: label('Consulta de fármacos'),
+    '(app)/profile': function Profile() {
+      const { edit } = useLocalSearchParams<{ edit?: string }>();
+      return <Text>{`Perfil · ${edit ?? ''}`}</Text>;
+    },
   };
 }
 
@@ -263,5 +267,16 @@ describe('sharing the card', () => {
     await fireEvent.press(screen.getByText('Abrir el correo'));
     expect(await screen.findByLabelText('No hay una app de correo en este celular.')).toBeTruthy();
     expect(services.documents.mails).toEqual([]);
+  });
+});
+
+describe('what is filled in Perfil (decision 21)', () => {
+  it('empty, «Añadir en Perfil ›» opens «Tu porfiria» editing; with data, «Cambiar en Perfil ›»', async () => {
+    const services = person('PCT', { emergency: emergency(), surgeries: [{ name: 'Colecistectomía', month: null, year: 2010 }] });
+    await openCard(services);
+    expect(screen.getByRole('link', { name: 'Cambiar en Perfil: Historial médico' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Añadir en Perfil: Cirugías' })).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('link', { name: 'Añadir en Perfil: Especialista' })));
+    expect(await screen.findByText('Perfil · health')).toBeTruthy();
   });
 });

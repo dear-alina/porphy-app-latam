@@ -45,7 +45,12 @@ export function EmergencyCardScreen({ doses, drugsAvailable = true }: { doses?: 
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.content}>
-            <CardView card={vm.card} onGuide={() => setGuideOpen(true)} onDrugs={drugsAvailable ? () => router.push('/drugs') : null} />
+            <CardView
+              card={vm.card}
+              onGuide={() => setGuideOpen(true)}
+              onDrugs={drugsAvailable ? () => router.push('/drugs') : null}
+              onProfile={() => router.navigate('/profile?edit=health')}
+            />
             {!vm.card.complete && <Button title="Completar mi tarjeta" kind="secondary" onPress={vm.edit.open} />}
             <View style={styles.links}>
               <LinkText label="Editar mis datos" onPress={vm.edit.open} />
@@ -138,7 +143,10 @@ function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function CardView({ card, onGuide, onDrugs }: { card: CardModel; onGuide: () => void; onDrugs: (() => void) | null }) {
+// Filled in Perfil › «Tu porfiria», not in the card's editor (decision 21): empty, they offer «Añadir en Perfil ›».
+const IN_PROFILE = ['conditions', 'surgeries', 'specialist'];
+
+function CardView({ card, onGuide, onDrugs, onProfile }: { card: CardModel; onGuide: () => void; onDrugs: (() => void) | null; onProfile: () => void }) {
   const styles = useStyles();
   const { colors, type } = useTheme();
   // The name, the type, the blood type and the allergies are already at the top.
@@ -196,15 +204,30 @@ function CardView({ card, onGuide, onDrugs }: { card: CardModel; onGuide: () => 
           <View key={i} style={styles.group}>
             {group.title && <SectionLabel>{group.title}</SectionLabel>}
             {rows.map((r) => (
-              <View key={r.key} accessible accessibilityLabel={`${r.label}: ${r.value ?? MISSING}`} style={styles.row}>
-                <Text style={type.caption}>{r.label}</Text>
-                <Text style={[styles.rowValue, r.value === null && styles.missing]}>{r.value ?? MISSING}</Text>
+              <View key={r.key} style={styles.row}>
+                <View accessible accessibilityLabel={`${r.label}: ${r.value ?? MISSING}`}>
+                  <Text style={type.caption}>{r.label}</Text>
+                  <Text style={[styles.rowValue, r.value === null && styles.missing]}>{r.value ?? MISSING}</Text>
+                </View>
+                {r.value === null && IN_PROFILE.includes(r.key) && <ProfileLink label="Añadir en Perfil" what={r.label} onPress={onProfile} />}
               </View>
             ))}
+            {rows.some((r) => r.value !== null && IN_PROFILE.includes(r.key)) && <ProfileLink label="Cambiar en Perfil" what={group.title ?? 'Especialista'} onPress={onProfile} />}
           </View>
         );
       })}
     </View>
+  );
+}
+
+function ProfileLink({ label, what, onPress }: { label: string; what: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${label}: ${what}`} onPress={onPress} style={styles.profileLink}>
+      <Text style={styles.profileLinkText}>{label}</Text>
+      <Feather name="chevron-right" size={16} color={colors.link} accessibilityElementsHidden importantForAccessibility="no" />
+    </Pressable>
   );
 }
 
@@ -315,7 +338,9 @@ const useStyles = makeStyles(({ colors, type }) => ({
   row: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 2 },
   rowValue: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.text },
   missing: { fontFamily: fonts.body, color: colors.muted },
-  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 0 },
+  profileLink: { minHeight: sizes.touch, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2 },
+  profileLinkText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.link },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 20, rowGap: 0 },
   link: { minHeight: sizes.touch, justifyContent: 'center' },
   linkText: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: colors.link, textDecorationLine: 'underline' },
   guide: { gap: 12 },

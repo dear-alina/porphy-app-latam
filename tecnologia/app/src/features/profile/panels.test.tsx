@@ -547,9 +547,16 @@ describe('Para urgencias', () => {
   it('a contact needs a name and a phone', async () => {
     await openProfile(ana(), 'Para urgencias');
     await press('Editar Para urgencias');
-    await press('+ Añadir otro contacto');
+    expect(screen.queryByRole('button', { name: '+ Añadir otro contacto' })).toBeNull(); // the first one is «Añadir contacto»
+    await press('+ Añadir contacto');
+    expect(screen.getByRole('button', { name: '+ Añadir otro contacto' })).toBeTruthy();
     expect(screen.getByText('Escribe su nombre.')).toBeTruthy();
     expect(screen.getByText('Escribe su celular.')).toBeTruthy();
     expect(disabled('Guardar')).toBe(true);
   });
+});
+
+it('from the emergency card, /profile?edit=health opens «Tu porfiria» editing (decision 21)', async () => {
+  await renderRouter(routes(ana()), { initialUrl: '/profile?edit=health' });
+  expect(await screen.findByRole('button', { name: '+ Añadir una cirugía' })).toBeTruthy();
 });

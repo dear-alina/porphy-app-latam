@@ -82,7 +82,7 @@ export function EmergencyEditor({ vm }: { vm: EmergencyEditorModel }) {
             <Button kind="text" title="Quitar" accessibilityLabel={`Quitar el contacto ${i + 1}`} onPress={() => vm.removeContact(i)} />
           </View>
         ))}
-        {vm.canAddContact && <Button kind="text" title="+ Añadir otro contacto" onPress={vm.addContact} />}
+        {vm.canAddContact && <Button kind="text" title={d.contacts.length ? "+ Añadir otro contacto" : "+ Añadir contacto"} onPress={vm.addContact} />}
       </View>
     </View>
   );

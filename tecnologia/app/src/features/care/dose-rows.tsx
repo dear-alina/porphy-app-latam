@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
+import { FieldError, Hint } from '@/shared/ui/notices';
 import { fonts, makeStyles, radii, sizes, useTheme } from '@/shared/ui/theme';
 import { TimeField } from '@/shared/ui/time-field';
 import { parseTime, type DoseQuestion, type FreeDose } from './use-day-doses';
@@ -58,18 +59,25 @@ export function DoseQuestionRow({ dose, named }: { dose: DoseQuestion; named?: b
   );
 }
 
-// «Según necesidad»: what was noted that day, with its time, and the button for one more.
-export function FreeDoseRow({ dose, named }: { dose: FreeDose; named?: boolean }) {
+// «Según necesidad»: what was noted that day, with its time, and the button for one more, held back by its limit.
+// `latest`: only the last one, with how many there are in the title (the log, spec daily-log).
+export function FreeDoseRow({ dose, named, latest }: { dose: FreeDose; named?: boolean; latest?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const [editing, setEditing] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
   const row = dose.noted.find((n) => n.id === editing) ?? null;
   const time = parseTime(typed);
+  const timeError = row && time ? row.timeError(time) : null;
+  const shown = latest ? dose.noted.slice(-1) : dose.noted;
   return (
     <View style={styles.dose}>
-      {named && <Text style={styles.name}>{dose.name} · según necesidad</Text>}
-      {dose.noted.map((n) => (
+      {named && (
+        <Text style={styles.name}>
+          {dose.name} · según necesidad{latest && dose.count ? ` · ${dose.count}` : ''}
+        </Text>
+      )}
+      {shown.map((n) => (
         <View key={n.id} style={styles.done}>
           <Feather name="check" size={18} color={colors.link} accessibilityElementsHidden importantForAccessibility="no" />
           <Text style={styles.doneText}>{n.time}</Text>
@@ -84,8 +92,9 @@ export function FreeDoseRow({ dose, named }: { dose: FreeDose; named?: boolean }
         </View>
       ))}
       <View style={styles.answers}>
-        <AnswerButton label={dose.add} hint={dose.name} onPress={dose.onAdd} />
+        <AnswerButton label={dose.add} hint={dose.name} onPress={dose.onAdd} disabled={!dose.canAdd} />
       </View>
+      {dose.limit && <Hint>{dose.limit}</Hint>}
       <BottomSheet
         visible={row !== null}
         onClose={() => setEditing(null)}
@@ -103,7 +112,7 @@ export function FreeDoseRow({ dose, named }: { dose: FreeDose; named?: boolean }
             />
             <SheetButton
               title="Guardar"
-              disabled={!time}
+              disabled={!time || !!timeError}
               onPress={() => {
                 if (time) row?.setTime(time);
                 setEditing(null);
@@ -113,16 +122,24 @@ export function FreeDoseRow({ dose, named }: { dose: FreeDose; named?: boolean }
         }>
         <View style={styles.timeField}>
           <TimeField value={typed} onChange={setTyped} />
+          {timeError && <FieldError>{timeError}</FieldError>}
         </View>
       </BottomSheet>
     </View>
   );
 }
 
-export function AnswerButton({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
+export function AnswerButton({ label, hint, onPress, disabled }: { label: string; hint?: string; onPress: () => void; disabled?: boolean }) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} onPress={onPress} style={({ pressed }) => [styles.answer, pressed && styles.pressed]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      // Not `disabled`: the ViewModel reads the clock again on pressing, and does nothing while it must wait.
+      accessibilityState={{ disabled: !!disabled }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.answer, disabled && styles.answerOff, pressed && !disabled && styles.pressed]}>
       <Text style={styles.answerText}>{label}</Text>
     </Pressable>
   );
@@ -138,6 +155,7 @@ export function TextAction({ label, onPress, accessibilityLabel }: { label: stri
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  answerOff: { opacity: 0.45 },
   dose: { gap: 10 },
   name: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.title },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },

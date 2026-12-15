@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { createPatientProfileStore, createProfileStore, useProfileState } from '@/features/access-profile';
 import { useEraseRecords, type EraseChoice } from '@/features/daily-log';
 import { useServices } from '@/platform/use-services';
@@ -55,7 +55,18 @@ export function useProfileScreen() {
   const [editing, setEditing] = useState<PanelName | null>(null);
   // One folding panel open at a time; all folded each time the tab gets the focus.
   const [unfolded, setUnfolded] = useState<FoldName | null>(null);
-  useFocusEffect(useCallback(() => setUnfolded(null), []));
+  // From the emergency card, `?edit=health` opens «Tu porfiria» already editing (decision 21).
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const router = useRouter();
+  useFocusEffect(
+    useCallback(() => {
+      if (edit === 'health') {
+        setUnfolded('health');
+        setEditing('health');
+        router.setParams({ edit: undefined });
+      } else setUnfolded(null);
+    }, [edit, router]),
+  );
   // While a panel is being edited, no other opens or closes: first save or cancel.
   const toggle = (name: FoldName) => {
     if (editing !== null) return;

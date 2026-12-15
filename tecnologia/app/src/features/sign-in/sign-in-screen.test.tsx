@@ -19,7 +19,7 @@ describe('SignInScreen', () => {
       </ServicesProvider>,
     );
     // The prototype's order: Porphy and the name, the email link, then «o continúa con» Google, then the policy.
-    const order = ['PorphyApp', 'de UPA Latinoamérica', 'Correo electrónico', 'Enviarme el enlace', 'o continúa con', 'Continuar con Google', 'Solo utilizamos tu correo electrónico de Google.'];
+    const order = ['PorphyApp', 'de Porfirias Unidas Latinoamérica', 'Correo electrónico', 'Enviarme el enlace', 'o continúa con', 'Continuar con Google', 'Solo utilizamos tu correo electrónico de Google.'];
     const texts = screen.getAllByText(/./).map((n) => [n.props.children].flat().join(''));
     const positions = order.map((t) => texts.findIndex((x) => x === t));
     expect(positions.every((p) => p >= 0)).toBe(true);

@@ -24,7 +24,7 @@ export function useMyPorphyria() {
     general: info.general ? 'Información general de la familia' : null,
     triggers: info.triggers,
     texts: info.texts.map((t) => ({ id: t.id, title: t.title, body: t.body, source: t.source, reviewed: `Revisado el ${dayMonthLabel(t.reviewedAt)} de ${t.reviewedAt.slice(0, 4)}` })),
-    openSite: () => void browser.open(links.site),
+    openSite: () => void browser.open(links.byType[type]),
     openLibrary: () => void browser.open(links.library),
     openSpecialists: () => void browser.open(links.specialists),
     Player: video.Player,

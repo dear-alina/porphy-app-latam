@@ -203,7 +203,10 @@ describe('memory content source', () => {
     expect(content.events().some((e) => e.audience === 'all')).toBe(true);
     expect(content.events().some((e) => e.audience === 'AIP')).toBe(true);
     for (const e of content.events()) expect(Number.isNaN(Date.parse(e.startsAt))).toBe(false);
-    expect(content.links()).toEqual({ library: 'https://porphyria.lat/biblioteca', specialists: 'https://porphyria.lat/especialistas', site: 'https://porphyria.lat' });
+    expect(content.links()).toMatchObject({ library: 'https://www.porfiria.lat/porfiria', specialists: 'https://www.porfiria.lat/app', site: 'https://www.porfiria.lat' });
+    // Every type and family has its page, all on porfiria.lat (each one answered 200 on 15-12-2026).
+    expect(Object.keys(content.links().byType).sort()).toEqual(['ADP', 'AIP', 'CEP', 'EPP', 'HCP', 'HEP', 'PCT', 'VP', 'XLP', 'cutaneous-general', 'hepatic-general']);
+    expect(Object.values(content.links().byType).every((u) => u.startsWith('https://www.porfiria.lat/'))).toBe(true);
   });
 });
 

@@ -30,7 +30,7 @@ export function CommunityScreen() {
         ))}
         <View style={styles.list}>
           <GroupCard>
-            <GroupRow icon="stethoscope" tone="light" title="Buscar un especialista" subtitle="En porphyria.lat" onPress={vm.openSpecialists} />
+            <GroupRow icon="stethoscope" tone="light" title="Buscar un especialista" subtitle="En porfiria.lat" onPress={vm.openSpecialists} />
             <GroupRow icon="book-open" tone="drug" title="Biblioteca UPA" subtitle="Artículos para tu tipo" onPress={vm.openLibrary} />
             <GroupRow icon="message-square" title="Ayúdanos a mejorar la app" subtitle="Envía tu opinión a UPA" onPress={() => router.push('/feedback')} />
           </GroupCard>

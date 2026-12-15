@@ -26,7 +26,7 @@ export function SignInScreen() {
           <Text accessibilityRole="header" style={type.brand}>
             PorphyApp
           </Text>
-          <Text style={styles.byline}>de UPA Latinoamérica</Text>
+          <Text style={styles.byline}>de Porfirias Unidas Latinoamérica</Text>
           <Text style={[type.subtitle, styles.tagline]}>Tu acompañante para la porfiria</Text>
         </View>
 

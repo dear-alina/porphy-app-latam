@@ -27,8 +27,9 @@ function Mine({ tag }: { tag: string }) {
 // The name; for her own fields it opens the field's sheet.
 function Name({ field, onOpenOwn }: { field: ShownField; onOpenOwn?: (code: string) => void }) {
   const styles = useStyles();
+  // Inside the button the box has no `flex`: two nested `flex: 1` collapse its height and the name rises above the value.
   const body = (
-    <View style={styles.nameBox}>
+    <View style={field.own && onOpenOwn ? undefined : styles.nameBox}>
       <View style={styles.nameLine}>
         <Text style={styles.name}>{field.label}</Text>
         {field.own && <Mine tag={field.tag ?? 'Mío'} />}
@@ -38,7 +39,7 @@ function Name({ field, onOpenOwn }: { field: ShownField; onOpenOwn?: (code: stri
   );
   if (!field.own || !onOpenOwn) return body;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${field.label}, tuyo`} accessibilityHint="Abre su historial y sus opciones" onPress={() => onOpenOwn(field.code)} style={styles.nameBox}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${field.label}, tuyo`} accessibilityHint="Abre su historial y sus opciones" onPress={() => onOpenOwn(field.code)} style={styles.ownName}>
       {body}
     </Pressable>
   );
@@ -269,6 +270,7 @@ const useStyles = makeStyles(({ colors }) => ({
   toggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
   toggleOwn: { flex: 0, marginLeft: 'auto' },
   nameBox: { flex: 1, minWidth: 0 },
+  ownName: { flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center' },
   nameLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   name: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 21, color: colors.text, flexShrink: 1 },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 2 },

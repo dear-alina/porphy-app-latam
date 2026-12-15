@@ -203,6 +203,7 @@ describe('the doses', () => {
     expect(screen.queryByText('¿Lo tomaste?')).toBeNull();
     await press('Tomé una dosis');
     clock.at = new Date(2026, 11, 14, 20, 5).getTime();
+    // The button looks at the clock when it is pressed, not only when it was drawn.
     await press('Tomé otra dosis');
     expect(screen.getByText('14:20')).toBeTruthy();
     expect(screen.getByText('20:05')).toBeTruthy();
@@ -229,6 +230,40 @@ describe('the doses', () => {
     expect(screen.queryByText('¿Lo tomaste?')).toBeNull();
     await press(/^Givlaari\. Medicamento/);
     expect(!!screen.queryByRole('button', { name: 'Tomé una dosis' })).toBe(schedule.mode === 'times');
+  });
+});
+
+describe('limits and the log (decision 21)', () => {
+  it('an injection as needed: after one, «Tomé otra dosis» waits 4 hours', async () => {
+    const at = new Date(2026, 11, 14, 9, 28).getTime();
+    const { services, clock } = person('VP', [treatment('a', { name: 'Diclofenaco', schedule: { mode: 'as-needed' }, route: 'intramuscular', remind: false })]);
+    clock.at = at;
+    await openCare(services);
+    await press('Tomé una dosis');
+    clock.at = new Date(2026, 11, 14, 9, 30).getTime();
+    expect(screen.getByRole('button', { name: 'Tomé otra dosis' })).toBeDisabled();
+    expect(screen.getByText('La siguiente se puede anotar desde las 13:28.')).toBeTruthy();
+    await press('Tomé otra dosis');
+    expect(peek(services, `a/doses/free-${clock.at}`)).toBeNull();
+    // Changing its time cannot leave two within the 4 hours either.
+    await press('Cambiar la toma de Diclofenaco de las 9:28');
+    await type('Hora', '07:00');
+    expect(screen.getByRole('button', { name: 'Guardar' })).not.toBeDisabled();
+  });
+
+  it('the log shows one row per treatment, with how many as needed', async () => {
+    const doses = [
+      { id: 'free-1', date: '2026-12-14', time: '09:28', slot: null, answer: 'yes' as const },
+      { id: 'free-2', date: '2026-12-14', time: '14:00', slot: null, answer: 'yes' as const },
+    ];
+    const { services } = person('VP', [treatment('a', { name: 'Diclofenaco', schedule: { mode: 'as-needed' }, route: 'intramuscular', remind: false })], { doses: { a: doses } });
+    await openCare(services);
+    expect(screen.getByText('9:28')).toBeTruthy(); // «Cuidados» shows them all
+    await act(async () => router.navigate('/log'));
+    expect(await screen.findByText('Diclofenaco · según necesidad · 2 hoy')).toBeTruthy();
+    expect(screen.queryByText('9:28')).toBeNull();
+    expect(screen.getByText('14:00')).toBeTruthy();
+    expect(screen.getByText('Ya anotaste 2 hoy.')).toBeTruthy();
   });
 });
 

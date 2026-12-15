@@ -21,6 +21,6 @@ export type ContentSource = {
   heminGuide(type: PorphyriaType): HeminGuide | null;
   drugList(): DrugList; // the Porphyria Drug List kept on the phone (RF-30)
   events(): readonly CommunityEvent[]; // every event; the screen keeps the ones the person can see (RF-31)
-  links(): ContentLinks; // porphyria.lat's library and specialists (RF-33)
+  links(): ContentLinks; // porfiria.lat's library, specialists and type pages (RF-33)
   pain(): ReadonlySet<string>; // the codes of the pain fields of every type (CU-04 4b)
 };

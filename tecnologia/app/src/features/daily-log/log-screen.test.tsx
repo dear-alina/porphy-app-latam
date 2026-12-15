@@ -328,6 +328,8 @@ describe('LogScreen', () => {
       await pressText('Añadir un síntoma');
       await press('Añadir Dolor de cabeza');
       expect(screen.getByLabelText('Dolor de cabeza, tuyo')).toBeTruthy();
+      // Its name sits in the middle of the row, like the others (decision 21).
+      expect(screen.getByLabelText('Dolor de cabeza, tuyo').props.style).toMatchObject({ flex: 1, minHeight: 48, justifyContent: 'center' });
       await pressText('Añadir un síntoma');
       expect(screen.queryByLabelText('Añadir Dolor de cabeza')).toBeNull();
       expect(screen.getByLabelText('Añadir Dolor de espalda, brazos o piernas')).toBeTruthy();

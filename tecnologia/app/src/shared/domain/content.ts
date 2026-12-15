@@ -81,8 +81,8 @@ export type CommunityEvent = {
   readonly audience: 'all' | Audience;
 };
 
-// Fixed addresses of porphyria.lat (RF-33).
-export type ContentLinks = { readonly library: string; readonly specialists: string; readonly site: string };
+// Fixed addresses of porfiria.lat (RF-33): the library, the specialists, the site and the page of each type or family.
+export type ContentLinks = { readonly library: string; readonly specialists: string; readonly site: string; readonly byType: Readonly<Record<PorphyriaType, string>> };
 
 const HEPATIC: readonly PorphyriaType[] = ['AIP', 'VP', 'HCP', 'ADP', 'hepatic-general'];
 

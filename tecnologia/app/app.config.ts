@@ -16,6 +16,7 @@ const EAS_PROJECT_ID = 'd89ca18b-44cb-464d-a8e2-47e5085e3c99';
 // Firebase files are never versioned (public repo). Put them next to this file, or point
 // to them with these variables. Each platform switches from the in-memory doubles to Firestore
 // on its own: a build for a platform without its file stays in demo mode.
+export const SERVICES_URL = 'https://luz-85337706571.southamerica-west1.run.app';
 const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 const googleServicesPlist = process.env.GOOGLE_SERVICES_PLIST ?? './GoogleService-Info.plist';
 const firebaseConfigured = {
@@ -120,7 +121,7 @@ const config: ExpoConfig = {
     // Local reminders (RF-25, RF-35): they work without connection and never name the porphyria. Android 13+
     // asks for POST_NOTIFICATIONS the first time «Mis avisos» is used.
     ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#3D2E7C' }],
-    // The card's PDF and mail (RF-46), the export (RF-28), porphyria.lat inside the app (RF-33) and the video of the
+    // The card's PDF and mail (RF-46), the export (RF-28), porfiria.lat inside the app (RF-33) and the video of the
     // type (RF-44).
     'expo-sharing',
     'expo-mail-composer',
@@ -163,10 +164,10 @@ const config: ExpoConfig = {
   // the APK it was built for: a JS-only change reaches the installed APK, a native change needs a build.
   runtimeVersion: { policy: 'fingerprint' },
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
-  // EAS project @alina-devs-team/porphyapp-latam. servicesUrl: our REST services on Cloud Run (GET /v1/luz),
-  // from the EAS variable PORPHY_SERVICES_URL; without it, the light says it could not get today's reading.
-  // The key is left out without the variable: a null in extra reaches the app as {}.
-  extra: { firebaseConfigured, auth, ...(process.env.PORPHY_SERVICES_URL && { servicesUrl: process.env.PORPHY_SERVICES_URL }), eas: { projectId: EAS_PROJECT_ID } },
+  // EAS project @alina-devs-team/porphyapp-latam. servicesUrl: our REST services on Cloud Run (GET /v1/luz), from the
+  // EAS variable PORPHY_SERVICES_URL or, without it (the development server reads this file on the computer), the
+  // project's own address. It is not secret: every call needs the session (decision 21 of v1-resto-de-pantallas).
+  extra: { firebaseConfigured, auth, servicesUrl: process.env.PORPHY_SERVICES_URL || SERVICES_URL, eas: { projectId: EAS_PROJECT_ID } },
 };
 
 export default config;

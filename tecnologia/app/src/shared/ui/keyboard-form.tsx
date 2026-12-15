@@ -170,14 +170,15 @@ function ToolbarButton({ children, onPress, disabled, testID, style }: PropsWith
   );
 }
 
-export function FormKeyboardBar() {
+// `offset`: how far the screen's bottom is above the window's (the tabs' bar), so the bar sits on the keyboard.
+export function FormKeyboardBar({ offset = 0 }: { offset?: number }) {
   const { colors } = useTheme();
   const styles = useStyles();
   // The library picks light or dark from the keyboard; the app's own mode decides here, so both are the same.
   const palette = { primary: colors.primary, disabled: colors.calFuture, background: colors.surfaceContainer, ripple: colors.lavender };
   const theme = { light: palette, dark: palette };
   return (
-    <KeyboardToolbar theme={theme}>
+    <KeyboardToolbar theme={theme} offset={{ closed: 0, opened: offset }}>
       <KeyboardToolbar.Prev button={ToolbarButton as never} />
       <KeyboardToolbar.Next button={ToolbarButton as never} />
       <KeyboardToolbar.Content />
@@ -193,6 +194,8 @@ type FormProps = {
   style?: StyleProp<ViewStyle>;
   // In a bottom sheet the bar goes once, outside the sheet's scroll; a screen draws it here.
   toolbar?: boolean;
+  // A screen inside the tabs: the height of the tabs' bar (decision 21).
+  toolbarOffset?: number;
 };
 
 // The scroll view of every form: the access, onboarding, Perfil's editors, the log's sheets and S3's forms.
@@ -202,7 +205,7 @@ export function Form({ form, ...rest }: FormProps) {
   return <FormView {...rest} form={form ?? own} />;
 }
 
-function FormView({ form: { scrollRef, track, steps }, children, contentContainerStyle, style, toolbar = true }: FormProps & { form: FormHandle }) {
+function FormView({ form: { scrollRef, track, steps }, children, contentContainerStyle, style, toolbar = true, toolbarOffset = 0 }: FormProps & { form: FormHandle }) {
   const [position, setPosition] = useState<FocusPosition>({ current: 0, count: 0 });
   useEffect(() => {
     // The Jest double of the library has no focus events.
@@ -223,7 +226,7 @@ function FormView({ form: { scrollRef, track, steps }, children, contentContaine
         contentContainerStyle={contentContainerStyle}>
         {children}
       </KeyboardAwareScrollView>
-      {toolbar && <FormKeyboardBar />}
+      {toolbar && <FormKeyboardBar offset={toolbarOffset} />}
     </FormContext.Provider>
   );
 }

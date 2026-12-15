@@ -48,11 +48,11 @@ describe('only what is for their type', () => {
   });
 });
 
-it('each text with its source, «Revisado el 15 de noviembre de 2026» and «Más en porphyria.lat», and the version', async () => {
+it('each text with its source, «Revisado el 15 de noviembre de 2026» and «Más en porfiria.lat» to its type’s page, and the version', async () => {
   const services = await open('AIP');
-  expect(screen.getAllByText('UPA Latinoamérica · porphyria.lat · Revisado el 15 de noviembre de 2026').length).toBeGreaterThan(0);
-  await act(async () => fireEvent.press(screen.getAllByRole('link', { name: /Más en porphyria.lat/ })[0]));
-  expect(services.browser.opened).toEqual(['https://porphyria.lat']);
+  expect(screen.getAllByText('Porfirias Unidas Latinoamérica · porfiria.lat · Revisado el 15 de noviembre de 2026').length).toBeGreaterThan(0);
+  await act(async () => fireEvent.press(screen.getAllByRole('link', { name: /Más en porfiria.lat/ })[0]));
+  expect(services.browser.opened).toEqual(['https://www.porfiria.lat/pai']);
   expect(screen.getByText('Versión del contenido: 2026-12')).toBeTruthy();
 });
 
@@ -77,10 +77,10 @@ describe('the type’s videos', () => {
   });
 });
 
-it('«Biblioteca» and «Especialistas» open porphyria.lat inside the app, with nothing of the person', async () => {
+it('«Biblioteca» and «Especialistas» open porfiria.lat inside the app, with nothing of the person', async () => {
   const services = await open('PCT');
   await press(/^Biblioteca/);
   await press(/^Especialistas/);
-  expect(services.browser.opened).toEqual(['https://porphyria.lat/biblioteca', 'https://porphyria.lat/especialistas']);
+  expect(services.browser.opened).toEqual(['https://www.porfiria.lat/porfiria', 'https://www.porfiria.lat/app']);
   expect(services.browser.opened.join(' ')).not.toMatch(/PCT|synthetic|Paciente|correo/);
 });

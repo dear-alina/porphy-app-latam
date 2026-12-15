@@ -5,7 +5,7 @@ import type { PorphyriaType } from '@/shared/domain/profile';
 // without touching the app. Every text carries its types, its source and its review date (RF-11).
 export const CONTENT_VERSION = '2026-12';
 const REVIEWED = '2026-11-15';
-const UPA = 'UPA Latinoamérica · porphyria.lat';
+const UPA = 'Porfirias Unidas Latinoamérica · porfiria.lat';
 
 const T = {
   drugs: { icon: 'drugs', label: 'Muchos fármacos' },
@@ -121,7 +121,7 @@ const ACUTE: readonly Audience[] = ['AIP', 'VP', 'HCP', 'ADP'];
 const SKIN_BLISTER: readonly Audience[] = ['VP', 'HCP', 'PCT', 'CEP', 'HEP'];
 const PROTO: readonly Audience[] = ['EPP', 'XLP'];
 const CONFIRM =
-  'Solo un especialista puede confirmar qué tipo tienes, con análisis de orina, sangre y heces, y a veces un estudio genético. En porphyria.lat hay un directorio de especialistas.';
+  'Solo un especialista puede confirmar qué tipo tienes, con análisis de orina, sangre y heces, y a veces un estudio genético. En porfiria.lat hay un directorio de especialistas.';
 
 // Each text declares the types it is for. The family texts (`hepatic`, `cutaneous`) are the general information a
 // person without a diagnosis reads, and the only ones she reads.
@@ -228,7 +228,7 @@ export const HEMIN_GUIDE: HeminGuide = {
     },
   ],
   source:
-    'Fuentes: ficha técnica de Panhematin (Recordati Rare Diseases, DailyMed, marzo de 2026). Wang B, Bonkovsky HL, Lim JK, Balwani M. AGA Clinical Practice Update on Diagnosis and Management of Acute Hepatic Porphyrias. Gastroenterology 2023;164:484–491. Preparado por UPA · porphyria.lat',
+    'Fuentes: ficha técnica de Panhematin (Recordati Rare Diseases, DailyMed, marzo de 2026). Wang B, Bonkovsky HL, Lim JK, Balwani M. AGA Clinical Practice Update on Diagnosis and Management of Acute Hepatic Porphyrias. Gastroenterology 2023;164:484–491. Preparado por Porfirias Unidas Latinoamérica · porfiria.lat',
   reviewedAt: REVIEWED,
   version: CONTENT_VERSION,
 };
@@ -242,7 +242,7 @@ export const DRUG_LIST: DrugList = {
   versionLabel: 'diciembre de 2026',
   phrasesVersion: '1',
   source: 'Porphyria Drug List',
-  listUrl: 'https://porphyria.lat/farmacos',
+  listUrl: 'https://www.porfiria.lat/seguridad-medicamentos-pha',
   classes: [
     { code: 'NP', name: 'No porfirinogénico', tone: 'safe', explanation: 'Se usa como primera opción. No pide precauciones.' },
     { code: 'PNP', name: 'Probablemente no porfirinogénico', tone: 'safe', explanation: 'Se usa como primera opción. No pide precauciones.' },
@@ -301,4 +301,24 @@ export const EVENTS: readonly CommunityEvent[] = [
   event('abierto-2027-02', 'Encuentro abierto de febrero', '2027-02-17T18:00:00-05:00', 'all'),
 ];
 
-export const LINKS: ContentLinks = { library: 'https://porphyria.lat/biblioteca', specialists: 'https://porphyria.lat/especialistas', site: 'https://porphyria.lat' };
+// The pages of porfiria.lat, the site of Porfirias Unidas Latinoamérica (checked on 15-12-2026). The families have no
+// page of their own: they open the general one.
+const SITE = 'https://www.porfiria.lat';
+export const LINKS: ContentLinks = {
+  library: `${SITE}/porfiria`,
+  specialists: `${SITE}/app`,
+  site: SITE,
+  byType: {
+    AIP: `${SITE}/pai`,
+    VP: `${SITE}/variegata`,
+    HCP: `${SITE}/cph`,
+    ADP: `${SITE}/adp`,
+    PCT: `${SITE}/pct`,
+    CEP: `${SITE}/pec`,
+    HEP: `${SITE}/phe`,
+    EPP: `${SITE}/ppe-xlp`,
+    XLP: `${SITE}/ppe-xlp`,
+    'hepatic-general': `${SITE}/porfiria`,
+    'cutaneous-general': `${SITE}/porfiria`,
+  },
+};

@@ -86,8 +86,8 @@ describe('documents, phone, browser, app info and widget (doubles)', () => {
 
   it('the browser keeps each address as given', async () => {
     const b = createMemoryBrowser();
-    await b.open('https://porphyria.lat/biblioteca');
-    expect(b.opened).toEqual(['https://porphyria.lat/biblioteca']);
+    await b.open('https://www.porfiria.lat/porfiria');
+    expect(b.opened).toEqual(['https://www.porfiria.lat/porfiria']);
   });
 
   it('app info tells the version and the connection', async () => {
