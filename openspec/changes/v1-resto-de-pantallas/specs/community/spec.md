@@ -1,6 +1,6 @@
 ## Purpose
 
-«Comunidad» reúne los encuentros de UPA Latinoamérica a los que la persona puede ir y un canal para opinar sobre la app,
+«Comunidad» reúne los encuentros de Porfirias Unidas Latinoamérica (UPA) a los que la persona puede ir y un canal para opinar sobre la app,
 sin un foro y sin enviar nada que no haya visto antes (RF-31, RF-32, RF-34, HU25 en parte, CU-14, CU-21).
 
 ## ADDED Requirements
@@ -10,7 +10,7 @@ sin un foro y sin enviar nada que no haya visto antes (RF-31, RF-32, RF-34, HU25
 «Próximas sesiones · apúntate aquí». SHALL listar los próximos eventos, cada uno en su tarjeta con el ícono de calendario
 sobre un fondo de color, su nombre, su fecha y hora en la zona del celular, si es en línea, si es «Abierto a todos» o
 «Grupo de <tipo>», y el botón lleno «APUNTARME». Debajo SHALL ir una lista con íconos: «Buscar un especialista · En
-porphyria.lat», «Biblioteca UPA · Artículos para tu tipo» y «Ayúdanos a mejorar la app · Envía tu opinión a UPA». SHALL mostrar los abiertos a todos y los del grupo del tipo de la persona (o de su familia sin
+porfiria.lat», «Biblioteca UPA · Artículos para tu tipo» y «Ayúdanos a mejorar la app · Envía tu opinión a UPA». SHALL mostrar los abiertos a todos y los del grupo del tipo de la persona (o de su familia sin
 diagnóstico), y SHALL NOT mostrar los grupos de otros tipos. Sin eventos, SHALL decir «No hay eventos por ahora.».
 
 #### Scenario: Persona con AIP

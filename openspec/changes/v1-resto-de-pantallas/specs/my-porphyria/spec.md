@@ -1,7 +1,7 @@
 ## Purpose
 
 «Mi porfiria» muestra solo la información aprobada para el tipo de la persona, con su fuente y su fecha, los vídeos de
-su tipo y el camino a porphyria.lat, sin enviar ningún dato suyo (RF-11, RF-33, RF-44, HU03, HU04, HU05, CU-15).
+su tipo y el camino a porfiria.lat, sin enviar ningún dato suyo (RF-11, RF-33, RF-44, HU03, HU04, HU05, CU-15).
 
 ## ADDED Requirements
 
@@ -28,13 +28,14 @@ rotulados «Información general de la familia». Cambiar el tipo en Perfil SHAL
 - **THEN** ve «Sobre la porfiria cutánea» con «Información general de la familia», y ningún texto de un tipo concreto
 
 ### Requirement: Fuente y fecha en cada texto
-Cada texto SHALL ir en su tarjeta, con su título, su fuente, «Revisado el <fecha>» y «Más en porphyria.lat ›». Al final,
+Cada texto SHALL ir en su tarjeta, con su título, su fuente, «Revisado el <fecha>» y «Más en porfiria.lat ›», que abre la página de su tipo en porfiria.lat (o la de
+su familia sin diagnóstico). La fuente SHALL nombrar a la filial por su nombre: «Porfirias Unidas Latinoamérica». Al final,
 la pantalla SHALL decir en texto pequeño la versión del contenido que mostró. La pantalla SHALL NOT llevar rótulos de
 contenido de muestra.
 
 #### Scenario: Ve la fuente
 - **WHEN** abre un texto de «Mi porfiria»
-- **THEN** ve su fuente, «Revisado el 15 de noviembre de 2026» y «Más en porphyria.lat»
+- **THEN** ve «Porfirias Unidas Latinoamérica · porfiria.lat», «Revisado el 15 de noviembre de 2026» y «Más en porfiria.lat»
 
 ### Requirement: Vídeos del tipo
 Si el contenido tiene vídeos para el tipo, «Mi porfiria» SHALL mostrarlos en tarjetas con su imagen, el botón de
@@ -54,9 +55,9 @@ Sin vídeos para el tipo, la sección SHALL NOT aparecer.
 - **THEN** ve «Sin conexión. Prueba cuando tengas internet.»
 
 ### Requirement: Biblioteca y especialistas
-«Mi porfiria» y «Comunidad» SHALL tener «Biblioteca» y «Especialistas», que abren la página de porphyria.lat dentro de la
+«Mi porfiria» y «Comunidad» SHALL tener «Biblioteca» y «Especialistas», que abren su página de porfiria.lat (`https://www.porfiria.lat/porfiria` y `https://www.porfiria.lat/app`) dentro de la
 app. La dirección SHALL ser fija, del contenido, y SHALL NOT llevar ningún dato de la persona.
 
 #### Scenario: Abre la biblioteca
 - **WHEN** toca «Biblioteca»
-- **THEN** se abre la biblioteca de porphyria.lat dentro de la app, con una dirección sin datos de la persona
+- **THEN** se abre la biblioteca de porfiria.lat dentro de la app, con una dirección sin datos de la persona

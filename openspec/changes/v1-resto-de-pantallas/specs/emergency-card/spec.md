@@ -17,8 +17,9 @@ mostrar: SHALL abrirse sin las pestañas de abajo, con la flecha de volver arrib
    - la fila «Guía para urgencias · Preparación de la hemina» (requisito «Guía de la hemina»);
    - «Alergias» y «Grupo sanguíneo» destacados, uno al lado del otro, en recuadros lila;
    - las demás filas, cada una con su nombre arriba y su dato debajo;
-2. debajo de la tarjeta, los enlaces «Editar mis datos» (el mismo editor de «Para urgencias» en Perfil), «Descargar PDF» y
-   «Enviar por correo» (requisito «Compartir la tarjeta»);
+2. debajo de la tarjeta, centrados, los enlaces «Editar mis datos» (el mismo editor de «Para urgencias» en Perfil, que
+   dice «+ Añadir contacto» sin contactos y «+ Añadir otro contacto» desde el primero), «Descargar PDF» y «Enviar por
+   correo» (requisito «Compartir la tarjeta»);
 3. fijo abajo, el bloque de ayuda (requisito «Botón de emergencia»).
 
 Las filas SHALL ser las mismas en los nueve tipos y las dos familias, en este orden:
@@ -29,7 +30,9 @@ Las filas SHALL ser las mismas en los nueve tipos y las dos familias, en este or
   notas ni periodo) y «Última toma» de cada tratamiento activo, que nunca es un «No lo tomé»;
 - «Especialista» y «Contactos».
 
-Una fila sin dato SHALL decir «Aún no añadido», en gris y no en rojo. La tarjeta SHALL abrirse y mostrarse completa sin
+Una fila sin dato SHALL decir «Aún no añadido», en gris y no en rojo. «Otras enfermedades», «Cirugías» y «Especialista»
+se llenan en Perfil: vacías, SHALL ofrecer «Añadir en Perfil ›»; con datos, la sección SHALL ofrecer «Cambiar en Perfil
+›». Los dos SHALL abrir Perfil con «Tu porfiria» ya en modo editar. La tarjeta SHALL abrirse y mostrarse completa sin
 conexión, con lo que guarda el celular.
 
 #### Scenario: Persona con todo completo
@@ -41,7 +44,7 @@ conexión, con lo que guarda el celular.
 #### Scenario: Falta un dato
 - **GIVEN** una persona sin especialista
 - **WHEN** abre la tarjeta
-- **THEN** la fila «Especialista» dice «Aún no añadido»
+- **THEN** la fila «Especialista» dice «Aún no añadido» con «Añadir en Perfil ›», que abre «Tu porfiria» editando
 
 #### Scenario: Lo último registrado no muestra lo íntimo
 - **GIVEN** una persona que ayer anotó dolor abdominal 7, ánimo «Mal», una nota y periodo

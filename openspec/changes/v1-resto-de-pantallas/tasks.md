@@ -252,3 +252,23 @@
   - el widget.
 
   Se marca solo cuando Alina confirma todas las pruebas.
+
+## 13. Ajustes del 15-12 (prueba de la compilación de desarrollo)
+
+- [x] 13.1 Centrar «Editar mis datos», «Descargar PDF» y «Enviar por correo» en la tarjeta, y en el editor de urgencias
+  decir «+ Añadir contacto» sin contactos y «+ Añadir otro contacto» desde el primero.
+- [x] 13.2 Dar a `app.config.ts` la dirección de `luz` cuando falta `PORPHY_SERVICES_URL` (decisión 21). Verificar con
+  un test de la configuración.
+- [x] 13.3 Escribir `freeDoseLimit` con la tabla de la decisión 21 y usarlo en «Tomé otra dosis» y en «Cambiar».
+  Verificar con el escenario «Límite de una inyección» y un test por fila de la tabla.
+- [x] 13.4 Mostrar en «Tratamientos de hoy» del registro una fila por tratamiento. Verificar con el escenario «Una fila
+  por tratamiento».
+- [x] 13.5 Alinear el nombre y el valor de los síntomas propios (escala y Sí/No) como las demás filas.
+- [x] 13.6 Pegar la barra del teclado al teclado en Perfil (`toolbarOffset`).
+- [x] 13.7 Ofrecer en la tarjeta «Añadir en Perfil ›» y «Cambiar en Perfil ›», que abren «Tu porfiria» editando
+  (`/profile?edit=health`). Verificar con el escenario «Falta un dato».
+- [x] 13.8 Cambiar los enlaces a porfiria.lat (biblioteca, especialistas, sitio, lista de fármacos y la página de cada
+  tipo) y comprobar que cada uno responde. Verificar con el escenario «Ve la fuente».
+- [x] 13.9 Nombrar a la filial «Porfirias Unidas Latinoamérica» en la fuente de los textos y en el acceso.
+- [x] 13.10 Dejar fijo el rótulo de los campos con ejemplo, y 32 dp arriba en los pasos del alta.
+

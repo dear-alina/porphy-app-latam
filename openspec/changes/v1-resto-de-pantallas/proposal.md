@@ -115,9 +115,9 @@ Alina probó la APK de G5 (ya archivado) y eligió los ajustes en el lienzo «Aj
 
 - **Mi porfiria (RF-11, HU03, HU05, CU-15).**
   - Muestra solo los textos que declaran el tipo de la persona; sin diagnóstico, los de su familia, rotulados como tales.
-  - Cada texto lleva su fuente, la fecha de su última revisión y un acceso a porphyria.lat.
+  - Cada texto lleva su fuente, la fecha de su última revisión y un acceso a porfiria.lat.
 - **Vídeos (RF-44, HU04).** El vídeo del tipo se ve dentro de la app; la pantalla avisa que necesita conexión.
-- **Biblioteca y especialistas (RF-33).** Abren porphyria.lat dentro de la app, sin ningún dato de la persona en la
+- **Biblioteca y especialistas (RF-33).** Abren porfiria.lat dentro de la app, sin ningún dato de la persona en la
   dirección.
 - **Comunidad y eventos (RF-31, RF-32, HU25 en parte, CU-14).**
   - Se ven los eventos abiertos a todos y los del grupo del tipo de la persona.
@@ -154,6 +154,11 @@ Alina probó la APK de G5 (ya archivado) y eligió los ajustes en el lienzo «Aj
   - los avisos en tarjetas con aire;
   - Mi porfiria, Comunidad y el widget.
 
+- **Ajustes del 15-12, tras probar la compilación de desarrollo:** límites por vía en las tomas «según necesidad», una fila
+  por tratamiento en el registro, la tarjeta que lleva a Perfil para las cirugías y el especialista, los enlaces reales
+  de porfiria.lat y el nombre «Porfirias Unidas Latinoamérica», la luz con su dirección por defecto, la barra del
+  teclado en Perfil, el rótulo fijo con ejemplo, los síntomas propios alineados y más espacio arriba en el alta.
+
 ## Capabilities
 
 ### New Capabilities
@@ -167,7 +172,7 @@ Alina probó la APK de G5 (ya archivado) y eligió los ajustes en el lienzo «Aj
   registros y el aviso de corrección.
 - `app-update`: la versión mínima obligatoria y las funciones que se apagan desde la configuración remota.
 - `log-widget`: el widget de Android del registro diario.
-- `my-porphyria`: la información del tipo con su fuente y su fecha, los vídeos y los accesos a porphyria.lat.
+- `my-porphyria`: la información del tipo con su fuente y su fecha, los vídeos y los accesos a porfiria.lat.
 - `community`: los eventos, apuntarse con vista previa de los datos y opinar sobre la app.
 
 ### Modified Capabilities

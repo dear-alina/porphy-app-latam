@@ -93,6 +93,13 @@ En uno «Según necesidad», la app SHALL NOT preguntar: SHALL ofrecer «Tomé u
 otra dosis», con la hora actual que se puede cambiar. Cada toma SHALL guardarse con su fecha, su hora y su respuesta, y
 SHALL poder cambiarse o borrarse el mismo día. Una toma SHALL poder anotarse sin conexión.
 
+Para que no se anoten tomas de más por error, uno «Según necesidad» SHALL respetar un tiempo entre tomas y un máximo
+al día según su vía o su clase: inyección (por la vena, en el músculo o bajo la piel), 4 horas y 2 al día;
+«Procedimiento», 1 al día; por boca, 1 hora y 6 al día; en la piel, 1 hora y 8 al día; inhalada, 15 minutos y 12 al día;
+otra vía o «No sé», 30 minutos y 8 al día. Al llegar al límite, «Tomé otra dosis» SHALL deshabilitarse y decir por qué,
+sin recomendar nada: «Ya anotaste 2 hoy.» o «La siguiente se puede anotar desde las 13:28.». «Cambiar» la hora SHALL NOT
+dejar dos tomas dentro de ese tiempo.
+
 #### Scenario: Responde una toma
 - **GIVEN** «Givlaari» con una toma hoy a las 9:00
 - **WHEN** toca «Sí, lo tomé»
@@ -102,6 +109,11 @@ SHALL poder cambiarse o borrarse el mismo día. Una toma SHALL poder anotarse si
 - **GIVEN** «Hemina», según necesidad
 - **WHEN** toca «Tomé una dosis» a las 14:20 y luego «Tomé otra dosis» a las 20:05
 - **THEN** quedan dos tomas de hoy con esas horas
+
+#### Scenario: Límite de una inyección
+- **GIVEN** «Diclofenaco», según necesidad, en el músculo, con una toma hoy a las 9:28
+- **WHEN** vuelve a la tarjeta a las 9:30
+- **THEN** «Tomé otra dosis» está deshabilitado y dice «La siguiente se puede anotar desde las 13:28.»
 
 #### Scenario: Procedimiento
 - **GIVEN** «Flebotomía», clase «Procedimiento»

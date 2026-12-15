@@ -189,7 +189,9 @@
       - `drugList()`: `version`, `phrasesVersion`, clases con nombre y explicación, y entradas con principio activo y
         marcas;
       - `events()`, con `audience: 'all' | PorphyriaType | Family`;
-      - `links()`: biblioteca y especialistas de porphyria.lat.
+      - `links()`: biblioteca (`https://www.porfiria.lat/porfiria`), especialistas (`https://www.porfiria.lat/app`), el sitio
+        y `byType`, la página de cada tipo y familia («Más en porfiria.lat»). El dominio es `porfiria.lat`;
+        `porphyria.lat` no existe.
     - El contenido es sintético, pero las pantallas no lo rotulan: se escribe y se muestra como el definitivo, para que
       UPA lo reemplace sin tocar la app. `typeInfo` suma `family`, `abbr`, `gene`, `summary` y `triggers` (cada uno con
       su ícono) para la cabecera de «Mi porfiria».
@@ -353,6 +355,34 @@
     - Márgenes: 20 dp de pantalla (`sizes.screenPadding`) y 16 dp dentro de las tarjetas, en todas las pantallas de S3.
     - *Alternativa:* seguir con filas simples de `shared/ui`. Se descarta: Alina pidió la estética aprobada del
       prototipo.
+
+21. **Ajustes del 15-12, tras probar la compilación de desarrollo.**
+    - **Tomas «Según necesidad» con límite por vía.** Una regla pura (`freeDoseLimit`) da el tiempo entre tomas y el
+      máximo al día. Solo evita anotar de más por error, no recomienda una dosis (RNF-07). Los números salen de fichas
+      públicas, redondeados para no estorbar a nadie:
+
+      | Vía o clase | Tiempo entre tomas | Máximo al día | Por qué |
+      |---|---|---|---|
+      | Inyección | 4 h | 2 | diclofenaco inyectable, 2 al día con horas entre una y otra (Voltarol, MSF); hemina, repetir no antes de 12 h (Panhematin) |
+      | Procedimiento | — | 1 | una flebotomía o una infusión es una al día |
+      | Por boca | 1 h | 6 | paracetamol cada 4 h y hasta 4 (NHS, HSE): el límite queda holgado para otros fármacos |
+      | En la piel | 1 h | 8 | bloqueador solar cada 2 h en el día (NHS) |
+      | Inhalada | 15 min | 12 | un inhalador de rescate se repite seguido |
+      | Otra o «No sé» | 30 min | 8 | solo evita los toques repetidos |
+
+    - **El registro, una fila por tratamiento**, para que «Tratamientos de hoy» no alargue la pantalla. Cuidados
+      muestra todas.
+    - **La tarjeta lleva a Perfil:** las cirugías, el especialista y las otras enfermedades se llenan en «Tu porfiria».
+      La ruta `/profile?edit=health` abre ese panel editando.
+    - **La luz con su dirección por defecto:** `app.config.ts` usa la dirección de `luz` si falta
+      `PORPHY_SERVICES_URL`. No es secreta (el servicio pide la sesión), y sin ella el servidor de desarrollo caía en el
+      doble que falla.
+    - **La barra del teclado en las pestañas:** `Form` recibe `toolbarOffset`, el alto de la barra de pestañas, porque
+      `KeyboardToolbar` se mide desde el borde de la pantalla de la pestaña.
+    - **El nombre de la filial:** «Porfirias Unidas Latinoamérica», filial oficial de la United Porphyrias Association
+      (UPA). Se nombra completo en la fuente de los textos y en el acceso («de Porfirias Unidas Latinoamérica», que
+      cambia la spec `sign-in` al archivar); «UPA» queda donde el texto es corto («Le llegó a UPA», «Encuentro UPA»).
+    - **Rótulo fijo con ejemplo:** un campo con `placeholder` deja su rótulo arriba desde el inicio (Material 3).
 
 ## Risks / Trade-offs
 

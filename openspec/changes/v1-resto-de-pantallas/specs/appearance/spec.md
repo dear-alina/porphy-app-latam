@@ -55,13 +55,17 @@ En toda la app:
 - ningún campo SHALL repetir su nombre en un texto encima de su etiqueta;
 - el espacio SHALL salir de los valores del tema: 16 dp entre un texto y un campo con contorno debajo (también el primer
   campo de una hoja), 12 entre campos y entre un campo y una píldora en la misma fila, 8 entre píldoras, 16 arriba de
-  cada pantalla y 24 entre secciones;
+  cada pantalla con barra «Volver», 32 arriba de las que no la tienen (los pasos del alta) y 24 entre secciones;
+- la barra sobre el teclado SHALL quedar pegada al teclado también en las pantallas de las pestañas, como Perfil;
+- las filas de un síntoma propio («Mío») SHALL alinear su nombre y su valor igual que las demás filas;
 - cada campo que se escribe SHALL seguir la regla de su tipo de dato (nombre de persona, correo, nombre corto, nota, año,
   talla, peso, minutos o celular): un largo máximo y solo los caracteres que acepta, sin mostrar error por lo que no
   entra. La nota SHALL mostrar su contador;
 - lo opcional SHALL decir «(opcional)» junto a su título, más chico y en gris, nunca debajo del campo; si toda una
   sección es opcional, SHALL decirse una vez arriba;
-- cada campo SHALL tener su etiqueta, que SHALL NOT ser solo un texto de ejemplo dentro del campo;
+- cada campo SHALL tener su etiqueta, que SHALL NOT ser solo un texto de ejemplo dentro del campo. Un campo con texto de
+  ejemplo («nombre@correo.com») SHALL mostrar su etiqueta fija arriba del borde y el ejemplo desde el inicio, sin moverse
+  al tocarlo;
 - un error de un campo SHALL aparecer en ese mismo campo y anunciarse en TalkBack. Siguiendo la regla del alta, sin rojo:
   con un borde índigo más grueso y un ícono;
 - cada interruptor, chip, opción y color SHALL anunciarse con su nombre y su estado;
