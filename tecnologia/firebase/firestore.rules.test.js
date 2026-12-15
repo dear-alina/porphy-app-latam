@@ -3,7 +3,7 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { assertFails, assertSucceeds, initializeTestEnvironment } = require('@firebase/rules-unit-testing');
-const { deleteDoc, doc, getDoc, setDoc, setLogLevel } = require('firebase/firestore');
+const { collection, deleteDoc, doc, getDoc, getDocs, setDoc, setLogLevel } = require('firebase/firestore');
 
 // The rejections are expected: the SDK would log each one as a warning.
 setLogLevel('error');
@@ -184,5 +184,62 @@ describe('the photo key', () => {
 
   it('no other key is accepted', async () => {
     await assertFails(setDoc(doc(as('A'), 'patients/A/keys/otra'), { key: 'abc' }));
+  });
+});
+
+describe('what is outside the person', () => {
+  const signup = (overrides = {}) => ({ uid: 'A', eventId: 'ev1', givenNames: 'Ana', familyNames: 'Pérez', email: 'ana@example.com', signedUpAt: 1, ...overrides });
+  const opinion = (overrides = {}) => ({ chips: ['Idea'], text: 'Me gusta', sentAt: 1, ...overrides });
+  const without = (data, key) => Object.fromEntries(Object.entries(data).filter(([k]) => k !== key));
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'event-signups/ev9_A'), signup({ eventId: 'ev9' }));
+      await setDoc(doc(db, 'feedback/f0'), opinion());
+      await setDoc(doc(db, 'app-config/current'), { minVersion: null });
+      await setDoc(doc(db, 'corrections/c1'), { title: 'x' });
+    });
+  });
+
+  it('signs up to an event, with the type only as text', async () => {
+    await assertSucceeds(setDoc(doc(as('A'), 'event-signups/ev1_A'), signup()));
+    await assertSucceeds(setDoc(doc(as('A'), 'event-signups/ev2_A'), signup({ eventId: 'ev2', type: 'VP' })));
+    await assertFails(setDoc(doc(as('A'), 'event-signups/ev3_A'), signup({ eventId: 'ev3', type: 7 })));
+  });
+
+  it('never signs up someone else, nor with something missing or extra', async () => {
+    await assertFails(setDoc(doc(as('A'), 'event-signups/ev1_B'), signup({ uid: 'B' })));
+    await assertFails(setDoc(doc(as('A'), 'event-signups/ev1_B'), signup()));
+    for (const key of Object.keys(signup())) await assertFails(setDoc(doc(as('A'), 'event-signups/ev1_A'), without(signup(), key)));
+    await assertFails(setDoc(doc(as('A'), 'event-signups/ev1_A'), signup({ signedUpAt: 'hoy' })));
+    await assertFails(setDoc(doc(as('A'), 'event-signups/ev1_A'), signup({ phone: '1' })));
+    await assertFails(setDoc(doc(anonymous(), 'event-signups/ev1_A'), signup()));
+  });
+
+  it('a sign-up is not read, changed or deleted from the app, not even by its owner', async () => {
+    const ref = doc(as('A'), 'event-signups/ev9_A');
+    await assertFails(getDoc(ref));
+    await assertFails(getDocs(collection(as('A'), 'event-signups')));
+    await assertFails(setDoc(ref, signup({ eventId: 'ev9', email: 'otra@example.com' })));
+    await assertFails(deleteDoc(ref));
+  });
+
+  it('an opinion is sent without saying who, within its limits', async () => {
+    await assertSucceeds(setDoc(doc(as('A'), 'feedback/f1'), opinion()));
+    await assertSucceeds(setDoc(doc(as('A'), 'feedback/f2'), opinion({ type: 'VP', family: 'hepatic', text: '' })));
+    for (const extra of [{ uid: 'A' }, { email: 'a@b.c' }, { givenNames: 'Ana' }, { name: 'Ana' }, { chips: ['1', '2', '3', '4', '5'] }, { text: 'a'.repeat(1001) }, { sentAt: 'hoy' }])
+      await assertFails(setDoc(doc(as('A'), 'feedback/f3'), opinion(extra)));
+    await assertFails(setDoc(doc(anonymous(), 'feedback/f3'), opinion()));
+    await assertFails(getDoc(doc(as('A'), 'feedback/f0')));
+    await assertFails(setDoc(doc(as('A'), 'feedback/f0'), opinion({ text: 'otra' })));
+    await assertFails(deleteDoc(doc(as('A'), 'feedback/f0')));
+  });
+
+  it.each(['app-config/current', 'corrections/c1'])('%s is only read, and with a session', async (path) => {
+    await assertSucceeds(getDoc(doc(as('A'), path)));
+    await assertFails(setDoc(doc(as('A'), path), { minVersion: '9.0.0' }));
+    await assertFails(deleteDoc(doc(as('A'), path)));
+    await assertFails(getDoc(doc(anonymous(), path)));
   });
 });

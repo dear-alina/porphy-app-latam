@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// Only the owner reads and writes their patient document and everything under it (EQ-02).
+// Only the owner reads and writes their patient document and everything under it (EQ-02). Outside of it there are
+// four collections: two the app only creates in, and two it only reads.
 // There is no catch-all match: any other document is rejected by default.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -48,6 +49,47 @@ service cloud.firestore {
       match /{collection}/{document=**} {
         allow read, write: if isOwner(uid) && !(collection in ['days', 'devices', 'keys']);
       }
+    }
+
+    // What leaves the person, only when they send it: each one is created once and the app never reads it back.
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    // «Apuntarme» to an UPA event: only for oneself, and once per event.
+    match /event-signups/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'eventId', 'givenNames', 'familyNames', 'email', 'type', 'signedUpAt'])
+        && request.resource.data.uid == request.auth.uid
+        && isText(request.resource.data.eventId, 100)
+        && id == request.resource.data.eventId + '_' + request.auth.uid
+        && isText(request.resource.data.givenNames, 100)
+        && isText(request.resource.data.familyNames, 100)
+        && isText(request.resource.data.email, 254)
+        && (!('type' in request.resource.data) || isText(request.resource.data.type, 40))
+        && request.resource.data.signedUpAt is number;
+    }
+
+    // An opinion says nothing of who wrote it: no uid, no email, no name.
+    match /feedback/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['chips', 'text', 'type', 'family', 'sentAt'])
+        && request.resource.data.keys().hasAll(['chips', 'text', 'sentAt'])
+        && request.resource.data.chips is list
+        && request.resource.data.chips.size() <= 4
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000
+        && (!('type' in request.resource.data) || isText(request.resource.data.type, 40))
+        && (!('family' in request.resource.data) || isText(request.resource.data.family, 40))
+        && request.resource.data.sentAt is number;
+    }
+
+    // Written by the team from the console; the app only reads them.
+    match /app-config/{doc} {
+      allow read: if request.auth != null;
+    }
+    match /corrections/{id} {
+      allow read: if request.auth != null;
     }
   }
 }
