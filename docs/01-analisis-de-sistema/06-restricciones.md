@@ -2,14 +2,14 @@
 
 | ID | Restricción | Descripción |
 |---|---|---|
-| RC01 | **Aplicación móvil** | El sistema debe desarrollarse como una aplicación para iOS y Android con Expo (React Native), publicada en las tiendas de ambos sistemas. |
-| RC02 | **Funcionamiento sin conexión** | Los datos de la persona deben guardarse en el teléfono con Firestore y su caché persistente, que sincroniza cuando vuelve la red si la persona activó la copia en la nube. Lo que no se sincroniza (los borradores, el historial del ciclo y la copia de la tarjeta) se guarda en un almacén local del teléfono (MMKV). |
-| RC03 | **Servicio de identidad** | El acceso debe hacerse con Google Cloud Identity Platform, con cuentas de Google o de Apple o con un enlace por correo, nunca con código ni contraseña. |
-| RC04 | **Nube de Google** | Los servicios del sistema deben desplegarse en Google Cloud, con los datos de las personas y el contenido clínico en proyectos separados. |
-| RC05 | **Contenido como paquete** | El contenido clínico debe publicarse como un paquete firmado que la app descarga aparte de las tiendas. Lo arma y lo firma el equipo técnico con una herramienta de publicación. |
-| RC07 | **Avisos** | Los recordatorios debe programarlos el propio teléfono; el servicio de notificaciones solo se usa para avisar de una corrección de contenido. |
-| RC08 | **Fuentes externas** | El sistema debe integrarse con un proveedor externo de datos de luz y con la Porphyria Drug List, cada uno a través de su propia interfaz. |
-| RC09 | **Entornos separados** | Desarrollo, pruebas y producción deben ir en entornos separados, con solo datos sintéticos fuera de producción. |
-| RC10 | **Control de versiones** | El código fuente debe gestionarse con Git en un repositorio compartido, y las versiones de la app deben compilarse y publicarse con EAS. |
+| RC01 | **Aplicación móvil** | El sistema se desarrolla como una aplicación con Expo (React Native). La primera versión es para Android y se instala como APK; la versión para iPhone y la publicación en las tiendas son de una versión posterior. |
+| RC02 | **Funcionamiento sin conexión** | Los datos de la persona se guardan en el celular con Firestore y su caché persistente, que sincroniza cuando vuelve la red si la persona activó la copia en la nube. Lo que no se sincroniza (el borrador del alta, los avisos elegidos y los ajustes) se guarda en un almacén clave-valor del celular (MMKV). |
+| RC03 | **Servicio de identidad** | El acceso se hace con Google Cloud Identity Platform, con una cuenta de Google o con un enlace por correo, nunca con código ni contraseña. El acceso con Apple es de una versión posterior. |
+| RC04 | **Nube de Google** | Los servicios del sistema se despliegan en Google Cloud, en el proyecto `porphyapp-latam` y la región `southamerica-west1`. |
+| RC05 | **Contenido** | En la primera versión, el contenido va dentro de la app, es sintético y se actualiza con la app. El paquete firmado que la app descarga aparte, y la herramienta con la que se arma, son de una versión posterior. |
+| RC07 | **Avisos** | Los recordatorios y los avisos los programa el propio celular, sin conexión. Las correcciones de contenido se leen de Firestore al abrir la app; no hay un servicio de notificaciones. |
+| RC08 | **Fuentes externas** | El sistema se integra con un proveedor externo de datos de luz (Open-Meteo), a través del servicio de PorphyApp, y con la Porphyria Drug List, que viaja en el contenido. Cada una está detrás de su propia interfaz. |
+| RC09 | **Datos sintéticos** | Fuera de las cuentas reales solo se usan datos sintéticos: las pruebas usan dobles en memoria y el emulador de Firebase, y la app de demostración no guarda nada al cerrarse. |
+| RC10 | **Control de versiones** | El código fuente se gestiona con Git en un repositorio compartido, y la app se compila y se actualiza con EAS. |
 
 RC06 (consola de contenido) se retiró; su número no se reutiliza.

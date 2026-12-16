@@ -14,7 +14,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | RF-06 | Registrar los datos personales | Alta | Paciente |
 | RF-07 | Registrar los datos médicos | Alta | Paciente |
 | RF-08 | Borrar la cuenta | Alta | Paciente |
-| RF-09 | Recuperar la cuenta en un teléfono nuevo | Alta | Paciente |
+| RF-09 | Recuperar la cuenta en un celular nuevo | Alta | Paciente |
 | RF-10 | Editar mis datos | Alta | Paciente |
 | RF-11 | Ver de dónde viene la información | Alta | Paciente |
 | RF-12 | Cifras del inicio, sin cuentas de días sin síntomas | Alta | Paciente |
@@ -52,7 +52,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | RF-46 | Compartir la tarjeta de urgencias | Media | Paciente |
 | RF-47 | Consentimiento para guardar fotos en la nube | Alta | Paciente |
 | RF-48 | Aceptar la política de privacidad y los términos | Alta | Paciente |
-| RF-49 | Ver mis patrones | Media | Paciente |
+| RF-49 | Ver mis patrones (versión posterior) | Media | Paciente |
 | RF-50 | Widget del registro diario | Media | Paciente |
 
 ## Especificación
@@ -62,10 +62,10 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-01 |
-| **Descripción** | El sistema debe permitir al paciente iniciar sesión con su cuenta de Google, con la de Apple o con un enlace enviado a su correo, sin código ni contraseña, y volver a entrar con su huella o su rostro en un teléfono ya registrado. |
+| **Descripción** | El sistema debe permitir al paciente iniciar sesión con su cuenta de Google o con un enlace enviado a su correo, sin código ni contraseña. El acceso con Apple y volver a entrar con la huella o el rostro son de una versión posterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | La primera vez el paciente entra con «Continuar con Google», con «Continuar con Apple» o con un enlace en su correo, nunca con código ni contraseña; después, en un teléfono ya registrado, con su huella o su rostro. A Google y a Apple solo se les pide el correo, y bajo el botón de Google una línea dice «Solo vemos tu correo de Google.». Desde esta pantalla se pueden leer la política de privacidad y los términos sin aceptarlos. En la primera versión, para Android, se entra con Google o con el enlace por correo; el acceso con Apple se implementa en una versión posterior. |
+| **Criterio de aceptación** | El paciente entra con «Continuar con Google» o con «Enviarme el enlace» y el enlace que le llega al correo, nunca con código ni contraseña. A Google solo se le pide el correo, y bajo su botón una línea dice «Solo utilizamos tu correo electrónico de Google.». Desde esta pantalla se pueden leer la política de privacidad y los términos sin aceptarlos. |
 
 #### RF-02 · Indicar el tipo de porfiria
 
@@ -95,7 +95,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente corregir su tipo de porfiria desde «Mi perfil» y decidir si conserva o borra lo que ya registró. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente cambia su tipo en «Mi perfil» y elige conservar o borrar sus registros; antes de borrar, un aviso dice qué se borra y que no se puede deshacer; borrar se lleva el registro con sus fotos y conserva el perfil, los datos médicos, los contactos y los tratamientos; conservar muestra lo anterior rotulado con su tipo. |
+| **Criterio de aceptación** | El paciente cambia su tipo en «Perfil» y elige conservar o borrar sus registros; antes de borrar, un aviso dice qué se borra y que no se puede deshacer; borrar se lleva el registro con sus fotos y conserva el perfil, los datos médicos, los contactos y los tratamientos; conservar muestra lo anterior rotulado con su tipo. |
 
 #### RF-05 · Indicar si es paciente o cuidador
 
@@ -115,7 +115,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe pedir al paciente, después de entrar con su cuenta, sus datos personales reales, con la dirección por partes según la división territorial de su país. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente no continúa sin nombres, apellidos, fecha de nacimiento, sexo asignado al nacer («Femenino», «Masculino» o «Prefiero no decirlo») y los niveles de la división territorial que su país pide como obligatorios; los demás niveles son opcionales. La calle, el teléfono y de 0 a 3 contactos son opcionales y no se piden en el alta; si la fecha indica que es menor de edad en su país, no puede continuar y la app explica, sin color ni palabras de error, que las cuentas son para adultos. |
+| **Criterio de aceptación** | El paciente no continúa sin nombres, apellidos, fecha de nacimiento, sexo asignado al nacer («Femenino» o «Masculino») y los niveles de la división territorial que su país pide como obligatorios; los demás niveles son opcionales. La calle, el celular y de 0 a 3 contactos son opcionales y no se piden en el alta; si la fecha indica que es menor de edad en su país, no puede continuar y la app explica, sin color ni palabras de error, que las cuentas son para adultos. |
 
 > **Ejemplo: Perú.** La dirección se pide por departamento y provincia, que son obligatorios, y distrito, que es opcional; la fecha de nacimiento se escribe en día/mes/año y la cuenta exige 18 años cumplidos.
 
@@ -136,20 +136,20 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-08 |
-| **Descripción** | El sistema debe permitir al paciente borrar su cuenta y todos sus datos desde «Mi perfil», y avisarle cuando el borrado esté completo. |
+| **Descripción** | El sistema debe permitir al paciente borrar su cuenta y todos sus datos, en la nube y en el celular, desde «Perfil». |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente elige «Borrar cuenta» y confirma tras un aviso de que no se puede deshacer; en un máximo de 30 días no queda ningún dato suyo, ni en copias de seguridad, y recibe un correo al terminar. Si entró con Apple, el borrado revoca también su acceso con Apple. |
+| **Criterio de aceptación** | En «App y cuenta», dentro de «Más opciones de la cuenta», el paciente elige «Borrar mi cuenta» y confirma tras un aviso de que no se puede deshacer. Con conexión, el servicio de PorphyApp borra sus datos de la nube, sus fotos y su cuenta; solo cuando termina, el celular borra lo suyo, cierra la sesión y muestra «Tu cuenta se borró.». Si falla, no se borra nada del celular y puede intentarlo otra vez. El correo al terminar el borrado es de una versión posterior. |
 
-#### RF-09 · Recuperar la cuenta en un teléfono nuevo
+#### RF-09 · Recuperar la cuenta en un celular nuevo
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-09 |
-| **Descripción** | El sistema debe permitir al paciente que pierde o cambia de teléfono entrar desde uno nuevo, recuperar sus datos y quitar el acceso al teléfono anterior. |
+| **Descripción** | El sistema debe permitir al paciente que pierde o cambia de celular entrar desde uno nuevo, recuperar sus datos y cerrar la sesión del celular anterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | En un teléfono nuevo, el paciente entra con Google, con Apple o con el enlace de su correo y, si tenía activa la copia en la nube, ve sus datos sin repetir el alta; sin la copia, empieza un alta nueva; desde «Mi perfil» cierra la sesión del anterior, que deja de mostrarlos la próxima vez que se abre con conexión; sin conexión, el teléfono anterior no puede saber que su sesión se cerró. El historial del ciclo no viaja: vive solo en el teléfono y queda en la exportación, y la app lo avisa al encender «Registrar mi ciclo». |
+| **Criterio de aceptación** | En un celular nuevo, el paciente entra con Google o con el enlace de su correo y, si tenía activa la copia en la nube, ve sus datos sin repetir el alta; sin la copia, empieza un alta nueva. En «Celulares», dentro de «App y cuenta», ve dónde tiene la sesión abierta y cierra la del anterior, que deja de mostrar sus datos la próxima vez que se abre con conexión; sin conexión, el celular anterior no puede saber que su sesión se cerró. |
 
 #### RF-10 · Editar mis datos
 
@@ -169,7 +169,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe mostrar al paciente, en la misma pantalla, de dónde viene la información clínica y cuándo se revisó por última vez, con acceso al sitio de UPA Latinoamérica para ampliarla. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Cada pantalla con contenido clínico muestra su fuente, la fecha de su última revisión y un acceso a porphyria.lat, donde UPA Latinoamérica mantiene la versión actualizada. |
+| **Criterio de aceptación** | Cada texto clínico de «Mi porfiria» muestra su fuente y la fecha de su última revisión, y la pantalla da acceso a porfiria.lat, donde UPA Latinoamérica mantiene la versión actualizada. |
 
 #### RF-12 · Cifras del inicio, sin cuentas de días sin síntomas
 
@@ -186,7 +186,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-13 |
-| **Descripción** | El sistema debe mostrar, junto a la información que obtiene de internet, como la luz de hoy o los eventos, cuándo se obtuvo, y avisar cuando no ha podido actualizarla. |
+| **Descripción** | El sistema debe mostrar, junto a la información que obtiene de internet, como la luz de hoy, cuándo se obtuvo, y avisar cuando no ha podido actualizarla. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Sin conexión, la pantalla sigue mostrando el último dato con su hora y un aviso de que puede haber cambiado; nunca aparece como si fuera de ahora. |
@@ -276,10 +276,10 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-22 |
-| **Descripción** | El sistema debe permitir al paciente fotografiar su piel desde la app y guardar la foto dentro de ella, sin que aparezca en la galería del teléfono. |
+| **Descripción** | El sistema debe permitir al paciente fotografiar su piel desde la app y guardar la foto dentro de ella, sin que aparezca en la galería del celular. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | La foto tomada en la app se ve en el seguimiento de la lesión, dentro del registro de síntomas, y no aparece en la galería del teléfono. |
+| **Criterio de aceptación** | La foto tomada en la app se ve en el seguimiento de la lesión, dentro del registro de síntomas, y no aparece en la galería del celular. |
 
 #### RF-23 · Cómo se describe la piel
 
@@ -289,7 +289,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe ofrecer, para describir la piel, palabras que el paciente pueda observar y que correspondan a su tipo, sin pedirle que puntúe la gravedad. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Con piel frágil (PCT, CEP o HEP) se elige entre «Ampollas nuevas», «Piel frágil», «Desgarro», «Llagas» y «Enrojecimiento»; EPP y XLP nunca ven «Ampollas nuevas», y el perfil cutáneo sin diagnóstico no menciona ampollas. Nada pide puntuar la gravedad. Comparar una lesión con la vez anterior (mejor, igual o peor) está pendiente de decisión. |
+| **Criterio de aceptación** | En VP, HCP, CEP, HEP y PCT se elige entre «Ampollas nuevas», «Enrojecimiento», «Piel frágil», «Piel rota» y «Heridas abiertas»; EPP y XLP registran una reacción de ardor con «Enrojecimiento», «Hinchazón» y «Piel tirante», nunca «Ampollas nuevas», y el perfil cutáneo sin diagnóstico no menciona ampollas. Nada pide puntuar la gravedad: en cada seguimiento se puede decir si la lesión está «Mejor», «Igual» o «Peor» que la vez anterior. |
 
 #### RF-24 · La luz según el tipo
 
@@ -306,20 +306,20 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-25 |
-| **Descripción** | El sistema debe permitir al paciente registrar los tratamientos que dice seguir, cada uno con su clase, dosis, vía, pauta, estado (activo, «En conversación con mi médico» o detenido) y «Para» (su porfiria o una de sus otras enfermedades, RF-07), anotar sus tomas y recibir recordatorios de la próxima dosis o control, que programa el teléfono y llegan sin conexión. |
+| **Descripción** | El sistema debe permitir al paciente registrar los tratamientos que dice seguir, cada uno con su clase, dosis, vía, pauta, estado («Activo», «En conversación» o «Detenido») y «Para» (su porfiria o una de sus otras enfermedades, RF-07), anotar sus tomas y recibir recordatorios de la próxima dosis o control, que programa el celular y llegan sin conexión. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | La respuesta depende de la clase («Sí, lo tomé»/«No lo tomé», «Sí, hecho»/«Esta vez no», «Sí»/«Hoy no»); según necesidad, «Tomé una dosis» y luego «Tomé otra dosis», con la hora. «Empecé el» va siempre y «Dejé el», solo si está detenido; tras 30 días sin tomas, «¿Lo sigues tomando?», sin reproche. Ningún recordatorio nombra la enfermedad. |
 
-#### RF-26 · La tarjeta sin desbloquear
+#### RF-26 · La tarjeta sin desbloquear (versión posterior)
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-26 |
-| **Descripción** | El sistema debe permitir al paciente activar una tarjeta con lo esencial de su tarjeta de urgencias que se vea con el teléfono bloqueado y sin conexión, donde el sistema del teléfono lo permita. Queda para una versión posterior: en la primera versión, la tarjeta se abre desde la app y su acceso rápido (RF-29). |
+| **Descripción** | El sistema debe permitir al paciente activar una tarjeta con lo esencial de su tarjeta de urgencias que se vea con el celular bloqueado y sin conexión, donde el sistema del celular lo permita. Queda para una versión posterior: en la primera versión, la tarjeta se abre desde la app y su acceso rápido (RF-29). |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Con el teléfono bloqueado y sin conexión, la tarjeta muestra solo nombre, fecha de nacimiento, tipo de porfiria, grupo sanguíneo y alergias; la tarjeta completa se abre tras desbloquear con el método del teléfono, sin un código propio de la app; donde no se pueda mostrar con el teléfono bloqueado, se abre desde la app y su acceso rápido. |
+| **Criterio de aceptación** | Con el celular bloqueado y sin conexión, la tarjeta muestra solo nombre, fecha de nacimiento, tipo de porfiria, grupo sanguíneo y alergias; la tarjeta completa se abre tras desbloquear con el método del celular, sin un código propio de la app; donde no se pueda mostrar con el celular bloqueado, se abre desde la app y su acceso rápido. |
 
 #### RF-27 · El botón de emergencia
 
@@ -331,7 +331,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Al pulsar el botón, la app dice qué va a ocurrir y pide confirmar; ninguna llamada ni mensaje sale sin esa confirmación, y se puede cancelar. El número al que llama es el de emergencias médicas del país donde está configurada la cuenta. |
 
-> **Ejemplo: Perú.** El botón llama al 106, el número del SAMU para emergencias médicas [1]. La tarjeta de urgencias puede ofrecer también el 116 de los bomberos y el 105 de la policía, siempre con la misma confirmación.
+> **Ejemplo: Perú.** El botón llama al 106, el número del SAMU para emergencias médicas [1]. La tarjeta de urgencias ofrece también el 116 de los bomberos y el 105 de la policía, siempre con la misma confirmación.
 
 #### RF-28 · Llevarse todo el registro
 
@@ -341,7 +341,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente exportar todo lo que ha registrado, sin pedir ayuda a nadie. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | La exportación se descarga desde el propio teléfono e incluye sus registros, sus campos propios y sus fotos; sus otras enfermedades, también las archivadas, con los campos propios de cada una y los tratamientos unidos a ellas, y las tomas de cada tratamiento con sus fechas de inicio y fin. |
+| **Criterio de aceptación** | «Llevarme mi registro», en «App y cuenta», genera en el propio celular un archivo .zip con una tabla de los días y los datos completos, que el paciente comparte donde quiera. Incluye sus registros, sus campos propios y sus fotos; sus otras enfermedades, también las archivadas, con los campos propios de cada una y los tratamientos unidos a ellas, y las tomas de cada tratamiento con sus fechas de inicio y fin. |
 
 #### RF-29 · Qué muestra la tarjeta de urgencias
 
@@ -351,7 +351,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe mostrar en la tarjeta de urgencias los datos del paciente que ayudan a quien lo atiende: nombre, fecha de nacimiento, tipo de porfiria, diagnóstico, grupo sanguíneo, alergias, especialista y contactos; en «Historial médico», sus otras enfermedades (RF-07), sus cirugías y su última hospitalización; en «Del registro del paciente», lo último registrado y la última toma de cada tratamiento. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Las filas son iguales en los nueve tipos y las dos familias; una vacía dice «Aún no añadido». La última hospitalización es la marcada con «Me quedé en el hospital». Lo último registrado nunca incluye ánimo, notas ni ciclo, y de cada tratamiento sale la última toma, nunca «No lo tomé». La guía de la hemina sale solo en las agudas con diagnóstico. |
+| **Criterio de aceptación** | Las filas son iguales en los nueve tipos y las dos familias; una vacía dice «Aún no añadido». La última hospitalización es la marcada con «Me quedé en el hospital». Lo último registrado nunca incluye ánimo, notas ni periodo, y de cada tratamiento activo sale la última toma, nunca «No lo tomé». La guía de la hemina sale solo en AIP, VP, HCP y ADP con diagnóstico confirmado. |
 
 #### RF-30 · Consultar si un fármaco es seguro
 
@@ -361,7 +361,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente de un tipo agudo consultar un medicamento en la Porphyria Drug List, sin conexión y sin que la app dé una respuesta propia. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Sin conexión, el paciente busca un medicamento y ve las clases tal como las publica la Porphyria Drug List, con su versión; la app no afirma por su cuenta si un fármaco es seguro; antes de la primera búsqueda marca las tres frases, que se le vuelven a pedir si cambian ellas o la versión de la lista; nada de lo buscado sale del teléfono. |
+| **Criterio de aceptación** | Sin conexión, el paciente busca un medicamento y ve las clases tal como las publica la Porphyria Drug List, con su versión; la app no afirma por su cuenta si un fármaco es seguro; antes de la primera búsqueda marca las tres frases, que se le vuelven a pedir si cambian ellas o la versión de la lista; nada de lo buscado sale del celular. |
 
 #### RF-31 · Ver los eventos de la comunidad
 
@@ -378,10 +378,10 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-32 |
-| **Descripción** | El sistema debe permitir al paciente apuntarse a un evento, mostrándole antes qué datos suyos se van a enviar, y enviarle después un correo de confirmación con la invitación para su calendario. |
+| **Descripción** | El sistema debe permitir al paciente apuntarse a un evento, mostrándole antes qué datos suyos se van a enviar, y añadir el evento a su calendario. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Antes de enviar nada, el paciente ve los datos que se enviarán y confirma; recibe un correo con la invitación del evento, que puede aceptar en el calendario que use, y el envío queda registrado con su fecha. El asunto del correo y el título de la invitación no nombran el tipo de porfiria. |
+| **Criterio de aceptación** | Antes de enviar nada, el paciente ve «Esto le llega a UPA para apuntarte:» con su nombre y su correo, y confirma; la inscripción queda guardada con su fecha y el evento dice «Apuntado». «Añadir a mi calendario» comparte un archivo de calendario con el título «Encuentro UPA» y la hora, que no nombra el tipo de porfiria. Sin conexión, la inscripción espera en el celular y se envía al volver la red. El correo de confirmación es de una versión posterior. |
 
 #### RF-33 · Llegar a la información de UPA Latinoamérica
 
@@ -391,7 +391,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe llevar al paciente al sitio de UPA Latinoamérica cuando quiera la biblioteca de artículos o buscar un especialista, sin enviar ningún dato suyo. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Las filas «Biblioteca» y «Especialistas» abren la página correspondiente de porphyria.lat dentro de la app, y la dirección que se abre no lleva ningún dato del paciente. |
+| **Criterio de aceptación** | Las filas «Biblioteca» y «Especialistas», en «Mi porfiria» y en «Comunidad», abren la página correspondiente de porfiria.lat dentro de la app, y la dirección que se abre no lleva ningún dato del paciente. |
 
 #### RF-34 · Opinar sobre la app
 
@@ -421,27 +421,27 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe permitir al paciente ver todo lo que la app tiene programado avisarle, sin superar un número máximo de avisos al día. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente ve la lista de todo lo programado para los próximos días; en un mismo día no recibe más avisos que el máximo fijado, salvo las correcciones de información de seguridad. |
+| **Criterio de aceptación** | El paciente ve la lista de todo lo programado para los próximos días; en un mismo día no recibe más de 3 avisos, y si hay más, se quedan los primeros en este orden: tratamiento, eventos, la pregunta de si sigue con un tratamiento y el registro del día. Las correcciones no cuentan para el máximo. |
 
 #### RF-37 · Claro y oscuro
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-37 |
-| **Descripción** | El sistema debe seguir el ajuste de modo claro u oscuro del teléfono y permitir al paciente fijar uno de los dos. |
+| **Descripción** | El sistema debe seguir el ajuste de modo claro u oscuro del celular y permitir al paciente fijar uno de los dos. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Al cambiar el ajuste del teléfono, la app cambia con él; si el paciente elige claro u oscuro en la app, esa elección manda y se conserva. |
+| **Criterio de aceptación** | Al cambiar el ajuste del celular, la app cambia con él; si el paciente elige claro u oscuro en la app, esa elección manda y se conserva. |
 
 #### RF-39 · Nada se publica sin aprobación clínica
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-39 |
-| **Descripción** | El sistema debe impedir que un contenido clínico llegue al paciente sin la aprobación registrada de un miembro autorizado del Comité de especialistas. El comité aprueba fuera de la app, y el equipo técnico solo incluye en el paquete los textos aprobados. |
+| **Descripción** | El sistema debe impedir que un contenido clínico llegue al paciente sin la aprobación registrada de un miembro autorizado del Comité de especialistas. El comité aprueba fuera de la app, y el equipo técnico solo incluye en el paquete los textos aprobados. En la primera versión, el contenido es sintético y no se presenta como texto clínico aprobado; la aprobación registrada llega con el paquete de contenido, en una versión posterior. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Comité de especialistas, equipo técnico |
-| **Criterio de aceptación** | La herramienta de publicación rechaza un texto sin la aprobación registrada (quién la dio y cuándo), y cada paquete publicado deja constancia de qué versión de cada texto contiene y quién lo aprobó. |
+| **Criterio de aceptación** | La herramienta de publicación rechaza un texto sin la aprobación registrada (quién la dio y cuándo), y cada paquete publicado deja constancia de qué versión de cada texto contiene y quién lo aprobó (versión posterior). |
 
 #### RF-40 · Cada texto dice a qué tipos se aplica
 
@@ -451,17 +451,17 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe exigir que cada contenido clínico declare a qué tipos de porfiria se aplica antes de publicarse, sin dar por hecho que un texto sin declarar vale para todos. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Equipo técnico |
-| **Criterio de aceptación** | La herramienta de publicación rechaza un texto sin tipos declarados, la app descarta un paquete que lo traiga, y un paciente solo ve los textos que declaran su tipo. |
+| **Criterio de aceptación** | Cada texto del contenido declara sus tipos y el paciente solo ve los que declaran el suyo o su familia. Que la herramienta de publicación rechace un texto sin tipos y que la app descarte un paquete que lo traiga es de una versión posterior. |
 
 #### RF-41 · Corregir el contenido clínico
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-41 |
-| **Descripción** | El sistema debe hacer llegar una corrección del contenido clínico a los pacientes dentro de un plazo máximo, sin publicar una versión nueva de la aplicación, y sustituir con ella la copia guardada en el teléfono. |
+| **Descripción** | El sistema debe hacer llegar una corrección del contenido clínico a los pacientes sin que tengan que instalar una APK nueva. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Equipo técnico |
-| **Criterio de aceptación** | La corrección llega como un paquete nuevo, firmado y con una versión mayor. Publicada, un teléfono conectado la muestra dentro del plazo fijado, y uno que estaba sin conexión la recibe en cuanto vuelve, sin esperar a que caduque lo guardado. |
+| **Criterio de aceptación** | En la primera versión, el contenido va dentro de la app y una corrección llega con una actualización que se descarga al abrirla, sin APK nueva. El equipo técnico escribe además la corrección en Firestore, para avisar a quien tiene ese tipo (RF-42). Que la corrección llegue como un paquete nuevo, firmado y con una versión mayor, es de una versión posterior. |
 
 #### RF-42 · Avisar al paciente de una corrección
 
@@ -471,7 +471,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe avisar al paciente cuando se corrige una información clínica en la que pudo haberse basado, aunque tenga los avisos desactivados. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Con todos los avisos apagados, el paciente recibe igualmente el aviso de corrección y, al abrirlo, ve qué cambió. El servidor envía la corrección a todos los teléfonos y cada uno la muestra solo si ese contenido se aplica a su tipo o lo tiene guardado; nada en el servidor registra qué leyó cada paciente. Si la persona no dio permiso de notificaciones en el teléfono, ningún aviso del sistema puede mostrarse: la app lo muestra dentro de ella la próxima vez que se abre. |
+| **Criterio de aceptación** | Al abrir la app, aunque tenga todos los avisos apagados o no haya dado el permiso de notificaciones, el paciente ve «Corregimos información de tu porfiria» con qué cambió y la fecha, y «Entendido». La app lee todas las correcciones y muestra solo las de su tipo o su familia, una sola vez por celular; nada en el servidor registra cuál leyó cada paciente. Una notificación enviada por el servidor es de una versión posterior. |
 
 #### RF-44 · Vídeos explicativos
 
@@ -481,7 +481,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe mostrar, para el tipo de porfiria del paciente, los vídeos explicativos publicados por UPA Latinoamérica dentro de la propia app. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | El paciente ve el vídeo de su tipo sin salir de la app; la pantalla advierte de que el vídeo necesita conexión, el vídeo se sirve desde el almacén de contenido de UPA Latinoamérica y ningún dato del paciente viaja con él. |
+| **Criterio de aceptación** | El paciente ve los vídeos de su tipo, con su título y duración, y los reproduce sin salir de la app, con subtítulos; la pantalla avisa «Necesita conexión.», el vídeo se sirve desde el sitio web del proyecto de PorphyApp y su dirección no lleva ningún dato del paciente. Sin vídeos para su tipo, la sección no aparece. |
 
 #### RF-45 · Actualización obligatoria por seguridad
 
@@ -498,7 +498,7 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-46 |
-| **Descripción** | El sistema debe permitir al paciente, en los nueve tipos, descargar su tarjeta de urgencias en PDF o enviarla por correo desde su teléfono. |
+| **Descripción** | El sistema debe permitir al paciente, en los nueve tipos, descargar su tarjeta de urgencias en PDF o enviarla por correo desde su celular. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | El paciente ve una vista previa antes de compartir; el PDF y el correo contienen exactamente las filas de la tarjeta (RF-29), más la guía de la hemina solo en las agudas con diagnóstico confirmado; se generan sin conexión y ningún correo sale sin que el paciente lo envíe; sin diagnóstico confirmado, el asunto no nombra un tipo. |
@@ -508,10 +508,10 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-47 |
-| **Descripción** | El sistema debe guardar las fotos de la piel solo en el teléfono, salvo que el paciente dé un consentimiento propio, aparte y revocable para guardar una copia en la nube. |
+| **Descripción** | El sistema debe guardar las fotos de la piel solo en el celular, salvo que el paciente dé un consentimiento propio, aparte y revocable para guardar una copia en la nube. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Sin consentimiento ninguna foto sale del teléfono y la app avisa de que sin copia en la nube se pierden al cambiar de teléfono; al darlo se guardan la versión del texto y la fecha; al revocarlo, las copias de la nube se borran en menos de 30 días y las del teléfono se quedan. |
+| **Criterio de aceptación** | Sin consentimiento ninguna foto sale del celular y la app avisa de que sin copia en la nube se pierden al cambiar de celular; al darlo se guarda la fecha y las fotos se cifran en el celular antes de subir. Al revocarlo, tras confirmar «¿Borrar las fotos de la nube?», se borran de la nube las fotos y su clave, o al volver la conexión si no la hay, y las del celular se quedan. |
 
 #### RF-48 · Aceptar la política de privacidad y los términos
 
@@ -521,16 +521,16 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | **Descripción** | El sistema debe pedir al paciente, durante el alta, que acepte la política de privacidad y los términos de uso, guardar qué versión aceptó y cuándo, y pedirle aparte si autoriza la copia en la nube. |
 | **Prioridad** | Alta |
 | **Actor asociado** | Paciente |
-| **Criterio de aceptación** | Sin aceptar la política de privacidad y los términos, el paciente no termina el alta; «Acepto» solo funciona después de leer los textos hasta el final, y «Ahora no» lo deja en el alta. El sistema guarda la versión y la fecha de la última aceptación y la vuelve a pedir si un texto cambia. La copia en la nube es una casilla aparte y sin marcar: sin ella el alta termina igual y nada sale del teléfono; al marcarla se guarda la fecha de la autorización. |
+| **Criterio de aceptación** | Sin aceptar la política de privacidad y los términos, el paciente no termina el alta; «Acepto» solo funciona después de leer los textos hasta el final, y «Ahora no» lo deja en el alta. El sistema guarda la versión y la fecha de la última aceptación y la vuelve a pedir si un texto cambia. La copia en la nube es una casilla aparte y sin marcar: sin ella el alta termina igual y nada sale del celular; al marcarla se guarda la fecha de la autorización. |
 
 > **Ejemplo: Perú.** Los datos de salud son datos sensibles, y la Ley N.º 29733 y su reglamento (DS 016-2024-JUS) piden para ellos un consentimiento por escrito [2]. Antes de lanzar en Perú, la asesoría legal confirma qué forma de consentimiento dentro de la app vale como consentimiento por escrito.
 
-#### RF-49 · Ver mis patrones
+#### RF-49 · Ver mis patrones (versión posterior)
 
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-49 |
-| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el teléfono. Queda para una versión posterior: en la primera versión, el calendario del registro muestra cada día según cuántos síntomas se registraron (RF-19). |
+| **Descripción** | El sistema debe mostrar al paciente, en «Mis patrones», cómo cambió en el tiempo lo que registró, junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos, describiéndolo sin interpretarlo y calculándolo en el celular. Queda para una versión posterior: en la primera versión, el calendario del registro muestra cada día según cuántos síntomas se registraron (RF-19). |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Se elige un síntoma y un periodo («Semana», «Mes», «3 meses» o «Año») y se ve con «Gráfico · Lista»: «N de M días registrados», los «Días seguidos» y coincidencias de tres días o más, sin decir que algo cause, empeore o mejore nada (RF-21) y sin rojo. «Ver más patrones» abre «Seguir más», con «Preguntarme en mi registro diario» apagado. |
@@ -540,14 +540,14 @@ PorphyApp tiene cuarenta y ocho requisitos funcionales: treinta y dos de priorid
 | Campo | Contenido |
 |---|---|
 | **ID** | RF-50 |
-| **Descripción** | El sistema debe ofrecer un widget para la pantalla del teléfono que abra el registro diario y diga si hoy ya se anotó, primero en Android y después en iOS. |
+| **Descripción** | El sistema debe ofrecer un widget para la pantalla de inicio del celular que abra el registro diario y diga si hoy ya se anotó. La primera versión es para Android; el widget de iPhone es de una versión posterior. |
 | **Prioridad** | Media |
 | **Actor asociado** | Paciente |
 | **Criterio de aceptación** | Al tocar el widget se abre el registro del día; el widget dice si hoy ya hay un registro, sin juzgar al paciente ni contar días sin síntomas (RNF-20), y no muestra síntomas, valores ni el nombre de la porfiria. |
 
 ## Lo que cambia según el país
 
-Los requisitos son los mismos en toda la región, pero algunos datos salen de la configuración de cada país y no del código: el número de emergencias al que llama el botón y que aparece en la tarjeta, la ley de datos que fija cómo se piden y se guardan los consentimientos, la mayoría de edad que exige la cuenta, la división territorial con la que se pide la dirección, y el formato de las fechas. La lista de fármacos es la misma en toda la región: la Porphyria Drug List. Las unidades son métricas en toda la región. Llevar PorphyApp a un país nuevo consiste en completar esa configuración y hacer revisar sus textos legales, sin tocar los requisitos.
+Los requisitos son los mismos en toda la región, pero algunos datos salen de la configuración de cada país, dentro del contenido, y no del código: los números de emergencias que ofrecen el botón y la tarjeta, la mayoría de edad que exige la cuenta y la división territorial con la que se pide la dirección. La política de privacidad y los términos de cada país también vienen del contenido. La lista de fármacos es la misma en toda la región: la Porphyria Drug List. Las unidades son métricas en toda la región. Llevar PorphyApp a un país nuevo consiste en completar esa configuración y hacer revisar sus textos legales, sin tocar los requisitos.
 
 ## Relación entre historias y requisitos
 
@@ -578,7 +578,7 @@ Los requisitos son los mismos en toda la región, pero algunos datos salen de la
 | HU23 ¿Puedo tomar este medicamento? | RF-30 |
 | HU24 Llevárselo al médico | RF-28, RF-46 |
 | HU25 Encuentros y noticias | RF-31, RF-32 |
-| HU26 Mis datos, en mi teléfono | RF-08, RF-47, RF-48 |
+| HU26 Mis datos, en mi celular | RF-08, RF-47, RF-48 |
 | HU27 Fácil en un mal día | RF-37 |
 
 ## Fuentes

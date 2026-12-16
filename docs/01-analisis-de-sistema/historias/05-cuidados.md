@@ -13,9 +13,9 @@ que entrar al portal del hospital para saber cuándo le toca (ficha 114). Unas p
 recordatorio y otras anotar después (ficha 122). Tras la versión de prueba pidieron también las
 fechas de inicio y fin de cada tratamiento (ficha oct-5).
 
-**Qué cubre la primera versión.** Cada tratamiento guarda su frecuencia, su inicio y su fin. El día
-que toca, la app pregunta si se tomó y calcula la siguiente dosis. No hay avisos ni reproches por lo
-que no se anotó.
+**Qué cubre la primera versión.** Cada tratamiento guarda su pauta, su inicio y su fin. El día que
+toca, la app recuerda la dosis, si la persona lo pide, pregunta si se tomó y calcula la siguiente.
+Nunca reprocha lo que no se anotó: tras un mes sin tomas, pregunta una vez si lo sigue.
 
 ## HU17 · Mis tratamientos, a mi manera
 
@@ -26,5 +26,5 @@ le sirve a otro no siempre me sirve a mí.
 predefinida, porque lo que le funciona a ella no le sirve a otras (ficha 13). Otra con CEP contó que
 un tratamiento mayor le dio años sin síntomas, y eso no cabía en ninguna lista (ficha 61).
 
-**Qué cubre la primera versión.** Los tratamientos se eligen de una lista o se escriben como «otro».
-Cada uno dice para qué enfermedad es.
+**Qué cubre la primera versión.** Cada tratamiento lleva su nombre, su clase (medicamento,
+procedimiento u otro cuidado), su dosis, su vía y su estado, y dice para qué enfermedad es.

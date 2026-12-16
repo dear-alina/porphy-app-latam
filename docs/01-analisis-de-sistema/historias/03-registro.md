@@ -16,7 +16,7 @@ prueba pidieron anotar rápido, sin pasos de más (ficha oct-4).
 **Qué cubre la primera versión.** El registro trae los síntomas de cada tipo, sugiere los más
 frecuentes y deja añadir los propios, que vuelven cada día. En el ánimo también se puede añadir un sentimiento
 propio. Relacionar el sueño, el ejercicio o la
-hidratación queda para después (ficha 105).
+hidratación es de una versión posterior (ficha 105).
 
 ## HU08 · Todo en un solo sitio
 
@@ -31,8 +31,8 @@ más (ficha 106).
 
 **Qué cubre la primera versión.** El registro diario reúne los síntomas, las tomas de los
 tratamientos, la menstruación como un hecho del día y si hubo una visita a urgencias o una
-hospitalización. También se abre desde la pantalla de inicio del teléfono. El seguimiento completo del ciclo queda para
-después (ficha 108).
+hospitalización. También se abre desde el widget de la pantalla de inicio del celular. El seguimiento del ciclo es de
+una versión posterior (ficha 108).
 
 ## HU09 · Días pasados
 
@@ -61,7 +61,7 @@ las heridas es lo más difícil de su enfermedad (ficha 44). Una reacción puede
 
 **Qué cubre la primera versión.** Cada lesión se registra con cómo empezó, la zona, fotos dentro de
 la app y cómo cambia con los días, hasta que se cierra. Las señales tempranas y el cuidado de las
-heridas esperan la revisión del comité.
+heridas son de una versión posterior, con la revisión del comité.
 
 ## HU11 · Mi umbral de luz
 
@@ -74,9 +74,9 @@ ardor, con protección y sin ella, para conocer mi umbral.
 pendiente de la hora (fichas 12 y 21). También usan frío, oscuridad o analgesia para aliviarse, y eso hoy no tiene
 dónde anotarse (ficha 24).
 
-**Qué cubre la primera versión.** El registro de la luz del día anota el tiempo en la luz, si fue
-directa o a través de un vidrio, y la protección. El temporizador en vivo y el registro del alivio
-quedan para después.
+**Qué cubre la primera versión.** El registro de la luz del día anota el tiempo en la luz y si la
+persona se protegió; en EPP y XLP, también si fue directa o a través de un vidrio. El temporizador en
+vivo y el registro del alivio son de una versión posterior.
 
 ## HU12 · Registrar por otra persona
 
@@ -86,5 +86,6 @@ hace daño.
 **Lo que contaron.** La madre de un niño con protoporfiria recién diagnosticada quiere descubrir sus
 zonas seguras, y aclara que los datos son de su hijo, no suyos (fichas 10 y 26).
 
-**Qué cubre la primera versión.** Nada todavía. El perfil gestionado por un cuidador exige
-consentimientos propios y llega en una versión posterior.
+**Qué cubre la primera versión.** No entra en la primera versión: al elegir «Alguien que cuido», la
+app avisa de que llega en una versión posterior. El perfil gestionado por un cuidador exige
+consentimientos propios.

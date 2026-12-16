@@ -12,7 +12,7 @@ importaba que no se mezclara con el de VP (ficha 92). Otra paciente se quedó at
 de acceso porque no sabía cómo escribir su correo (ficha 94).
 
 **Qué cubre la primera versión.** En Android se entra con Google o con un enlace que llega al
-correo, nunca con código ni contraseña. El acceso con Apple se implementa en una versión posterior. La persona
+correo, nunca con código ni contraseña. El acceso con Apple es de una versión posterior. La persona
 elige uno de los nueve tipos, o la familia aguda o cutánea si aún no tiene diagnóstico, y puede
 corregirlo después.
 

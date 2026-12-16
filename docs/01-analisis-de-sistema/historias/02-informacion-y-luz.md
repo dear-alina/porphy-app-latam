@@ -13,8 +13,9 @@ protege (fichas 1, 2, 5 y 22). Una paciente con HCP explicó que su afectación 
 ni se responde con un sí o un no (fichas 68 y 69). Otra con HEP recordó que la luz que afecta a su
 tipo no es la misma que en la protoporfiria (ficha 55).
 
-**Qué cubre la primera versión.** Cada texto clínico declara a qué tipos se aplica y pasa por el
-comité de especialistas antes de publicarse. Cada contenido muestra su fuente y su fecha de revisión.
+**Qué cubre la primera versión.** Cada texto declara a qué tipos se aplica y muestra su fuente y su fecha de revisión.
+El contenido de esta versión es sintético; los textos aprobados por el comité de especialistas llegan
+con el paquete de contenido, en una versión posterior.
 
 ## HU04 · Algo que pueda enseñar
 
@@ -24,8 +25,8 @@ porque ni algunos médicos conocen mi porfiria.
 **Lo que contaron.** Una paciente con CEP valoró el vídeo explicativo justamente por eso: puede
 enseñarlo cuando un médico no conoce su tipo (ficha 52).
 
-**Qué cubre la primera versión.** Cada tipo tiene su información y sus vídeos dentro de la app,
-revisados por especialistas.
+**Qué cubre la primera versión.** Cada tipo tiene su información en «Mi porfiria» y sus vídeos, que se ven
+dentro de la app con subtítulos, y un acceso a la biblioteca de porfiria.lat.
 
 ## HU05 · Consejos de protección que funcionan
 
@@ -37,8 +38,8 @@ mangas tienen que ser oscuras, la ropa con protección la pierde al lavarla y co
 una linterna antes de comprarla (fichas 6 y 7). Las láminas para ventanas dependen de la ley de cada
 lugar (ficha 8). Y en una operación hay que pedir filtros para las luces del quirófano (ficha 19).
 
-**Qué cubre la primera versión.** Estos consejos forman parte de la información de cada tipo,
-siempre con la revisión del comité.
+**Qué cubre la primera versión.** Estos consejos forman parte de la información de cada tipo, con su
+fuente y su fecha. Su revisión por el comité llega con el paquete de contenido, en una versión posterior.
 
 ## HU06 · Cómo está la luz hoy
 
@@ -53,5 +54,5 @@ avisos, sobre todo al principio (fichas 54, 75 y 76). A las porfirias agudas sin
 piel el índice no les dice nada (ficha 115).
 
 **Qué cubre la primera versión.** La luz del día se muestra según el tipo, nunca como un «es seguro
-salir». La app muestra la luz y solo avisa si la persona lo pide. El amanecer, el atardecer y la ayuda para
-reorganizar el día quedan para después.
+salir». La app muestra la luz con su hora y su lugar aproximado, y no manda avisos de luz. La ayuda para
+reorganizar el día es de una versión posterior.

@@ -2,25 +2,25 @@
 
 | ID | Historia de usuario | Área | Estado |
 |---|---|---|---|
-| HU01 | Como paciente, quiero entrar con mi cuenta de Google o de Apple, o con un enlace a mi correo, y elegir mi tipo de porfiria, o mi familia si estoy en estudio, para ver solo lo que me corresponde. | Cuenta y perfil | Primera versión |
+| HU01 | Como paciente, quiero entrar con mi cuenta de Google o de Apple, o con un enlace a mi correo, y elegir mi tipo de porfiria, o mi familia si estoy en estudio, para ver solo lo que me corresponde. | Cuenta y perfil | Primera versión, en parte: sin Apple |
 | HU02 | Como paciente que convive con otras enfermedades, quiero registrarlas junto a mi porfiria, para tener todo en un solo sitio. | Cuenta y perfil | Primera versión |
-| HU03 | Como paciente, quiero información correcta y específica de mi tipo, para no recibir consejos que no me sirven o que me pueden dañar. | Información de mi tipo | Primera versión |
+| HU03 | Como paciente, quiero información correcta y específica de mi tipo, para no recibir consejos que no me sirven o que me pueden dañar. | Información de mi tipo | Primera versión, en parte: contenido sintético |
 | HU04 | Como paciente con un tipo poco conocido, quiero explicaciones y vídeos que pueda enseñar a otros, porque ni algunos médicos conocen mi porfiria. | Información de mi tipo | Primera versión |
-| HU05 | Como paciente con porfiria cutánea, quiero consejos prácticos de protección que funcionan de verdad, para protegerme mejor. | Información de mi tipo | Primera versión |
+| HU05 | Como paciente con porfiria cutánea, quiero consejos prácticos de protección que funcionan de verdad, para protegerme mejor. | Información de mi tipo | Primera versión, en parte: contenido sintético |
 | HU06 | Como paciente con porfiria cutánea, quiero saber cómo está la luz hoy según mi tipo, y no solo el índice UV, para decidir si salgo. | Luz del día | Primera versión |
 | HU07 | Como paciente, quiero registrar cómo me siento con los síntomas de mi tipo y añadir los míos, para que el registro me represente. | Registro de síntomas | Primera versión |
 | HU08 | Como paciente con porfiria aguda, quiero llevar en un solo sitio mis síntomas, mis dosis y mi ciclo, porque hoy lo hago en hojas de cálculo o en papel. | Registro de síntomas | Primera versión |
 | HU09 | Como paciente, quiero anotar días pasados en un calendario fácil de leer, para no perder lo que olvidé apuntar. | Registro de síntomas | Primera versión |
 | HU10 | Como paciente con porfiria cutánea, quiero registrar cada lesión con cómo empezó, sus fotos y cómo evoluciona, para entender mi piel. | Registro de síntomas | Primera versión |
 | HU11 | Como paciente con protoporfiria, quiero registrar cuánto tiempo aguanto en la luz hasta sentir ardor, con protección y sin ella, para conocer mi umbral. | Registro de síntomas | Primera versión, en parte |
-| HU12 | Como cuidadora, quiero registrar los síntomas de la persona a la que cuido, para descubrir qué le hace daño. | Registro de síntomas | Más adelante |
-| HU13 | Como paciente, quiero ver cómo cambian mis síntomas con el tiempo junto a mis tratamientos, para hablarlo con mi médico. | Evolución de mis síntomas | Más adelante |
+| HU12 | Como cuidadora, quiero registrar los síntomas de la persona a la que cuido, para descubrir qué le hace daño. | Registro de síntomas | Versión posterior |
+| HU13 | Como paciente, quiero ver cómo cambian mis síntomas con el tiempo junto a mis tratamientos, para hablarlo con mi médico. | Evolución de mis síntomas | Versión posterior |
 | HU14 | Como paciente, quiero que la app me avise cuando llevo varios días mal, con un umbral que elija yo, para animarme a pedir ayuda. | Evolución de mis síntomas | Primera versión |
-| HU15 | Como paciente, quiero guardar mis análisis de laboratorio y ver cómo cambian, para seguirlos sin depender de los informes en papel. | Evolución de mis síntomas | Más adelante |
+| HU15 | Como paciente, quiero guardar mis análisis de laboratorio y ver cómo cambian, para seguirlos sin depender de los informes en papel. | Evolución de mis síntomas | Versión posterior |
 | HU16 | Como paciente que toma muchos medicamentos, quiero saber si ya tomé mi dosis y cuándo toca la siguiente, para no equivocarme. | Tratamientos | Primera versión |
 | HU17 | Como paciente, quiero registrar mis tratamientos y mi forma de protegerme a mi manera, porque lo que le sirve a otro no siempre me sirve a mí. | Tratamientos | Primera versión |
 | HU18 | Como paciente, quiero una tarjeta de urgencias que hable por mí cuando no pueda explicarme, para que me atiendan bien. | Tarjeta de urgencias | Primera versión |
-| HU19 | Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi enfermedad quede a la vista de todos. | Tarjeta de urgencias | Más adelante |
+| HU19 | Como paciente, quiero que la tarjeta se pueda ver desde la pantalla bloqueada, pero sin que mi enfermedad quede a la vista de todos. | Tarjeta de urgencias | Versión posterior |
 | HU20 | Como paciente, quiero que la tarjeta diga mi historial reciente y, en las porfirias agudas, cómo preparar la hemina, para que no se pierda tiempo. | Tarjeta de urgencias | Primera versión |
 | HU21 | Como paciente, quiero que el botón de emergencia me diga qué va a hacer antes de hacerlo, para no avisar a nadie por error. | Tarjeta de urgencias | Primera versión |
 | HU22 | Como paciente a quien no siempre creen, quiero poder mostrar la prueba de mi diagnóstico, para que me tomen en serio. | Tarjeta de urgencias | Primera versión, en parte |

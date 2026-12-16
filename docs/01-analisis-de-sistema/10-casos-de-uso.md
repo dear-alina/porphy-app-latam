@@ -22,9 +22,9 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 | CU-14 | Apuntarse a un evento | Paciente | RF-13, RF-31, RF-32 |
 | CU-15 | Consultar la información de mi tipo | Paciente | RF-03, RF-11, RF-33, RF-40, RF-44 |
 | CU-16 | Configurar los avisos | Paciente | RF-35, RF-36, RF-42 |
-| CU-17 | Entrar desde un teléfono nuevo | Paciente | RF-01, RF-09, RF-47 |
+| CU-17 | Entrar desde un celular nuevo | Paciente | RF-01, RF-09, RF-47 |
 | CU-18 | Borrar la cuenta | Paciente | RF-08, RF-28 |
-| CU-19 | Publicar contenido clínico | Equipo técnico, comité de especialistas | RF-39, RF-40 |
+| CU-19 | Publicar contenido clínico (versión posterior) | Equipo técnico, comité de especialistas | RF-39, RF-40 |
 | CU-20 | Corregir contenido publicado | Equipo técnico, comité de especialistas | RF-41, RF-42 |
 | CU-21 | Opinar sobre la app | Paciente | RF-34 |
 | CU-22 | Elegir claro u oscuro | Paciente | RF-37 |
@@ -44,7 +44,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 **Flujo principal**
 
-1. El paciente entra con su cuenta de Google, con la de Apple o con un enlace que recibe en su correo, sin código ni contraseña. En la primera versión, para Android, entra con Google o con el enlace; el acceso con Apple se implementa en una versión posterior.
+1. El paciente entra con su cuenta de Google o con un enlace que recibe en su correo, sin código ni contraseña. El acceso con Apple es de una versión posterior.
 2. Indica que usa la app como paciente.
 3. Registra sus datos personales, con la dirección según la división territorial de su país.
 4. Registra su diagnóstico (el tipo, el año si lo recuerda y cómo se confirmó) y, si quiere, sus otras enfermedades.
@@ -53,7 +53,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 **Flujos alternativos**
 
-- **1a.** Abre el enlace en otro teléfono: la app le pide «Escribe el correo donde te llegó el enlace.» y entra al escribirlo.
+- **1a.** Abre el enlace en otro celular: la app le pide «Escribe el correo donde te llegó el enlace.» y entra al escribirlo.
 - **1b.** El enlace caducó o ya se usó: la app dice «Este enlace ya no sirve. Pide uno nuevo.» y le deja reenviarlo o usar otro correo.
 - **1c.** No hay conexión: la app dice «No hay conexión. Para entrar por primera vez necesitas internet.»
 - **1d.** Cierra la ventana de cuentas de Google: vuelve a la pantalla de entrada, sin mensaje de error.
@@ -61,7 +61,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 - **3a.** La fecha de nacimiento indica que es menor de edad en su país: no puede continuar, y el sistema le explica, sin tono de error, que las cuentas son para adultos.
 - **4a.** No tiene diagnóstico: elige si sospecha una porfiria aguda o cutánea, y ve información general de esa familia, sin que la app afirme un diagnóstico ni un tratamiento.
 - **5a.** No acepta la política o los términos: el alta no termina.
-- **5b.** No marca la copia en la nube: el alta termina igual y sus datos se quedan solo en el teléfono.
+- **5b.** No marca la copia en la nube: el alta termina igual y sus datos se quedan solo en el celular.
 
 #### CU-02 · Corregir el tipo de porfiria
 
@@ -74,7 +74,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 **Flujo principal**
 
-1. El paciente cambia su tipo de porfiria en «Mi perfil».
+1. El paciente cambia su tipo de porfiria en «Perfil».
 2. El sistema le pregunta si conserva o borra lo que ya registró.
 3. Elige conservarlo: lo anterior queda rotulado con el tipo con que se registró.
 4. El sistema adapta el inicio, el registro y el contenido al nuevo tipo.
@@ -94,7 +94,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 
 **Flujo principal**
 
-1. El paciente añade otra enfermedad desde «Mi perfil» o desde el registro, con su nombre y un color.
+1. El paciente añade otra enfermedad desde «Perfil» o desde el registro, con su nombre y un color.
 2. El sistema la muestra en el historial médico de la tarjeta de urgencias.
 3. En el registro, la enfermedad tiene su propio bloque, debajo de la pregunta de la porfiria, donde el paciente añade sus síntomas.
 4. En «Cuidados», puede unir un tratamiento a esa enfermedad.
@@ -109,7 +109,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente ha indicado su tipo o su familia. |
-| **Postcondición** | El día queda guardado en el teléfono, aparece en el calendario y suma al total de días registrados. |
+| **Postcondición** | El día queda guardado en el celular, aparece en el calendario y suma al total de días registrados. |
 | **Requisitos** | RF-12, RF-14, RF-15, RF-16, RF-17, RF-19 |
 
 **Flujo principal**
@@ -126,7 +126,7 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 - **3a.** Fue a urgencias o se quedó en el hospital: lo marca. La marca no cambia el color del día, y solo la estancia en el hospital pasa a la tarjeta como última hospitalización.
 - **3b.** Quiere registrar un día pasado o corregir uno: lo elige en el calendario y registra sobre él.
 - **4a.** No hay conexión y la copia en la nube está activa: el día se guarda igual, la app dice «Guardado en el celular · se sube con conexión» y se sincroniza cuando vuelve la red.
-- **4d.** La copia en la nube no está activa: el día se guarda en el teléfono, la app dice «Guardado en el celular» y no se sube.
+- **4d.** La copia en la nube no está activa: el día se guarda en el celular, la app dice «Guardado en el celular» y no se sube.
 - **4c.** El servidor no acepta el día al sincronizar: la app dice «No se pudo subir», conserva lo anotado y el botón pasa a «Intentar otra vez».
 - **4b.** Anotó un dolor de 6 a 10 o una visita a urgencias: la tarjeta de urgencias sube al primer lugar del inicio.
 
@@ -144,13 +144,13 @@ PorphyApp tiene veinticinco casos de uso: veintitrés del paciente y dos del equ
 1. Desde el registro, el paciente abre una lesión o reacción nueva.
 2. Indica cuándo empezó, al menos una zona y cómo empezó.
 3. La describe con las palabras de su tipo, sin puntuar la gravedad, y le toma una foto desde la app.
-4. El sistema guarda la foto dentro de la app, fuera de la galería del teléfono, y deja la lesión abierta.
+4. El sistema guarda la foto dentro de la app, fuera de la galería del celular, y deja la lesión abierta.
 5. Los días siguientes, el paciente añade su seguimiento hasta cerrarla.
 
 **Flujos alternativos**
 
 - **3a.** El paciente tiene EPP o XLP: las palabras no incluyen «Ampollas nuevas». En la familia cutánea sin diagnóstico no se mencionan ampollas.
-- **4a.** El paciente dio su consentimiento para guardar las fotos en la nube: se guarda también una copia allí. Sin ese consentimiento, la foto no sale del teléfono, y el sistema avisa de que se pierde al cambiar de teléfono.
+- **4a.** El paciente dio su consentimiento para guardar las fotos en la nube: se guarda también una copia allí. Sin ese consentimiento, la foto no sale del celular, y el sistema avisa de que se pierde al cambiar de celular.
 - **5a.** Se equivocó: corrige o borra la lesión, con sus seguimientos y sus fotos.
 
 #### CU-06 · Ver mis patrones
@@ -168,7 +168,7 @@ Queda para una versión posterior, como RF-49.
 
 1. El paciente abre «Mis patrones».
 2. Elige un síntoma y un periodo: una semana, un mes, tres meses o un año.
-3. El sistema calcula en el teléfono en cuántos de sus días registrados tuvo el síntoma, y lo muestra en un gráfico junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos.
+3. El sistema calcula en el celular en cuántos de sus días registrados tuvo el síntoma, y lo muestra en un gráfico junto a sus visitas a urgencias, sus hospitalizaciones y sus tratamientos.
 4. El paciente revisa los tramos de días seguidos con el síntoma y las coincidencias con otros datos que registró, descritas sin decir que algo cause, empeore o mejore nada.
 
 **Flujos alternativos**
@@ -222,13 +222,13 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente tiene cuenta. |
-| **Postcondición** | El tratamiento queda guardado con sus tomas, y sus recordatorios quedan programados en el teléfono. |
+| **Postcondición** | El tratamiento queda guardado con sus tomas, y sus recordatorios quedan programados en el celular. |
 | **Requisitos** | RF-25, RF-35 |
 
 **Flujo principal**
 
 1. En «Cuidados», el paciente añade un tratamiento con su clase, su dosis, su vía, su pauta, la fecha en que empezó y para qué es: su porfiria u otra de sus enfermedades.
-2. El sistema programa los recordatorios en el teléfono. Llegan también sin conexión y no nombran la enfermedad.
+2. El sistema programa los recordatorios en el celular. Llegan también sin conexión y no nombran la enfermedad.
 3. El día que toca, el sistema pregunta si lo tomó, con respuestas que dependen de la clase de tratamiento.
 4. El paciente responde, y la respuesta queda en el historial del tratamiento, sin totales ni porcentajes.
 
@@ -249,14 +249,14 @@ Queda para una versión posterior, como RF-49.
 
 **Flujo principal**
 
-1. El paciente, o alguien con su teléfono desbloqueado, abre la tarjeta desde la app o desde su acceso rápido.
+1. El paciente, o alguien con su celular desbloqueado, abre la tarjeta desde la app o desde su acceso rápido.
 2. El sistema muestra la tarjeta completa: los datos del paciente, su historial médico, lo último que registró, la última toma de cada tratamiento y sus contactos.
 3. Quien atiende la lee.
 
 **Flujos alternativos**
 
-- **1a.** No hay conexión: la tarjeta se muestra igual, con lo que guarda el teléfono.
-- **1b.** El teléfono está bloqueado y nadie puede desbloquearlo: en esta versión la tarjeta no se puede ver. Mostrar lo esencial con el teléfono bloqueado queda para una versión posterior (RF-26).
+- **1a.** No hay conexión: la tarjeta se muestra igual, con lo que guarda el celular.
+- **1b.** El celular está bloqueado y nadie puede desbloquearlo: en esta versión la tarjeta no se puede ver. Mostrar lo esencial con el celular bloqueado queda para una versión posterior (RF-26).
 - **2a.** Falta un dato: su fila dice «Aún no añadido».
 - **2b.** El paciente tiene una porfiria aguda con diagnóstico confirmado: la tarjeta incluye la guía de preparación de la hemina.
 
@@ -292,12 +292,12 @@ Queda para una versión posterior, como RF-49.
 **Flujo principal**
 
 1. El paciente elige compartir su tarjeta de urgencias.
-2. El sistema genera en el teléfono una vista previa con las mismas filas de la tarjeta.
-3. El paciente la descarga en PDF o la envía por correo desde su teléfono.
+2. El sistema genera en el celular una vista previa con las mismas filas de la tarjeta.
+3. El paciente la descarga en PDF o la envía por correo desde su celular.
 
 **Flujos alternativos**
 
-- **1a.** Quiere todo su registro: lo exporta desde el teléfono, con sus registros, sus campos propios, sus fotos, sus otras enfermedades y sus tratamientos con sus tomas.
+- **1a.** Quiere todo su registro: lo exporta desde el celular, con sus registros, sus campos propios, sus fotos, sus otras enfermedades y sus tratamientos con sus tomas.
 - **2a.** El paciente tiene una porfiria aguda con diagnóstico confirmado: el PDF y el correo incluyen la guía de preparación de la hemina.
 - **3a.** No tiene un diagnóstico confirmado: el asunto del correo no nombra un tipo de porfiria.
 
@@ -307,7 +307,7 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente tiene un tipo agudo de porfiria. |
-| **Postcondición** | El paciente conoce la clasificación del medicamento según la Porphyria Drug List; nada de lo que buscó sale del teléfono. |
+| **Postcondición** | El paciente conoce la clasificación del medicamento según la Porphyria Drug List; nada de lo que buscó sale del celular. |
 | **Requisitos** | RF-30 |
 
 **Flujo principal**
@@ -337,11 +337,11 @@ Queda para una versión posterior, como RF-49.
 2. Elige uno y pide apuntarse.
 3. El sistema le muestra qué datos suyos se van a enviar.
 4. El paciente confirma, y el sistema envía la inscripción.
-5. El paciente recibe un correo con la invitación para su calendario; el asunto no nombra su tipo de porfiria.
+5. El evento dice «Apuntado», y con «Añadir a mi calendario» el paciente guarda la invitación en su calendario, con el título «Encuentro UPA», que no nombra su tipo de porfiria.
 
 **Flujos alternativos**
 
-- **1a.** No hay conexión: el sistema muestra la última lista con la hora en que se obtuvo.
+- **1a.** No hay conexión: la lista se ve igual, porque viaja en el contenido; la inscripción se guarda con «Se envía cuando tengas conexión.» y sale al volver la red.
 - **3a.** El paciente no confirma: no se envía nada.
 
 #### CU-15 · Consultar la información de mi tipo
@@ -350,7 +350,7 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente ha indicado su tipo o su familia. |
-| **Postcondición** | El paciente conoce la información aprobada para su tipo, con su fuente y su fecha. |
+| **Postcondición** | El paciente conoce la información de su tipo, con su fuente y su fecha. |
 | **Requisitos** | RF-03, RF-11, RF-33, RF-40, RF-44 |
 
 **Flujo principal**
@@ -358,13 +358,13 @@ Queda para una versión posterior, como RF-49.
 1. El paciente abre la información de su tipo.
 2. El sistema muestra solo los textos que declaran su tipo, cada uno con su fuente y la fecha de su última revisión.
 3. El paciente ve los vídeos de su tipo dentro de la app.
-4. Para ampliar, abre porphyria.lat dentro de la app, sin que viaje ningún dato suyo.
+4. Para ampliar, abre porfiria.lat dentro de la app, sin que viaje ningún dato suyo.
 
 **Flujos alternativos**
 
 - **2a.** El paciente no tiene diagnóstico: ve la información general de su familia, rotulada como tal.
 - **3a.** No hay conexión: el sistema advierte de que el vídeo la necesita.
-- **4a.** Busca la biblioteca de artículos o un especialista: abre esa página de porphyria.lat.
+- **4a.** Busca la biblioteca de artículos o un especialista: abre esa página de porfiria.lat.
 
 #### CU-16 · Configurar los avisos
 
@@ -384,29 +384,28 @@ Queda para una versión posterior, como RF-49.
 **Flujos alternativos**
 
 - **2a.** Apaga todos los avisos: sigue recibiendo los de corrección de información clínica.
-- **3a.** Un día tiene más avisos que el máximo fijado: recibe solo hasta ese máximo, salvo las correcciones de seguridad.
+- **3a.** Un día tiene más de 3 avisos: recibe solo los 3 primeros según su orden; las correcciones no cuentan para el máximo.
 
-#### CU-17 · Entrar desde un teléfono nuevo
+#### CU-17 · Entrar desde un celular nuevo
 
 | Campo | Contenido |
 |---|---|
 | **Actor** | Paciente |
-| **Precondición** | El paciente tiene cuenta y cambió o perdió su teléfono. |
-| **Postcondición** | El paciente usa la app en el teléfono nuevo, y el anterior deja de mostrar sus datos. |
+| **Precondición** | El paciente tiene cuenta y cambió o perdió su celular. |
+| **Postcondición** | El paciente usa la app en el celular nuevo, y el anterior deja de mostrar sus datos. |
 | **Requisitos** | RF-01, RF-09, RF-47 |
 
 **Flujo principal**
 
-1. En el teléfono nuevo, el paciente entra con la misma cuenta de Google o de Apple, o con el enlace que recibe en su correo.
+1. En el celular nuevo, el paciente entra con la misma cuenta de Google o con el enlace que recibe en su correo.
 2. El sistema recupera sus datos de la copia en la nube.
-3. Desde «Mi perfil», el paciente cierra la sesión del teléfono anterior.
-4. El teléfono anterior deja de mostrar sus datos la próxima vez que se abre con conexión.
+3. En «Celulares», dentro de «App y cuenta», el paciente cierra la sesión del celular anterior.
+4. El celular anterior deja de mostrar sus datos la próxima vez que se abre con conexión.
 
 **Flujos alternativos**
 
-- **2c.** El paciente no tenía activa la copia en la nube: sus datos se quedaron en el teléfono anterior y empieza un alta nueva.
-- **2a.** El paciente registraba su ciclo: ese historial no viaja; queda en el teléfono anterior y en su exportación.
-- **2b.** El paciente no dio el consentimiento para guardar las fotos en la nube: las fotos no viajan al teléfono nuevo.
+- **2a.** El paciente no tenía activa la copia en la nube: sus datos se quedaron en el celular anterior y empieza un alta nueva.
+- **2b.** El paciente no dio el consentimiento para guardar las fotos en la nube: las fotos no viajan al celular nuevo.
 
 #### CU-18 · Borrar la cuenta
 
@@ -414,23 +413,25 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente tiene cuenta. |
-| **Postcondición** | En un máximo de 30 días no queda ningún dato suyo, ni en las copias de seguridad. |
+| **Postcondición** | No queda ningún dato suyo en la nube ni en el celular, y la sesión está cerrada. |
 | **Requisitos** | RF-08, RF-28 |
 
 **Flujo principal**
 
-1. En «Mi perfil», el paciente elige borrar su cuenta.
-2. El sistema le avisa de que no se puede deshacer y le ofrece llevarse antes su registro.
-3. El paciente confirma.
-4. El sistema borra todos sus datos y le envía un correo cuando termina.
+1. En «App y cuenta», dentro de «Más opciones de la cuenta», el paciente elige «Borrar mi cuenta».
+2. El sistema le avisa de que se borran su cuenta y todos sus datos, también los de la nube, y de que no se puede deshacer.
+3. El paciente confirma con «Borrar cuenta».
+4. El servicio de PorphyApp borra sus datos de la nube, sus fotos y su cuenta; cuando termina, el celular borra lo suyo, cierra la sesión y muestra «Tu cuenta se borró.».
 
 **Flujos alternativos**
 
-- **2a.** Quiere conservar su registro: lo exporta antes de confirmar.
+- **2a.** Quiere conservar su registro: cancela y lo exporta antes con «Llevarme mi registro».
 - **3a.** No confirma: no cambia nada.
-- **4a.** El paciente entró con Apple: el borrado revoca también su acceso con Apple.
+- **4a.** No hay conexión o el servicio falla: el sistema dice «No pudimos borrar tu cuenta. Intenta otra vez.» y no borra nada del celular.
 
-#### CU-19 · Publicar contenido clínico
+#### CU-19 · Publicar contenido clínico (versión posterior)
+
+En la primera versión, el contenido es sintético y va dentro de la app; llega con cada actualización de la app (ADR-004, ADR-011). Este caso describe la publicación con el paquete de contenido.
 
 | Campo | Contenido |
 |---|---|
@@ -444,12 +445,12 @@ Queda para una versión posterior, como RF-49.
 1. El equipo técnico añade el texto aprobado, con los tipos a los que se aplica y la aprobación registrada, a la herramienta de publicación.
 2. La herramienta arma el paquete con todo lo aprobado y vigente y lo firma.
 3. La herramienta sube el paquete a Cloud Storage.
-4. Los teléfonos descargan el paquete, comprueban la firma y muestran el texto a los pacientes de esos tipos.
+4. Los celulares descargan el paquete, comprueban la firma y muestran el texto a los pacientes de esos tipos.
 
 **Flujos alternativos**
 
 - **1a.** El texto no declara ningún tipo o no tiene aprobación registrada: la herramienta no lo publica.
-- **4a.** El paquete no pasa las comprobaciones en el teléfono: la app sigue con el anterior.
+- **4a.** El paquete no pasa las comprobaciones en el celular: la app sigue con el anterior.
 
 #### CU-20 · Corregir contenido publicado
 
@@ -457,21 +458,22 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Equipo técnico, comité de especialistas |
 | **Precondición** | Hay un texto clínico publicado con un error. |
-| **Postcondición** | La corrección sustituye al texto anterior en los teléfonos, y nada en el servidor registra qué leyó cada paciente. |
+| **Postcondición** | La corrección sustituye al texto anterior en los celulares, y nada en el servidor registra qué leyó cada paciente. |
 | **Requisitos** | RF-41, RF-42 |
 
 **Flujo principal**
 
 1. El equipo de UPA Latinoamérica corrige el texto y el comité de especialistas aprueba la corrección.
-2. El equipo técnico publica un paquete nuevo, con una versión mayor, y pide el aviso de corrección.
-3. La corrección llega a los teléfonos conectados dentro del plazo fijado y sustituye a la copia guardada.
-4. Los pacientes a quienes afecta reciben un aviso, aunque tengan los avisos apagados, y ven qué cambió.
+2. El equipo técnico publica el contenido corregido con una actualización de la app (EAS Update), sin APK nueva, y escribe la corrección en Firestore, con los tipos a los que afecta y qué cambió.
+3. Al abrir la app, los celulares conectados descargan la actualización y leen las correcciones.
+4. Los pacientes a quienes afecta ven «Corregimos información de tu porfiria», aunque tengan los avisos apagados, con qué cambió y la fecha.
 
 **Flujos alternativos**
 
-- **3a.** Un teléfono está sin conexión: recibe la corrección en cuanto vuelve la red.
-- **4a.** El texto no se aplica al tipo del paciente y él no lo tiene guardado: su teléfono no muestra el aviso.
-- **4b.** El paciente no dio permiso de notificaciones al teléfono: ve el aviso dentro de la app la próxima vez que la abre.
+- **2a.** Con el paquete de contenido (versión posterior), la corrección llega como un paquete nuevo, firmado y con una versión mayor.
+- **3a.** Un celular está sin conexión: recibe la corrección la próxima vez que abre la app con conexión.
+- **4a.** El texto no se aplica al tipo ni a la familia del paciente: su celular no muestra el aviso.
+- **4b.** El paciente ya vio esa corrección: no se le vuelve a mostrar en ese celular.
 
 #### CU-21 · Opinar sobre la app
 
@@ -499,44 +501,45 @@ Queda para una versión posterior, como RF-49.
 |---|---|
 | **Actor** | Paciente |
 | **Precondición** | El paciente usa la app. |
-| **Postcondición** | La app se ve en el modo que eligió el paciente o en el del teléfono. |
+| **Postcondición** | La app se ve en el modo que eligió el paciente o en el del celular. |
 | **Requisitos** | RF-37 |
 
 **Flujo principal**
 
-1. La app sigue el modo claro u oscuro del teléfono.
+1. La app sigue el modo claro u oscuro del celular.
 2. El paciente elige claro u oscuro en la app.
-3. El sistema aplica esa elección y la conserva, aunque cambie el ajuste del teléfono.
+3. El sistema aplica esa elección y la conserva, aunque cambie el ajuste del celular.
 
 **Flujos alternativos**
 
-- **2a.** Vuelve a elegir el modo del teléfono: la app sigue de nuevo su ajuste.
+- **2a.** Vuelve a elegir el modo del celular: la app sigue de nuevo su ajuste.
 
 #### CU-23 · Actualizar la app por seguridad
 
 | Campo | Contenido |
 |---|---|
 | **Actor** | Paciente |
-| **Precondición** | Hay una versión nueva que corrige un fallo de seguridad clínica. |
+| **Precondición** | Hay una versión nueva que corrige un fallo de seguridad clínica, y el equipo técnico fijó en la configuración remota la versión mínima y el motivo. |
 | **Postcondición** | El paciente usa la versión corregida. |
 | **Requisitos** | RF-45 |
 
 **Flujo principal**
 
-1. Al abrir la app, el sistema detecta que su versión debe actualizarse.
-2. Le explica qué se corrigió.
-3. El paciente actualiza la app y sigue usándola.
+1. Al abrir la app, el sistema lee la configuración remota y ve que la versión instalada es menor que la mínima.
+2. Muestra solo «Actualiza la app», con el motivo («Corregimos: …») y «Actualizar».
+3. El paciente toca «Actualizar», que abre el enlace de instalación, instala la versión nueva y sigue usándola.
 
 **Flujos alternativos**
 
-- **3a.** No actualiza: la app no le deja continuar.
+- **1a.** No hay conexión: el sistema usa la última configuración guardada; si no hay ninguna, deja pasar.
+- **3a.** No actualiza: la app no le deja pasar a ninguna otra pantalla.
 
 #### CU-24 · Abrir el registro desde el widget
 
 | Campo | Contenido |
 |---|---|
 | **Actor** | Paciente |
-| **Precondición** | El paciente añadió el widget a la pantalla de su teléfono (primero en Android, después en iOS). |
+| **Precondición** | El paciente añadió el widget a la pantalla de inicio de su celular Android. El widget de iPhone es de una versión posterior. |
 | **Postcondición** | Se abre el registro del día; el widget no muestra síntomas, valores ni el nombre de la porfiria. |
 | **Requisitos** | RF-50 |
 
@@ -548,7 +551,7 @@ Queda para una versión posterior, como RF-49.
 
 **Flujos alternativos**
 
-- Ninguno.
+- **3a.** No tiene la sesión iniciada: el sistema abre el acceso.
 
 #### CU-25 · Editar mis datos
 
@@ -561,7 +564,7 @@ Queda para una versión posterior, como RF-49.
 
 **Flujo principal**
 
-1. En «Mi perfil», el paciente cambia un dato personal o médico; por ejemplo, añade una alergia.
+1. En «Perfil», el paciente cambia un dato personal o médico; por ejemplo, añade una alergia.
 2. Lo guarda.
 3. El sistema muestra el cambio en la tarjeta de urgencias.
 

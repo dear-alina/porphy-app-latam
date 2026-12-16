@@ -26,9 +26,9 @@ enfermedad quede a la vista de todos.
 los datos de sus especialistas (ficha 17). Otra no quiere una pulsera médica porque la expone ante
 todos (ficha 144).
 
-**Qué cubre la primera versión.** La tarjeta no se muestra con el teléfono bloqueado: se abre desde
-la app o desde su acceso rápido, también sin conexión. Mostrar lo esencial con el teléfono bloqueado
-queda para una versión posterior, porque depende de lo que permita cada sistema del teléfono.
+**Qué cubre la primera versión.** La tarjeta no se muestra con el celular bloqueado: se abre desde
+la app o desde su acceso rápido, también sin conexión. Mostrar lo esencial con el celular bloqueado
+es de una versión posterior, porque depende de lo que permita cada sistema operativo.
 
 ## HU20 · Lo último que me pasó
 
@@ -40,9 +40,9 @@ preparar la hemina, para que no se pierda tiempo.
 prepararse mal o tarde (ficha oct-3).
 
 **Qué cubre la primera versión.** La tarjeta suma otras enfermedades, cirugías previas, la última
-hospitalización, los últimos síntomas y la última medicación. En las porfirias agudas con
-diagnóstico, la guía de la hemina va en la tarjeta y en la exportación, y la revisa el comité de
-especialistas de la región.
+hospitalización, los últimos síntomas y la última toma de cada tratamiento activo. En AIP, VP, HCP y ADP con
+diagnóstico confirmado, la guía de la hemina va en la tarjeta y en su PDF. Su revisión por el comité
+de especialistas llega con el paquete de contenido, en una versión posterior.
 
 ## HU21 · Saber qué hará el botón
 
@@ -52,8 +52,9 @@ avisar a nadie por error.
 **Lo que contaron.** Una paciente con VP no entendía si el botón llamaría a todos sus contactos a la
 vez o a uno por uno (ficha 83).
 
-**Qué cubre la primera versión.** El botón explica qué va a hacer: llama al número de emergencias
-del país y avisa a sus contactos. Siempre pide confirmación y se puede cancelar.
+**Qué cubre la primera versión.** El botón explica qué va a hacer: abre la llamada al número de emergencias
+del país y un mensaje listo para sus contactos, que la persona envía. Siempre pide confirmación y se
+puede cancelar.
 
 ## HU22 · La prueba de mi diagnóstico
 

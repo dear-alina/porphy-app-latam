@@ -14,7 +14,8 @@ Una dejó claro que ya tienen sus grupos de mensajería y que la app no es el si
 146).
 
 **Qué cubre la primera versión.** Los eventos abiertos y los de su tipo, con la inscripción y la
-invitación en su calendario. Los mensajes de UPA a grupos de pacientes llegan más adelante.
+invitación en su calendario, y una forma de opinar sobre la app. Los mensajes de UPA a grupos de
+pacientes son de una versión posterior.
 
 ## HU26 · Mis datos, en mi teléfono
 
@@ -24,9 +25,10 @@ confiar en la app.
 **Lo que contaron.** Una paciente con AIP dejó una app de seguimiento del ciclo por miedo a que otros
 accedieran a datos tan íntimos, y volvió al papel (ficha 124).
 
-**Qué cubre la primera versión.** Nada sale del teléfono sin que la persona sepa qué se envía y lo
-confirme. Cada uso que no sea imprescindible lleva su propio consentimiento, y la cuenta se puede
-borrar con todos sus datos.
+**Qué cubre la primera versión.** Nada sale del celular sin que la persona sepa qué se envía y lo
+confirme. La copia en la nube y las fotos en la nube llevan cada una su propio consentimiento, y las
+fotos se cifran antes de salir. La persona puede llevarse todo su registro y borrar la cuenta con
+todos sus datos.
 
 ## HU27 · Fácil en un mal día
 
@@ -38,5 +40,5 @@ teléfono (ficha 60). Con la niebla mental, cada paso de más cuenta (ficha 84).
 modo oscuro, más suave para la vista (ficha 56).
 
 **Qué cubre la primera versión.** Botones grandes en las emergencias y en el registro, respeto por el
-tamaño de letra del teléfono, el color nunca como única señal, y modo claro u oscuro. La
-accesibilidad completa llega en una versión propia.
+tamaño de letra del celular, el color nunca como única señal, y modo claro u oscuro. La
+accesibilidad completa es de una versión posterior.
