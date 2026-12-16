@@ -383,6 +383,10 @@
       (UPA). Se nombra completo en la fuente de los textos y en el acceso («de Porfirias Unidas Latinoamérica», que
       cambia la spec `sign-in` al archivar); «UPA» queda donde el texto es corto («Le llegó a UPA», «Encuentro UPA»).
     - **Rótulo fijo con ejemplo:** un campo con `placeholder` deja su rótulo arriba desde el inicio (Material 3).
+    - **Tras probar la APK (15-12, noche):**
+      - la hoja deja libre el alto real de la barra del teclado (42 dp, `KEYBOARD_TOOLBAR_HEIGHT` de la librería), no 48;
+      - un botón junto a un campo mide 56 dp (`Button size="field"`);
+      - el alta separa la barra de pasos del título con «Paso 1 de 2» y 16 dp, y el espacio de arriba vuelve a 16.
 
 ## Risks / Trade-offs
 

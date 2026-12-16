@@ -271,4 +271,7 @@
   tipo) y comprobar que cada uno responde. Verificar con el escenario «Ve la fuente».
 - [x] 13.9 Nombrar a la filial «Porfirias Unidas Latinoamérica» en la fuente de los textos y en el acceso.
 - [x] 13.10 Dejar fijo el rótulo de los campos con ejemplo, y 32 dp arriba en los pasos del alta.
-
+- [x] 13.11 Dar a «Añadir» junto a un campo el alto del campo (56 dp, `Button size="field"`).
+- [x] 13.12 Pegar la barra «Listo» al pie de las hojas: la hoja deja libres 42 dp, el alto real de la barra.
+- [x] 13.13 Poner «Paso 1 de 2» bajo la barra de pasos del alta, con 16 dp hasta el título, y devolver a 16 el espacio
+  de arriba.

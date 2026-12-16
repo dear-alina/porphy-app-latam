@@ -55,8 +55,11 @@ En toda la app:
 - ningún campo SHALL repetir su nombre en un texto encima de su etiqueta;
 - el espacio SHALL salir de los valores del tema: 16 dp entre un texto y un campo con contorno debajo (también el primer
   campo de una hoja), 12 entre campos y entre un campo y una píldora en la misma fila, 8 entre píldoras, 16 arriba de
-  cada pantalla con barra «Volver», 32 arriba de las que no la tienen (los pasos del alta) y 24 entre secciones;
-- la barra sobre el teclado SHALL quedar pegada al teclado también en las pantallas de las pestañas, como Perfil;
+  cada pantalla y 24 entre secciones. En los pasos del alta, la barra de pasos SHALL llevar debajo «Paso 1 de 2» en texto
+  chico y 16 dp antes del título;
+- un botón junto a un campo con contorno («Añadir» junto a «Añadir alergia») SHALL medir lo mismo que el campo (56 dp);
+- la barra sobre el teclado SHALL quedar pegada al teclado y al pie de la hoja, sin que asome la pantalla de atrás, en
+  las hojas y en las pantallas de las pestañas, como Perfil;
 - las filas de un síntoma propio («Mío») SHALL alinear su nombre y su valor igual que las demás filas;
 - cada campo que se escribe SHALL seguir la regla de su tipo de dato (nombre de persona, correo, nombre corto, nota, año,
   talla, peso, minutos o celular): un largo máximo y solo los caracteres que acepta, sin mostrar error por lo que no
