@@ -1,7 +1,7 @@
 # Nivel 2 · Diagrama de contenedores
 
 > **Proyecto:** PorphyApp · **Sistema detallado:** PorphyApp  
-> **Modelo:** C4 · Nivel 2 de 4 · **Versión:** 2.0
+> **Modelo:** C4 · Nivel 2 de 4 · **Versión:** 3.0
 
 ---
 
@@ -13,7 +13,7 @@ Mostrar las aplicaciones y los almacenes de datos que forman PorphyApp, la tecno
 |---|---|
 | Pregunta que responde | ¿De qué piezas está hecho PorphyApp y cómo hablan entre ellas? |
 | Audiencia | El equipo técnico y quien opere los servicios |
-| Qué es un contenedor | Algo que se ejecuta o guarda datos por separado: una app, una extensión, un servicio, una base de datos o un almacén de archivos |
+| Qué es un contenedor | Algo que se ejecuta o guarda datos por separado: una app, un widget, un servicio, una base de datos o un almacén de archivos |
 | Nivel anterior | `Nivel1-DiagramadeContextodelSistema.md` |
 | Siguiente nivel | `Nivel3-Diagrama-de-Componentes.md` |
 
@@ -25,47 +25,34 @@ Mostrar las aplicaciones y los almacenes de datos que forman PorphyApp, la tecno
 
 > Archivo editable: `img/fuentes-svg/nivel2-contenedores.drawio`
 
-El límite azul es el sistema PorphyApp. Dentro están sus cuatro agrupaciones: el teléfono, los dos proyectos
-de Google Cloud y la herramienta de publicación. Los servicios externos quedan fuera, aunque los dé el mismo
-proveedor. Cada flecha va en un solo sentido y dice qué hace y, entre paréntesis, con qué tecnología.
+Los dos límites discontinuos son el celular de la persona y el proyecto `porphyapp-latam` de Google Cloud.
+Los servicios externos quedan fuera, aunque los dé el mismo proveedor. Cada flecha dice qué hace y, entre
+paréntesis, con qué tecnología.
 
-Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
+Dónde se ejecuta cada contenedor está en [Despliegue](Despliegue.md).
 
 ---
 
 ## 3. Contenedores
 
-### 3.1 En el teléfono de la persona
+### 3.1 En el celular de la persona (Android)
 
 | Contenedor | Tecnología | Responsabilidad | Datos que maneja |
 |---|---|---|---|
-| **Aplicación móvil** | Expo (React Native), TypeScript | Todo lo que usa la persona, organizado por funcionalidades con su ViewModel (MVVM por funcionalidades) | Los de la persona |
-| **Caché de Firestore** | Caché persistente del SDK, dentro de la app | Ser la fuente de verdad de los datos de la persona y dejar escribir sin señal | Registro, perfil, tratamientos y tarjeta |
-| **Almacén local** | MMKV | Guardar lo que no se sincroniza | Borradores, historial del ciclo, copia de la tarjeta, preferencias y escrituras pendientes de confirmar |
-| **Archivos del paquete** | Archivos del teléfono | Guardar el paquete de contenido verificado | Versión activa y anterior del paquete |
-| **Widget del registro** | Extensión nativa, primero en Android; tecnología por decidir | Abrir el registro y decir si hoy ya se anotó (RF-50) | Solo «hoy ya se registró: sí o no» |
-| **Almacén compartido del widget** | Almacenamiento compartido entre la app y su extensión | Pasar al widget el estado de hoy | El mismo dato, sin síntomas, valores ni el nombre de la porfiria |
+| **App móvil** | Expo SDK 58, React Native 0.88, TypeScript | Las pantallas y su lógica, con MVVM por funcionalidades (ADR-002). Funciona sin conexión y lleva dentro el contenido clínico sintético (ADR-004) | Los de la persona |
+| **Almacén del registro** | Caché persistente del SDK de Firestore (React Native Firebase) | Ser la fuente de verdad y dejar escribir sin red (ADR-001) | Perfil, días, tratamientos y lesiones |
+| **Almacén clave-valor** | MMKV | Guardar lo que no se sincroniza | Borradores del alta y del día, avisos elegidos, colas de envío, la última configuración, la última luz y los ajustes |
+| **Archivos de la app** | Sistema de archivos del celular | Guardar archivos fuera de la galería | Fotos de la piel, el PDF de la tarjeta y el `.zip` de la exportación |
+| **Widget del registro** | Widget de Android (`react-native-android-widget`) | Decir si hoy ya se registró y abrir el registro (RF-50) | Solo «hoy se registró: sí o no» |
 
-### 3.2 Proyecto de los datos de las personas (Google Cloud)
-
-| Contenedor | Tecnología | Responsabilidad | Datos que maneja |
-|---|---|---|---|
-| **Base de datos del paciente** | Firestore `(default)`, edición Standard, en `southamerica-west1`, con reglas de seguridad | Guardar los datos de cada persona que activó la copia en la nube: el perfil en `patients/{uid}` y cada día en `patients/{uid}/days/{fecha}`; las reglas deciden quién lee y escribe qué | Datos de salud, cifrados en el servidor |
-| **Sitio del enlace** | Firebase Hosting | Publicar `/.well-known/assetlinks.json`, para que Android abra en la app el enlace para entrar, y una página de respaldo si se abre en el navegador | Ninguno |
-| **Almacén de fotos** | Cloud Storage, con reglas de seguridad | Guardar las fotos de la piel, solo con consentimiento | Fotos cifradas en el teléfono antes de subir |
-| **Servicio de datos del paciente** | Cloud Functions | Borrar la cuenta, cerrar el teléfono anterior e inscribir en eventos | Ninguno propio |
-| **Servicio de avisos y correo** | Cloud Run | Enviar la invitación de un evento, el aviso de borrado y el aviso silencioso de una corrección | Correo de la persona, solo para el envío |
-| **Intermediario de luz** | Función de Cloud Run | Consultar la luz del día sin dejar ver la IP del teléfono | Ubicación redondeada |
-| **Almacén de auditoría** | Por decidir | Registrar quién leyó o cambió qué | Accesos, sin contenido clínico |
-| **Almacén de telemetría** | BigQuery | Guardar eventos de uso anónimos de una lista cerrada | Eventos sin datos de salud |
-
-### 3.3 Proyecto del contenido clínico (Google Cloud) y su publicación
+### 3.2 Proyecto `porphyapp-latam` (Google Cloud, `southamerica-west1`)
 
 | Contenedor | Tecnología | Responsabilidad | Datos que maneja |
 |---|---|---|---|
-| **Paquete de contenido** | Cloud Storage | Servir al teléfono el contenido publicado, firmado | Tipos, país, textos y lista de fármacos |
-| **Vídeos** | Cloud Storage | Servir los vídeos aprobados | Vídeos y transcripciones |
-| **Herramienta de publicación del paquete** | Script del equipo técnico, fuera de la nube | Armar, firmar y subir el paquete y los vídeos aprobados, y pedir el aviso de una corrección | Textos aprobados por el comité y la copia autorizada de la Porphyria Drug List |
+| **Firestore** | Base `(default)`, edición Standard, con reglas de seguridad | Guardar los datos de quien activó la copia en la nube (`patients/{uid}`), las inscripciones (`event-signups`), las opiniones (`feedback`), la configuración (`app-config/current`) y las correcciones (`corrections`) (ADR-003) | Datos de salud, cifrados en reposo |
+| **Cloud Storage** | Bucket de Firebase, con reglas de seguridad | Guardar las fotos de la piel, solo con consentimiento (ADR-010) | Fotos cifradas en el celular antes de subir, en `photos/{uid}/` |
+| **Servicio de PorphyApp** | Cloud Run, Node 24, Express | La luz del día, borrar la cuenta y cerrar la sesión en otros celulares (ADR-008) | Ninguno propio; la luz de cada celda, 15 minutos en memoria |
+| **Firebase Hosting** | Sitio estático | Publicar la página del enlace de acceso, `/.well-known/assetlinks.json` y los vídeos de cada tipo (`/contenido/videos`) | Ninguno de la persona |
 
 ---
 
@@ -73,31 +60,27 @@ Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
 
 | Origen | Destino | Descripción | Protocolo |
 |---|---|---|---|
-| Aplicación móvil | Caché de Firestore | Lee y escribe al instante, sin esperar a la red | SDK de Firestore |
-| Caché de Firestore | Base de datos del paciente | Sincroniza directo cuando vuelve la red, solo con la copia en la nube activa | SDK de Firestore (HTTPS) |
-| Aplicación móvil | Sitio del enlace | Android comprueba en el sitio que el enlace para entrar es de la app | HTTPS (App Links) |
-| Aplicación móvil | Almacén local | Guarda borradores y la copia de la tarjeta | API de MMKV |
-| Aplicación móvil | Archivos del paquete | Guarda y lee el paquete verificado | Sistema de archivos |
-| Aplicación móvil | Almacén compartido del widget | Escribe si hoy ya se registró | API nativa |
-| Widget del registro | Almacén compartido del widget | Lee el estado de hoy | API nativa |
-| Aplicación móvil | Servicio de datos del paciente | Pide borrar la cuenta o cerrar el teléfono anterior | HTTPS |
-| Aplicación móvil | Almacén de fotos | Sube fotos cifradas, solo con consentimiento | HTTPS |
-| Aplicación móvil | Intermediario de luz | Pide la luz del día | HTTPS |
-| Aplicación móvil | Almacén de telemetría | Envía eventos anónimos | HTTPS |
-| Aplicación móvil | Servicio de identidad | Verifica la sesión | HTTPS |
-| Aplicación móvil | Paquete de contenido | Descarga el paquete y comprueba la firma | HTTPS |
-| Aplicación móvil | Vídeos | Reproduce los vídeos | HTTPS |
-| Aplicación móvil | Sistema operativo del teléfono | Usa la cámara, la llamada de emergencia y los avisos programados | API nativa |
-| Servicio de datos del paciente | Base de datos del paciente | Borra y caduca registros | Interno de Google Cloud |
-| Servicio de datos del paciente | Almacén de auditoría | Registra los accesos | Interno de Google Cloud |
-| Servicio de datos del paciente | Servicio de avisos y correo | Pide el correo de borrado | HTTPS |
-| Servicio de avisos y correo | Correo y calendario del paciente | Envía la invitación y el aviso de borrado | Correo |
-| Servicio de avisos y correo | Servicio de notificaciones | Envía el aviso silencioso de una corrección | FCM |
-| Servicio de notificaciones | Aplicación móvil | Entrega el aviso de una corrección | FCM |
-| Herramienta de publicación | Paquete de contenido | Publica el paquete firmado | Cloud Storage |
-| Herramienta de publicación | Vídeos | Sube los vídeos aprobados | Cloud Storage |
-| Herramienta de publicación | Servicio de avisos y correo | Pide el aviso de una corrección | HTTPS |
-| Porphyria Drug List | Herramienta de publicación | El equipo técnico incluye la copia autorizada | Importación |
+| Paciente | App móvil | Registra su día y sus tratamientos | — |
+| Personal sanitario | App móvil | Lee la tarjeta | — |
+| Equipo técnico | Expo Application Services | Publica versiones | Push a `main` |
+| Expo Application Services | App móvil | Entrega la APK y las actualizaciones | HTTPS |
+| Equipo técnico | Firestore | Escribe la configuración y las correcciones | Consola de Firebase |
+| App móvil | Almacén del registro | Lee y escribe al instante | SDK de Firestore |
+| App móvil | Almacén clave-valor | Guarda borradores y colas | API de MMKV |
+| App móvil | Archivos de la app | Guarda fotos y documentos | Sistema de archivos |
+| App móvil ↔ Widget del registro | — | La app actualiza el estado de hoy; el widget abre el registro | API nativa |
+| App móvil | Firestore | Con la copia en la nube, sincroniza al volver la red | SDK de Firestore (HTTPS) |
+| App móvil | Firestore | Envía inscripciones y opiniones; lee configuración y correcciones (ADR-009) | REST, HTTPS |
+| App móvil | Firebase Hosting | Reproduce los vídeos | HTTPS |
+| App móvil | Servicio de PorphyApp | Pide la luz, borrar la cuenta o cerrar otro celular | HTTPS, token de la sesión |
+| App móvil | Cloud Storage | Sube y baja fotos cifradas, solo con consentimiento | SDK de Storage |
+| App móvil | Servicio de identidad | Inicia sesión y renueva el token | SDK de Auth |
+| App móvil | porfiria.lat | Abre sus páginas, sin datos de la persona | HTTPS |
+| App móvil | Sistema operativo | Usa la cámara, el marcador, los avisos y compartir | API nativa |
+| Servicio de PorphyApp | Firestore | Cierra celulares y borra los datos | Admin SDK |
+| Servicio de PorphyApp | Cloud Storage | Borra las fotos | Admin SDK |
+| Servicio de PorphyApp | Servicio de identidad | Verifica el token y borra el usuario | Admin SDK |
+| Servicio de PorphyApp | Open-Meteo | Consulta la luz de la zona, sin la IP del celular | HTTPS |
 
 ---
 
@@ -105,13 +88,17 @@ Dónde se ejecuta cada contenedor está en [Despliegue previsto](Despliegue.md).
 
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
-| El teléfono es la fuente de verdad y, con la copia en la nube activa, sincroniza directo con Firestore (ADR-001) | Un servidor propio por el que pase cada escritura | En una emergencia no se puede depender de la red, y el registro tiene que guardarse al instante |
-| App con MVVM por funcionalidades e inyección de dependencias (ADR-002) | Pantallas que llaman al almacén por su cuenta | Solo `platform/` habla con los almacenes, y las reglas se prueban sin teléfono |
-| Dos proyectos de Google Cloud: personas y contenido (ADR-003) | Un solo proyecto con todo | Quien prepara el contenido no puede llegar a los datos de nadie |
-| El contenido viaja como un paquete firmado que publica el equipo técnico (ADR-004) | El teléfono lee el contenido en vivo, o se publica con cada versión de la app | Funciona sin conexión y una corrección llega sin pasar por las tiendas |
-| Cada fuente externa detrás de su propio adaptador (ADR-005) | Llamar a cada fuente desde la app | La fuente de luz puede cambiar y la lista de fármacos publica versiones nuevas |
+| El celular es la fuente de verdad y, con la copia en la nube activa, sincroniza directo con Firestore (ADR-001) | Un servidor propio por el que pase cada escritura | En una emergencia no se puede depender de la red, y el registro tiene que guardarse al instante |
+| App con MVVM por funcionalidades e inyección de dependencias (ADR-002) | Pantallas que llaman al almacén por su cuenta | Solo `platform/` habla con los almacenes, y las reglas se prueban sin celular |
+| Colecciones separadas con reglas propias en un solo proyecto (ADR-003) | Que la app pueda leer o cambiar lo que publica el equipo | Cada persona solo llega a lo suyo; los dos proyectos separados son de una versión posterior |
+| Contenido sintético dentro de la app (ADR-004) | Esperar al paquete firmado para tener contenido | El paquete descargable es de una versión posterior; el contenido ya tiene su forma |
+| Cada fuente externa detrás de su propio contrato (ADR-005) | Llamar a Open-Meteo desde el celular | El proveedor de luz no ve la IP del celular y se puede cambiar dentro del servicio |
 | Identidad delegada en Identity Platform (ADR-006) | Cuentas y contraseñas propias | La app no guarda contraseñas |
-| Configuración por país dentro del paquete (ADR-007) | Una versión de la app por país | Abrir un país sin tocar el código |
+| Configuración por país dentro del contenido (ADR-007) | Una versión de la app por país | Abrir un país sin tocar el código |
+| Un servicio propio en Cloud Run (ADR-008) | Cloud Functions, o que el celular borre su cuenta | Un celular perdido no debe poder borrar ni cerrar sesiones; el contenedor se prueba entero con Jest |
+| Lo que va a UPA y lo que publica el equipo, por REST (ADR-009) | Encender la red del SDK, o Firebase Remote Config | Sin la copia en la nube, nada de la persona debe subir por el SDK |
+| Fotos cifradas en el celular (ADR-010) | Subir las fotos sin cifrar | El servidor no ve su contenido |
+| EAS Update con `fingerprint` (ADR-011) | Una APK nueva por cada corrección | Las correcciones llegan sin instalar nada |
 
 ---
 
@@ -122,13 +109,12 @@ Qué dato sale de cada sitio, para qué y con qué autorización se ve en
 
 | Comunicación | Medida |
 |---|---|
-| Teléfono → base de datos del paciente | Reglas de Firestore: cada persona solo lee y escribe lo suyo, y un día debe tener la fecha de su id, `updatedAt` y `deviceId`; si dos teléfonos cambian el mismo día, gana la última escritura; todo viaja cifrado (RNF-02) |
-| Teléfono → almacén de fotos | Solo con el consentimiento registrado; las fotos se cifran antes de subir (RF-47) |
-| Teléfono → paquete de contenido | Solo lectura; la app comprueba la firma antes de usarlo |
-| Teléfono → intermediario de luz | La ubicación va redondeada y el proveedor nunca ve la IP del teléfono (RNF-05) |
-| Teléfono → telemetría | Solo eventos de una lista cerrada, sin datos de salud (RNF-05) |
+| Celular → Firestore (`patients/{uid}`) | Reglas de [`firestore.rules`](../../tecnologia/firebase/firestore.rules): cada persona solo lee y escribe lo suyo; un día debe tener la fecha de su id, `updatedAt`, `deviceId` y venir de un celular sin cerrar; si dos celulares cambian el mismo día, gana la última escritura. Sin la copia en la nube, la red del SDK queda apagada (RNF-02) |
+| Celular → Firestore (`event-signups`, `feedback`) | Solo se crean, una vez; la app no los vuelve a leer. La opinión no lleva uid, correo ni nombre (ADR-009) |
+| Celular → Firestore (`app-config`, `corrections`) | Solo lectura |
+| Celular → Cloud Storage | Reglas de [`storage.rules`](../../tecnologia/firebase/storage.rules): solo su dueño, solo `application/octet-stream` y hasta 10 MB; las fotos se cifran con AES-256-GCM antes de subir (ADR-010) |
+| Celular → Servicio de PorphyApp | Token de la sesión en `Authorization: Bearer`; sin token válido responde 401, y cada ruta actúa solo sobre la cuenta del token (ADR-008) |
+| Servicio de PorphyApp → Open-Meteo | Solo la celda de 0,1° (unos 10 km), sin la IP del celular ni el uid (RNF-05) |
 | App → widget | El widget solo recibe si hoy ya se registró, sin síntomas, valores ni el nombre de la porfiria (RF-50) |
-| Herramienta de publicación → proyecto del contenido | Solo tiene acceso al proyecto del contenido, nunca al de las personas (RNF-08) |
-| Proyecto de las personas ↔ proyecto del contenido | No comparten almacenes; solo cruza el pedido de un aviso de corrección, sin datos de nadie (RNF-08) |
 
 ---
