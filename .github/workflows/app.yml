@@ -34,8 +34,20 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Tipos, lint y tests
-        run: npm run verify
+      - name: Tipos y lint
+        run: npm run typecheck && npm run lint
+
+      # Los mismos tests de `npm run verify`, con el reporte de cobertura.
+      - name: Tests con cobertura
+        run: npm test -- --coverage
+
+      - name: Subir la cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-app
+          path: tecnologia/app/coverage/
+          if-no-files-found: ignore
 
       # Solo avisa: expo-doctor compara con las versiones que Expo recomienda hoy, así que un parche
       # publicado después de la última actualización lo haría fallar sin que el código haya cambiado.

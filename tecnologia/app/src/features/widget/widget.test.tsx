@@ -3,7 +3,7 @@ import { ServicesProvider } from '@/platform/services';
 import { createMemoryServices, type MemoryServices } from '@/platform/services.memory';
 import { useWidgetInside, useWidgetOutside } from './use-widget-sync';
 
-const NOW = Date.parse('2026-12-14T21:00:00-05:00');
+const NOW = Date.parse('2026-12-14T12:00:00-05:00');
 function Inside() {
   useWidgetInside();
   return null;

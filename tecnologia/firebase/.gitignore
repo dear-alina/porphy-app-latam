@@ -4,3 +4,6 @@ node_modules/
 
 # Third-party video, served from Hosting and kept out of the public repo.
 public/contenido/videos/
+
+# Reportes de cobertura
+coverage/

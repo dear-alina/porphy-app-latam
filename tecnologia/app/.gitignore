@@ -43,3 +43,6 @@ yarn-error.*
 # Firebase config: never versioned (public repo)
 google-services.json
 GoogleService-Info.plist
+
+# Reportes de cobertura
+coverage/

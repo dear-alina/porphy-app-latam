@@ -39,5 +39,14 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Tests de las reglas de Firestore y de Storage en el emulador
-        run: npm test
+      # El emulador guarda qué condiciones de las reglas se evaluaron; el reporte HTML se sube como artefacto.
+      - name: Tests de las reglas de Firestore y de Storage en el emulador, con cobertura
+        run: npm run test:coverage
+
+      - name: Subir la cobertura de las reglas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-reglas
+          path: tecnologia/firebase/coverage/
+          if-no-files-found: ignore
