@@ -157,8 +157,8 @@ siempre dentro de la app instalada.
 | Campo | Contenido |
 |---|---|
 | **ID** | RNF-14 |
-| **Descripción** | El sistema no debe perder nada de lo que la persona guardó, aunque se quede sin batería, cierre la app, cambie de celular o de huso horario. |
-| **Criterio de aceptación** | Lo guardado queda en el celular al instante, sin esperar a la red; lo que aún no se guardó se ve como «Sin guardar». La app distingue seis estados del día («Sin registrar», «Sin guardar», «Guardado en el celular», «Guardado en el celular · se sube con conexión», «Subido» y «No se pudo subir»), sin la copia en la nube nunca promete subir nada y nunca muestra como guardado algo que el servidor rechazó; guardar dos veces un día no lo duplica; si dos celulares cambian el mismo día, gana el último cambio; un viaje entre husos horarios no cambia la fecha de un registro. |
+| **Descripción** | El sistema no debe perder nada de lo que la persona escribió, aunque se interrumpa, se quede sin batería, cambie de celular o de huso horario. |
+| **Criterio de aceptación** | Una interrupción a mitad de un registro no borra lo escrito, porque el borrador del día se guarda en el celular mientras se escribe (`draft-store.ts`) y se ve como «Sin guardar»; lo guardado queda en el celular al instante, sin esperar a la red. La app distingue seis estados del día («Sin registrar», «Sin guardar», «Guardado en el celular», «Guardado en el celular · se sube con conexión», «Subido» y «No se pudo subir»), sin la copia en la nube nunca promete subir nada y nunca muestra como guardado algo que el servidor rechazó; guardar dos veces un día no lo duplica; si dos celulares cambian el mismo día, gana el último cambio; un viaje entre husos horarios no cambia la fecha de un registro. |
 
 #### RNF-15 · El espacio que ocupa
 

@@ -17,7 +17,7 @@ el servicio de PorphyApp y la configuración remota.
 En el **celular** están la app, el widget del registro y dos almacenes. La caché de Firestore no es una
 base de datos aparte: es la copia que el SDK de Firestore guarda dentro de la app, y es la fuente de
 verdad de los datos de la persona. La app guarda primero en ella, sin esperar a la red (ADR-001). El
-almacén clave-valor (MMKV) guarda el borrador del alta, los avisos elegidos y los ajustes. El contenido
+almacén clave-valor (MMKV) guarda los borradores del alta y del día, los avisos elegidos y los ajustes. El contenido
 clínico, sintético en esta versión, va dentro de la app (ADR-004). Los almacenes se detallan en el
 [nivel 2 del modelo C4](../04-modelo-c4/Nivel2-DiagramadeContenedores.md).
 
