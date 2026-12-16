@@ -46,14 +46,22 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
 - [`docs/02-arquitectura-software/`](docs/02-arquitectura-software/): cómo se organiza el sistema a grandes rasgos.
 - [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla, y la verificación de calidad.
 - [`docs/04-modelo-c4/`](docs/04-modelo-c4/): los diagramas de arquitectura, del más general al más detallado.
-- [`tecnologia/app/`](tecnologia/app/): el proyecto de la app, organizado con MVVM por funcionalidades. Ya tiene el acceso, el alta y el registro diario.
-- [`tecnologia/firebase/`](tecnologia/firebase/): las reglas de Firestore con sus pruebas en el emulador, y el sitio que abre el enlace de acceso por correo.
+- [`tecnologia/app/`](tecnologia/app/): la app Android, hecha con Expo y organizada con MVVM por
+  funcionalidades. Tiene el acceso con Google o con un enlace por correo, el alta, el registro diario con sus
+  lesiones de la piel, Cuidados con los tratamientos y sus avisos, la tarjeta de urgencias, la exportación del
+  registro, la luz del día, la consulta de fármacos, Mi porfiria con sus vídeos, la Comunidad, el Perfil con la
+  copia y las fotos en la nube, el widget y la actualización obligatoria. Funciona sin conexión.
+- [`tecnologia/firebase/`](tecnologia/firebase/): las reglas de Firestore y de Cloud Storage, con sus pruebas en
+  el emulador, y el sitio de Firebase Hosting con la página del enlace de acceso y los vídeos.
+- [`tecnologia/servicios/`](tecnologia/servicios/): el servicio de PorphyApp en Cloud Run, que da la luz del día,
+  borra la cuenta y cierra la sesión en otros celulares.
 - [`openspec/`](openspec/): las especificaciones vigentes de lo implementado y los cambios ya archivados.
-- [`.github/workflows/`](.github/workflows/): la verificación de la app y de las reglas en GitHub Actions.
-- [`.githooks/`](.githooks/): la misma verificación en local, antes de cada push.
+- [`.github/workflows/`](.github/workflows/): la verificación de la app, de las reglas y del servicio en GitHub
+  Actions, en cada push a `main`.
+- [`tecnologia/app/.eas/workflows/`](tecnologia/app/.eas/workflows/): el flujo de EAS que, en cada push a
+  `main`, publica una actualización por internet o compila una APK nueva si cambió el código nativo.
+- [`.githooks/`](.githooks/): la misma verificación en local, antes de cada push, solo de lo que se sube.
 - [`img/`](img/fuentes-svg/): los diagramas, con sus archivos editables en `img/fuentes-svg/`, y los logos.
-
-Las carpetas aparecen a medida que se escriben.
 
 ## Datos académicos
 
