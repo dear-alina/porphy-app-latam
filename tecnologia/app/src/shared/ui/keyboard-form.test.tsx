@@ -1,4 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import { readFileSync } from 'fs';
 import { useState } from 'react';
 import { KeyboardController } from 'react-native-keyboard-controller';
 import { createMemoryServices } from '@/platform/services.memory';
@@ -6,7 +7,7 @@ import { ServicesContext } from '@/platform/use-services';
 import { BirthDateField } from './birth-date-field';
 import { TextField } from './form';
 import { Dimensions } from 'react-native';
-import { Form, useAdvance, useForm } from './keyboard-form';
+import { Form, KEYBOARD_BAR_HEIGHT, useAdvance, useForm } from './keyboard-form';
 
 // The library's Jest double has no focus events: this one lets a test say where the focus is.
 let focusListener: ((e: { current: number; count: number }) => void) | null = null;
@@ -174,3 +175,10 @@ describe('the birth date in boxes', () => {
     expect(screen.getByLabelText('Fecha de nacimiento: día').props.accessibilityHint).toBe('Esa fecha no existe.');
   });
 });
+
+it('a sheet leaves free exactly the keyboard bar’s height, as the library draws it (decision 21)', () => {
+  // Read from the library's file: importing it needs the native module.
+  const source = readFileSync(require.resolve('react-native-keyboard-controller/lib/commonjs/components/KeyboardToolbar/constants.js'), 'utf8');
+  expect(source).toMatch(new RegExp(`KEYBOARD_TOOLBAR_HEIGHT = ${KEYBOARD_BAR_HEIGHT};`));
+});
+

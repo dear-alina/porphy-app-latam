@@ -171,6 +171,10 @@ function ToolbarButton({ children, onPress, disabled, testID, style }: PropsWith
 }
 
 // `offset`: how far the screen's bottom is above the window's (the tabs' bar), so the bar sits on the keyboard.
+// The bar's height as react-native-keyboard-controller draws it (KEYBOARD_TOOLBAR_HEIGHT): a sheet leaves exactly this
+// much free above the keyboard, so nothing of the screen behind shows between them.
+export const KEYBOARD_BAR_HEIGHT = 42;
+
 export function FormKeyboardBar({ offset = 0 }: { offset?: number }) {
   const { colors } = useTheme();
   const styles = useStyles();

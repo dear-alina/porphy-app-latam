@@ -223,7 +223,8 @@ export function Checkbox({ label, help, checked, onChange }: { label: string; he
 type ButtonKind = 'primary' | 'secondary' | 'text' | 'danger' | 'danger-text';
 
 // Material 3 buttons: filled (no shadow), outlined, text and a filled «danger» for what erases. 40 dp
-// visible and 48 dp of touch area; in a sheet's footer, 48 dp visible.
+// visible and 48 dp of touch area; in a sheet's footer, 48 dp visible; beside an outlined field, as tall as the field
+// (56 dp, decision 21).
 export function Button({
   title,
   onPress,
@@ -242,7 +243,7 @@ export function Button({
   // «end»: a text button at the end of a row ends its word where the row's values end; the touch area stays
   // 48 dp (decision 19 of v1-resto-de-pantallas).
   edge?: 'end';
-  size?: 'regular' | 'sheet';
+  size?: 'regular' | 'sheet' | 'field';
   icon?: ReactNode;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -257,10 +258,11 @@ export function Button({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={size === 'sheet' ? undefined : TOUCH_SLOP}
+      hitSlop={size === 'regular' ? TOUCH_SLOP : undefined}
       style={({ pressed }) => [
         styles.button,
         size === 'sheet' && styles.buttonSheet,
+        size === 'field' && styles.buttonField,
         kind === 'primary' && styles.primary,
         kind === 'primary' && pressed && styles.primaryPressed,
         kind === 'secondary' && styles.secondary,
@@ -293,7 +295,10 @@ export function StepHeader({ step, total, title, subtitle }: { step: number; tot
   const { type } = useTheme();
   return (
     <View style={styles.stepHeader}>
-      <StepBar step={step} total={total} />
+      <View style={styles.stepTop}>
+        <StepBar step={step} total={total} />
+        <Text importantForAccessibility="no" accessibilityElementsHidden style={type.caption}>{`Paso ${step} de ${total}`}</Text>
+      </View>
       <Text accessibilityRole="header" style={type.screenTitle}>
         {title}
       </Text>
@@ -366,6 +371,7 @@ const useStyles = makeStyles(({ colors }) => ({
   checkLabel: { fontFamily: fonts.bodySemi },
   button: { minHeight: sizes.button, borderRadius: radii.control, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 10 },
   buttonSheet: { minHeight: sizes.sheetButton },
+  buttonField: { minHeight: sizes.field },
   primary: { backgroundColor: colors.primary },
   primaryPressed: { backgroundColor: colors.primaryPressed },
   primaryText: { color: colors.onPrimary },
@@ -382,6 +388,7 @@ const useStyles = makeStyles(({ colors }) => ({
   stepBar: { flex: 1, height: 4, borderRadius: 4, backgroundColor: colors.lavender },
   stepBarOn: { backgroundColor: colors.primary },
   stepHeader: { gap: 8, marginBottom: 4 },
+  stepTop: { gap: 6, marginBottom: 8 }, // with the header's 8: 16 from «Paso 1 de 2» to the title (decision 21)
   footer: { paddingTop: 12, paddingBottom: 18, paddingHorizontal: sizes.screenPadding, gap: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant, backgroundColor: colors.surface },
   missing: { minHeight: sizes.touch, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   missingText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.text2, flexShrink: 1 },

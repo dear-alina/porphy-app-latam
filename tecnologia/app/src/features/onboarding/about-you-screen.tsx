@@ -140,6 +140,6 @@ const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.surface },
   // Nombres and Apellidos go together: 12 between them, not the 24 between sections (decision 28).
   nextName: { marginTop: space.field - space.section },
-  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop * 2 /* no «Volver» bar above: 32 */, paddingBottom: 24, gap: space.section },
+  content: { paddingHorizontal: sizes.screenPadding, paddingTop: space.screenTop, paddingBottom: 24, gap: space.section },
   field: { gap: space.aboveField }, // a question and its field or pills
 }));

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView, useKeyboardState } from 'react-native-keyboard-controller';
-import { FormKeyboardBar, FormScope } from './keyboard-form';
+import { FormKeyboardBar, FormScope, KEYBOARD_BAR_HEIGHT } from './keyboard-form';
 import { SurfaceContext } from './surface';
 import { fonts, makeStyles, radii, sizes, useTheme } from './theme';
 
@@ -79,7 +79,7 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   sheet: { maxHeight: '88%', backgroundColor: colors.surfaceContainerLow, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, paddingTop: 16, ...shadow.sheet },
-  aboveBar: { marginBottom: 48 }, // the bar's height
+  aboveBar: { marginBottom: KEYBOARD_BAR_HEIGHT }, // the bar's real height, not its buttons' 48
   grab: { width: 32, height: 4, borderRadius: 2, backgroundColor: colors.outline, alignSelf: 'center', marginBottom: 12, opacity: 0.6 },
   body: { paddingHorizontal: sizes.screenPadding, paddingBottom: 16, gap: 12 },
   head: { gap: 4, marginBottom: 4 }, // with the body's gap of 12: 16 to a first field (decision 28)

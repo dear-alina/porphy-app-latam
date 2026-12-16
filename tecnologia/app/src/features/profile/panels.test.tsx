@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import AppTabs from '@/app/(app)/_layout';
 import HomeRoute from '@/app/(app)/home';
 import ProfileRoute from '@/app/(app)/profile';
@@ -479,6 +479,8 @@ describe('Para urgencias', () => {
     // Under its group, read out by TalkBack.
     expect((screen.getByText('Añade al menos una alergia.').parent as { props: { accessibilityLiveRegion?: string } }).props.accessibilityLiveRegion).toBe('polite');
     await type('Añadir alergia', 'penicilina');
+    // As tall as the field beside it (56 dp, decision 21).
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Añadir' }).props.style)).toMatchObject({ minHeight: 56 });
     await press('Añadir');
     expect(screen.getByRole('button', { name: 'Quitar Penicilina' })).toBeTruthy();
     expect(screen.getByText('¿Tienes otra?')).toBeTruthy();

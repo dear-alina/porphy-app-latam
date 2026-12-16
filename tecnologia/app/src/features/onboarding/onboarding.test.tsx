@@ -90,6 +90,7 @@ describe('«Sobre ti»', () => {
     );
     expect(screen.getByText('Tu nombre y tu fecha de nacimiento salen en tu tarjeta de urgencias.')).toBeTruthy();
     expect(screen.getByLabelText('Paso 1 de 2')).toBeTruthy();
+    expect(screen.getByText('Paso 1 de 2', { includeHiddenElements: true })).toBeTruthy(); // seen under the bar (read once, by the bar), before the title (decision 21)
     expect(screen.getByText(/Entraste con paciente.sintetico@correo.pe/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
     expect(screen.getByText(/Falta: quién usará la app/)).toBeTruthy();
