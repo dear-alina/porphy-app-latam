@@ -8,8 +8,8 @@ En PorphyApp interesa sobre todo separar las reglas del diario, la pantalla y el
 ## Contexto
 
 PorphyApp es una app Expo (React Native) con TypeScript, organizada por funcionalidades. Cada una
-tiene pantalla, ViewModel, reglas y stores; solo `platform/` accede al teléfono y los servicios
-(ADR-002). El teléfono es la fuente de verdad, con Firestore y su caché persistente (ADR-001).
+tiene pantalla, ViewModel, reglas y stores; solo `platform/` accede al celular y los servicios
+(ADR-002). El celular es la fuente de verdad, con Firestore y su caché persistente (ADR-001).
 
 El registro diario sirve de referencia porque combina datos locales, contenido y reglas compartidas
 entre pantallas. Su organización está en el [diseño interno de módulos](diseño-interno-de-modulos.md).
@@ -27,17 +27,20 @@ y `local-db.firestore.ts` lo guarda. Cambiar el color solo afecta a `day-level`.
 
 Abierto/cerrado (O) permite añadir campos por contenido si la app ya entiende su formato (DA07).
 Lo hacen posible `log-layout.ts` y `content-source.ts`. También permite cambiar una fuente que
-respete las operaciones y respuestas acordadas (DA06). Un comportamiento nuevo puede exigir código;
-publicar el paquete firmado sigue pendiente.
+respete las operaciones y respuestas acordadas (DA06). Un comportamiento nuevo sí exige código.
 
 La sustitución de Liskov (L) pide que cambiar una implementación no altere lo que necesita quien
-la usa. `local-db.firestore.ts` y `local-db.memory.ts` comparten `LocalDb`, pero falta comparar
-sus resultados, datos pendientes, errores y cancelación de suscripciones mediante las mismas pruebas.
+la usa. `local-db.firestore.ts` y `local-db.memory.ts` comparten `LocalDb`, y el doble imita lo que
+importa de Firestore: las escrituras pendientes, la aceptación, el rechazo y la cancelación de
+suscripciones. Las pruebas no corren contra los dos con el mismo juego; lo que solo hace Firestore,
+como conservar los datos al reiniciar, se revisa en el celular.
 
 La segregación de interfaces (I) mantiene pequeñas esas operaciones. `local-db.ts` permite observar
-y escribir documentos; `key-value.ts`, guardar valores sueltos; `content-source.ts`, leer el paquete.
-El teléfono no ofrece operaciones para publicar contenido. Las reglas de seguridad y la firma
-protegen esa separación en el servidor (ADR-003, ADR-004).
+y escribir documentos; `key-value.ts`, guardar valores sueltos; `content-source.ts`, leer el contenido.
+El celular no ofrece operaciones para publicar contenido ni para escribir la configuración remota:
+`remote-config.ts` solo lee, y `team-db.ts` observa y crea, sin
+actualizar ni borrar. Las reglas de seguridad protegen esa
+separación en el servidor (ADR-003, ADR-009).
 
 La inversión de dependencias (D) permite que `use-daily-log.ts` y `day-store.ts` pidan operaciones
 sin conocer Firestore ni MMKV. `use-services.ts` declara lo que necesitan y `services.tsx` elige
@@ -51,7 +54,7 @@ recuperarse. Eso se comprueba con la [verificación de calidad](verificacion-de-
 Sin separar estas tareas, añadir un síntoma puede exigir cambiar la pantalla y publicar otra versión.
 Con campos compatibles, el diseño permite distribuirlo como contenido.
 
-Sin poder sustituir servicios, probar el diario exigiría un teléfono, Firebase y una cuenta.
+Sin poder sustituir servicios, probar el diario exigiría un celular, Firebase y una cuenta.
 Los dobles permiten probar el ViewModel con los once perfiles ficticios. Compartir `day-level.ts`
 también evita repetir el cálculo del color entre la semana y el calendario.
 
@@ -63,7 +66,7 @@ sin reescribir la funcionalidad si el nuevo proveedor mantiene lo que esta neces
 ## Relación con MVVM y los patrones
 
 MVVM separa pantalla, ViewModel, reglas, store y adaptador. Adapter y Repository ayudan a cambiar
-servicios y mantener el contenido como datos; falta probar que los adaptadores se comportan igual.
+servicios y mantener el contenido como datos.
 Cada almacén ofrece un contrato pequeño. React Context entrega al ViewModel los servicios elegidos,
 lo que permite usar implementaciones reales o dobles sin que el ViewModel tenga que crearlos.
 

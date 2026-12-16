@@ -3,12 +3,10 @@
 ## Objetivo
 
 Estos patrones organizan cómo PorphyApp muestra, guarda y actualiza los datos.
-Las proyecciones y `light-source.proxy.ts` están previstos; sus archivos aún no existen
-en el código revisado.
 
 ## Contexto
 
-La app usa MVVM por funcionalidades y guarda primero en el teléfono para funcionar sin conexión
+La app usa MVVM por funcionalidades y guarda primero en el celular para funcionar sin conexión
 (ADR-001, ADR-002). Los patrones desarrollan los componentes del nivel 3 del modelo C4.
 Se conservan sus nombres y fuentes para explicar cómo se adaptan a React.
 
@@ -19,27 +17,30 @@ el hook mantiene el estado y las acciones del diario. La pantalla calcula su pre
 pero no las reglas del registro.
 
 Repository evita que el ViewModel conozca Firestore y sus rutas. `day-store.ts` ofrece operaciones
-sobre `LocalDb`; `draft-store.ts` guarda el borrador con `KeyValue`, sin necesitar un repositorio
-genérico.
+sobre `LocalDb`; `draft-store.ts` guarda el borrador del día con `KeyValue` mientras se escribe, sin
+necesitar un repositorio genérico.
 
 Adapter convierte las operaciones de la app al formato de cada servicio (ADR-005).
 En `platform/`, `local-db.firestore.ts` conecta Firestore y `key-value.mmkv.ts` conecta MMKV.
-Se prevé `light-source.proxy.ts` para la luz. La Porphyria Drug List se adapta en la herramienta
-de publicación y llega dentro del paquete de contenido.
+`light-source.http.ts` pide la luz al servicio de PorphyApp, y dentro del servicio
+`light/open-meteo.ts` adapta la respuesta de Open-Meteo. La Porphyria Drug List llega dentro del
+contenido.
 
 Observer permite recibir los cambios del registro sin consultarlo continuamente.
 `local-db.firestore.ts` usa `onSnapshot` y ofrece un `observe…` que permite dejar de recibirlos.
-`use-daily-log.ts` recibe así cambios locales, del servidor o de otro teléfono.
+`use-daily-log.ts` recibe así cambios locales, del servidor o de otro celular.
 
-La proyección (*materialized view*) preparará una copia para abrir la tarjeta sin esperar y para
-el widget, que no puede leer Firestore. `card-projection.ts` y `widget-projection.ts` observarán
-los datos desde la raíz de la app y guardarán esa copia en MMKV o en el almacén del widget.
+La vista materializada (*materialized view*) prepara una copia para el widget, que no puede leer
+Firestore. `useWidgetInside()`, montado en la raíz de la app (`app/_layout.tsx`), observa la sesión y
+los días registrados y guarda el estado del widget en `KeyValue`, donde lo lee la tarea del widget de
+Android (`widget-bridge.android.tsx`). La tarjeta de urgencias no necesita copia: se arma con una
+función pura (`card-rows.ts`) sobre los datos que ya están en el celular.
 
 La inyección de dependencias entrega al ViewModel los servicios que necesita.
 `services.tsx` los crea una vez y React Context los hace accesibles mediante `useServices()`,
 declarado en `use-services.ts`. No necesita otra librería.
 
-El doble de prueba (*fake*) sustituye un servicio para probar sin teléfono, Firebase ni datos reales.
+El doble de prueba (*fake*) sustituye un servicio para probar sin celular, Firebase ni datos reales.
 `local-db.memory.ts` y `key-value.memory.ts` permiten probar los once perfiles; `goOnline()`
 simula la vuelta de la red y `rejectNext()`, un rechazo del servidor.
 
@@ -47,14 +48,14 @@ simula la vuelta de la red y `rejectNext()`, un rechazo del servidor.
 
 Al guardar, el ViewModel llama a `save(día)`. El store lo convierte en el documento
 `patients/{uid}/days/{fecha}`, con su fecha de cambio, y el adaptador llama a Firestore.
-El mismo patrón permite convertir una consulta de luz en una llamada a la función de UPA.
+El mismo patrón convierte una consulta de luz en `GET /v1/luz` al servicio de PorphyApp.
 
 El ViewModel se suscribe al día y recibe los cambios: primero los locales y después su confirmación.
 Al cambiar el estado del hook, React actualiza la pantalla; las acciones de la persona llaman a
 sus comandos. Así se aplica Presentation Model [6].
 
-Cuando existan las proyecciones, un cambio de perfil, registro o tratamientos recalculará la tarjeta,
-tanto si se hizo en el teléfono como si llegó de otro.
+Un cambio de perfil, de registro o de tratamientos vuelve a armar la tarjeta y a refrescar el
+widget, tanto si se hizo en el celular como si llegó de otro.
 
 `useServices()` entrega Firestore y MMKV en la app y los dobles en las pruebas. Estos simulan
 desconexión, reconexión y rechazo, pero no toda la conducta de Firestore ni el guardado al reiniciar.
