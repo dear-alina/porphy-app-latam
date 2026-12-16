@@ -6,9 +6,10 @@ puede leer y escribir sus datos; todo lo demás se rechaza. Las reglas viven en 
 ## Requirements
 
 ### Requirement: Solo la persona dueña accede a sus datos
-El servidor SHALL permitir leer y escribir `patients/{uid}` y los documentos debajo de él (sus días) solo a la sesión
-cuyo uid es `{uid}`. SHALL rechazar a cualquier otra sesión y a quien no tiene sesión. Todo documento fuera de
-`patients/{uid}` SHALL rechazarse.
+El servidor SHALL permitir leer y escribir `patients/{uid}` y los documentos debajo de él (sus días, tratamientos, tomas
+y avisos) solo a la sesión cuyo uid es `{uid}`. SHALL rechazar a cualquier otra sesión y a quien no tiene sesión. Fuera
+de `patients/{uid}`, SHALL aceptar solo lo que dice el requisito «Colecciones fuera de la persona»; todo otro documento
+SHALL rechazarse.
 
 #### Scenario: Lee y escribe lo suyo
 - **GIVEN** la sesión de la paciente A
@@ -26,7 +27,7 @@ cuyo uid es `{uid}`. SHALL rechazar a cualquier otra sesión y a quien no tiene 
 
 #### Scenario: Fuera de patients
 - **GIVEN** cualquier sesión
-- **WHEN** intenta leer o escribir un documento fuera de `patients/{uid}`
+- **WHEN** intenta leer o escribir un documento fuera de `patients/{uid}` que no es de una colección permitida
 - **THEN** el servidor rechaza la operación
 
 ### Requirement: Forma mínima de un día
@@ -80,3 +81,31 @@ las de Firestore.
 #### Scenario: Un archivo demasiado grande
 - **WHEN** la sesión de A sube un archivo de 20 MB a `photos/A/`
 - **THEN** Cloud Storage lo rechaza
+
+### Requirement: Colecciones fuera de la persona
+El servidor SHALL aceptar, solo con sesión:
+- `event-signups/{id}`: crear, si `uid` es el de la sesión y trae `eventId`, `givenNames`, `familyNames`, `email` y
+  `signedUpAt` (número), y `type` solo si es texto; nunca leer, cambiar ni borrar desde la app;
+- `feedback/{id}`: crear, con `chips` (lista de hasta 4), `text` (hasta 1000 caracteres), `sentAt` (número) y `type` u
+  `family` opcionales, y sin ningún campo `uid`, `email` ni nombre; nunca leer, cambiar ni borrar desde la app;
+- `app-config/{doc}` y `corrections/{id}`: solo leer.
+
+#### Scenario: Se apunta con otro uid
+- **GIVEN** la sesión de la paciente A
+- **WHEN** crea en `event-signups` un documento con `uid` B
+- **THEN** el servidor rechaza la escritura
+
+#### Scenario: Lee las inscripciones
+- **GIVEN** cualquier sesión
+- **WHEN** intenta leer `event-signups`
+- **THEN** el servidor rechaza la lectura
+
+#### Scenario: Opinión con el uid
+- **GIVEN** la sesión de la paciente A
+- **WHEN** crea en `feedback` un documento con el campo `uid`
+- **THEN** el servidor rechaza la escritura
+
+#### Scenario: Escribe la configuración
+- **GIVEN** cualquier sesión
+- **WHEN** intenta escribir `app-config/current` o `corrections/c1`
+- **THEN** el servidor rechaza la escritura, y su lectura se acepta

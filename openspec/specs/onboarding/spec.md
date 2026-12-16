@@ -65,7 +65,9 @@ El sistema SHALL pedir como obligatorios nombres, apellidos, fecha de nacimiento
 «Masculino», en dos píldoras del mismo ancho) y los dos primeros niveles de la división territorial del país. En Perú, la
 división SHALL ser departamento y provincia (obligatorios) y distrito (opcional, decisión de Alina del 03-12), con listas
 encadenadas tomadas del catálogo oficial de ubigeo. La edad mínima SHALL salir de la configuración del país (18 en Perú).
-Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los nombres compuestos.
+Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los nombres compuestos. La fecha de nacimiento
+SHALL escribirse en las casillas «Día», «Mes» y «Año», sin diálogo (spec `appearance`). El paso SHALL rellenarse de
+corrido, sin volver atrás (requisito «Rellenar sin volver atrás» de `appearance`).
 
 #### Scenario: Distrito opcional
 - **GIVEN** la persona eligió departamento y provincia y no eligió distrito
@@ -95,14 +97,20 @@ Los nombres y los apellidos SHALL ir cada uno en su fila, para que quepan los no
 - **WHEN** se muestra el paso «Sobre ti»
 - **THEN** una línea dice «Tu nombre y tu fecha de nacimiento salen en tu tarjeta de urgencias.»
 
+#### Scenario: De corrido hasta la fecha
+- **GIVEN** la persona escribe sus nombres
+- **WHEN** toca «Siguiente» dos veces y escribe 14, 03 y 1996
+- **THEN** pasa por «Apellidos» y llega a «Día», y la fecha se completa sin cerrar el teclado ni abrir un diálogo
+
 ### Requirement: La porfiria o la familia sin diagnóstico
 El sistema SHALL preguntar «¿Tienes un diagnóstico?». Con «Sí» SHALL pedir el tipo (de los nueve, agrupados en
-«Agudas (hepáticas)» y «Cutáneas»), el año del diagnóstico o «No lo recuerdo», y cómo se confirmó (bioquímica, genética o
-ambas). Con «Todavía no» SHALL pedir la familia: «Aguda (hepática)» o «Cutánea». La app SHALL adaptarse al tipo o a la
-familia elegida sin afirmar un diagnóstico (RF-02, RF-03).
+«Agudas (hepáticas)» y «Cutáneas»), el año del diagnóstico o «No recuerdo», y cómo se confirmó (bioquímica, genética o
+ambas). El campo del año y la píldora «No recuerdo» SHALL ir en la misma fila, y el texto de la píldora SHALL caber en
+una línea. Con «Todavía no» SHALL pedir la familia: «Aguda (hepática)» o «Cutánea». La app SHALL adaptarse al tipo o a
+la familia elegida sin afirmar un diagnóstico (RF-02, RF-03).
 
 #### Scenario: Con diagnóstico
-- **WHEN** la persona elige «Sí», «AIP», «No lo recuerdo» y «Bioquímica»
+- **WHEN** la persona elige «Sí», «AIP», «No recuerdo» y «Bioquímica»
 - **THEN** «Continuar» se activa y el perfil queda con el tipo AIP, sin año y confirmado por prueba bioquímica
 
 #### Scenario: Sin diagnóstico

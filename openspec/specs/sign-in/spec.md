@@ -7,7 +7,7 @@ sin códigos ni contraseñas (RF-01, RC03, ADR-006), y que la app solo muestre s
 
 ### Requirement: Pantalla de acceso con el aspecto del prototipo
 El sistema SHALL mostrar la pantalla de acceso con el orden y la estética de la pantalla `auth` del prototipo:
-- arriba, Porphy (la mascota), «PorphyApp», «de UPA Latinoamérica» y el subtítulo;
+- arriba, Porphy (la mascota), «PorphyApp», «de Porfirias Unidas Latinoamérica» y el subtítulo;
 - después, el campo «Correo electrónico», con la ayuda «Te enviaremos un enlace para acceder a tu cuenta.» y
   «Enviarme el enlace». El nombre accesible del campo SHALL ser el mismo texto visible, «Correo electrónico»;
 - luego, el divisor «o continúa con» y «Continuar con Google», un botón blanco con borde y la «G» de Google;
