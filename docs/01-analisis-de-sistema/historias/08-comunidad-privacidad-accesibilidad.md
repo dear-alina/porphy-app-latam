@@ -17,9 +17,9 @@ Una dejó claro que ya tienen sus grupos de mensajería y que la app no es el si
 invitación en su calendario, y una forma de opinar sobre la app. Los mensajes de UPA a grupos de
 pacientes son de una versión posterior.
 
-## HU26 · Mis datos, en mi teléfono
+## HU26 · Mis datos, en mi celular
 
-Como paciente, quiero que mis datos más íntimos se queden en mi teléfono y bajo mi control, para
+Como paciente, quiero que mis datos más íntimos se queden en mi celular y bajo mi control, para
 confiar en la app.
 
 **Lo que contaron.** Una paciente con AIP dejó una app de seguimiento del ciclo por miedo a que otros
@@ -36,7 +36,7 @@ Como paciente con las manos afectadas o con niebla mental, quiero una app con po
 grandes, para poder usarla en un mal día.
 
 **Lo que contaron.** Pacientes con HEP y CEP tienen las manos tan afectadas que les cuesta usar el
-teléfono (ficha 60). Con la niebla mental, cada paso de más cuenta (ficha 84). Una paciente pidió un
+celular (ficha 60). Con la niebla mental, cada paso de más cuenta (ficha 84). Una paciente pidió un
 modo oscuro, más suave para la vista (ficha 56).
 
 **Qué cubre la primera versión.** Botones grandes en las emergencias y en el registro, respeto por el

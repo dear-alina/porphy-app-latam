@@ -109,7 +109,7 @@ El contenido clínico de esta versión es sintético: tiene la forma del conteni
 clínico. Va dentro de la app.
 
 Quedan para una versión posterior: el acceso con Apple y la app para iPhone, el contenido clínico
-aprobado por el comité en un paquete firmado que la app descarga, la tarjeta visible con el teléfono
+aprobado por el comité en un paquete firmado que la app descarga, la tarjeta visible con el celular
 bloqueado, la vista de los propios patrones, el registro de los análisis de laboratorio, el perfil
 gestionado por un cuidador, la conexión con hospitales, la participación en investigación y los
 mensajes entre pacientes.

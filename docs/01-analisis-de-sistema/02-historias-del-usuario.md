@@ -27,5 +27,5 @@
 | HU23 | Como paciente con porfiria aguda, quiero consultar si un medicamento es seguro sin salir de la app, porque con la niebla mental no quiero ir de un sitio a otro. | Seguridad de medicamentos | Primera versión |
 | HU24 | Como paciente, quiero enviar mi registro a mi médico de forma sencilla, para no tener que contárselo todo de memoria. | Compartir con el médico | Primera versión, en parte |
 | HU25 | Como paciente, quiero un calendario de los encuentros de la comunidad y noticias de UPA para mi tipo, sin un foro más dentro de la app. | Comunidad | Primera versión, en parte |
-| HU26 | Como paciente, quiero que mis datos más íntimos se queden en mi teléfono y bajo mi control, para confiar en la app. | Privacidad de mis datos | Primera versión |
+| HU26 | Como paciente, quiero que mis datos más íntimos se queden en mi celular y bajo mi control, para confiar en la app. | Privacidad de mis datos | Primera versión |
 | HU27 | Como paciente con las manos afectadas o con niebla mental, quiero una app con pocos pasos y botones grandes, para poder usarla en un mal día. | Facilidad de uso | Primera versión, en parte |
