@@ -97,7 +97,7 @@ Para que no se anoten tomas de más por error, uno «Según necesidad» SHALL re
 al día según su vía o su clase: inyección (por la vena, en el músculo o bajo la piel), 4 horas y 2 al día;
 «Procedimiento», 1 al día; por boca, 1 hora y 6 al día; en la piel, 1 hora y 8 al día; inhalada, 15 minutos y 12 al día;
 otra vía o «No sé», 30 minutos y 8 al día. Al llegar al límite, «Tomé otra dosis» SHALL deshabilitarse y decir por qué,
-sin recomendar nada: «Ya anotaste 2 hoy.» o «La siguiente se puede anotar desde las 13:28.». «Cambiar» la hora SHALL NOT
+sin recomendar nada: «Ya anotaste 2 hoy.» o «La siguiente se puede anotar desde las 1:28 p. m.». «Cambiar» la hora SHALL NOT
 dejar dos tomas dentro de ese tiempo.
 
 #### Scenario: Responde una toma
@@ -113,7 +113,7 @@ dejar dos tomas dentro de ese tiempo.
 #### Scenario: Límite de una inyección
 - **GIVEN** «Diclofenaco», según necesidad, en el músculo, con una toma hoy a las 9:28
 - **WHEN** vuelve a la tarjeta a las 9:30
-- **THEN** «Tomé otra dosis» está deshabilitado y dice «La siguiente se puede anotar desde las 13:28.»
+- **THEN** «Tomé otra dosis» está deshabilitado y dice «La siguiente se puede anotar desde las 1:28 p. m.»
 
 #### Scenario: Procedimiento
 - **GIVEN** «Flebotomía», clase «Procedimiento»

@@ -385,8 +385,16 @@
     - **Rótulo fijo con ejemplo:** un campo con `placeholder` deja su rótulo arriba desde el inicio (Material 3).
     - **Tras probar la APK (15-12, noche):**
       - la hoja deja libre el alto real de la barra del teclado (42 dp, `KEYBOARD_TOOLBAR_HEIGHT` de la librería), no 48;
-      - un botón junto a un campo mide 56 dp (`Button size="field"`);
+      - un botón junto a un campo mide 56 dp. «Añadir» de la alergia es la píldora punteada (`AddPill size="field"`), como
+        «+ Añadir otra alergia» y «+ Añadir una cirugía». Alina la eligió el 16-12 en el lienzo «Botones de Añadir en
+        PorphyApp», entre los siete estilos de añadir que tiene la app;
       - el alta separa la barra de pasos del título con «Paso 1 de 2» y 16 dp, y el espacio de arriba vuelve a 16.
+    - **16-12:** la barra de pestañas usa los cuatro íconos del prototipo como SVG en `assets/tabs/`, dibujados con
+      `expo-image` y `tintColor` (no hay `react-native-svg`); «App y cuenta» abre al entrar a Perfil; la hora va en 12 h
+      (`clockLabel` en `shared/domain/clock-time.ts`; se guarda en HH:mm como antes); y el widget se descubre de tres
+      formas (spec `log-widget`, «La persona sabe que existe»), que Alina eligió en el lienzo «Cómo descubrir el widget
+      de Porphy» con sus textos. `WidgetBridge` suma `supported()`, `isPlaced()` y `pin()` (`requestPinWidget` y
+      `getWidgetInfo` de la librería, que ya está en la APK: sale por internet).
 
 ## Risks / Trade-offs
 

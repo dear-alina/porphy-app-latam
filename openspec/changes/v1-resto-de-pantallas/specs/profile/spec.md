@@ -9,8 +9,8 @@ completo en negrita y, debajo, en una línea, la edad, el sexo (si lo eligió) y
 Lima»), con «Editar».
 
 Los otros tres SHALL ser un acordeón: cada uno plegado muestra su título y un resumen de una línea, y se abre al tocarlo.
-Solo uno SHALL estar abierto a la vez: abrir otro cierra el que estaba abierto. Al entrar a «Perfil», los tres SHALL
-estar plegados. El resumen SHALL NOT mostrar nombres de alergias, de contactos ni del especialista, solo cuántos hay:
+Solo uno SHALL estar abierto a la vez: abrir otro cierra el que estaba abierto. Al entrar a «Perfil», «App y cuenta»
+SHALL estar abierto y los otros dos plegados (salvo cuando se llega desde la tarjeta a editar «Mi salud»). El resumen SHALL NOT mostrar nombres de alergias, de contactos ni del especialista, solo cuántos hay:
 - «Mi salud»: el tipo o la familia, cómo se confirmó, el año y cuántas otras enfermedades («VP · Bioquímica · 2005 · 2
   enfermedades»);
 - «Para urgencias»: el grupo sanguíneo, cuántas alergias y cuántos contactos («O+ · Sin alergias · 1 contacto»);

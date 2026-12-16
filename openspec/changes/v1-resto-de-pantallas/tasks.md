@@ -275,3 +275,11 @@
 - [x] 13.12 Pegar la barra «Listo» al pie de las hojas: la hoja deja libres 42 dp, el alto real de la barra.
 - [x] 13.13 Poner «Paso 1 de 2» bajo la barra de pasos del alta, con 16 dp hasta el título, y devolver a 16 el espacio
   de arriba.
+- [x] 13.14 Dar a «Añadir» de la alergia el estilo de la píldora punteada «+ Añadir» (`AddPill size="field"`, 56 dp,
+  deshabilitada sin texto).
+- [x] 13.15 Usar en la barra de pestañas los íconos del prototipo y el mismo aire arriba que abajo.
+- [x] 13.16 Abrir «App y cuenta» al entrar a Perfil.
+- [x] 13.17 Escribir la hora de 1 a 12 con «a. m.»/«p. m.» y mostrarla así en toda la app.
+- [x] 13.18 Invitar a poner el widget en el Inicio (una vez), en Perfil («Porphy en tu pantalla») y al guardar el primer
+  día. Verificar con el escenario «Lo descubre en el Inicio».
+

@@ -24,6 +24,27 @@ solo «PorphyApp» y «Entrar».
 - **WHEN** pasa la medianoche
 - **THEN** el widget dice «Registrar hoy»
 
+### Requirement: La persona sabe que existe
+La app SHALL invitar a poner el widget, siempre para registrar el día con un toque, solo en Android y solo si la
+configuración no lo apaga:
+- **en el Inicio, una vez:** tras el primer ingreso con perfil, una tarjeta bajo el escenario con el widget en miniatura,
+  «Porphy en tu pantalla», «Registra tu día con un toque, sin abrir la app.», «Añadir a mi pantalla» y «Ahora no». «Ahora
+  no» o ponerlo la quitan para siempre;
+- **en Perfil › App y cuenta:** la fila «Widget de Porphy», que abre «Porphy en tu pantalla», como la pantalla 38 del
+  prototipo: una pantalla de celular simulada con los dos tamaños, «Tócalo y se abre la pantalla de registro del día.
+  Muestra la cantidad de días registrados.», «Añadir a mi pantalla» y «También: mantén presionada la pantalla de inicio
+  › Widgets › PorphyApp.»;
+- **al guardar el primer día:** en la hoja que lo celebra, «¿Mañana con un toque?» con «Pon a Porphy en tu pantalla y
+  registra tu día sin ingresar la app.» y «Añadir a mi pantalla».
+
+«Añadir a mi pantalla» SHALL abrir el aviso de Android que pone el widget. Si el widget ya está puesto, ni la tarjeta del
+Inicio ni el bloque de la hoja SHALL aparecer.
+
+#### Scenario: Lo descubre en el Inicio
+- **GIVEN** una persona que entra por primera vez con su perfil, sin el widget
+- **WHEN** abre el Inicio
+- **THEN** ve «Porphy en tu pantalla» y, al tocar «Ahora no», ya no lo vuelve a ver
+
 ### Requirement: Abre el registro
 Al tocar el widget, SHALL abrirse la app en el registro de hoy; sin sesión, en el acceso.
 
