@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -12,7 +13,8 @@ const ER_FILL = '#9C172D';
 
 // The prototype's home (renderHomeV2): the greeting, the indigo «Hoy» card with its fact and Porphy's stage, the
 // emergency card's own row — first and filled in after a crisis — and the quick access below.
-export function HomeScreen() {
+// `invite`: the widget's invitation, which the route brings (spec log-widget).
+export function HomeScreen({ invite }: { invite?: ReactNode }) {
   const styles = useStyles();
   const { colors, type, scheme } = useTheme();
   const vm = useHome(scheme === 'dark');
@@ -74,6 +76,8 @@ export function HomeScreen() {
             onPress={(action) => (action === 'log' ? router.navigate('/log') : action === 'undo' ? vm.undo() : vm.noSymptoms())}
           />
         </View>
+
+        {invite}
 
         {!vm.crisis && <EmergencyRow crisis={null} onPress={openCard} />}
 

@@ -1,7 +1,6 @@
 import { birthDateError, parseBirthDate, typedBirthDate } from '@/shared/domain/birth-date';
 import { parseTime } from '@/shared/domain/clock-time';
 import type { DoseUnit, EveryUnit, Route, Schedule, Treatment, TreatmentInput, TreatmentKind, TreatmentStatus } from './treatment';
-import { shownTime } from './treatment';
 
 // «Añadir tratamiento» as it is being filled in (the prototype's sheet), and the rule that turns it into a treatment.
 export type When = 'regular' | 'as-needed' | 'ongoing';
@@ -78,14 +77,14 @@ export function draftOf(t: Treatment, today: string): TreatmentDraft {
     case 'ongoing':
       return { ...base, when: s.mode, remind: true };
     case 'times':
-      return { ...base, when: 'regular', plan: 'times', times: s.times.map(shownTime) };
+      return { ...base, when: 'regular', plan: 'times', times: s.times };
     case 'days':
-      return { ...base, when: 'regular', plan: 'days', weekdays: s.weekdays, times: s.times.map(shownTime) };
+      return { ...base, when: 'regular', plan: 'days', weekdays: s.weekdays, times: s.times };
     case 'course':
-      return { ...base, when: 'regular', plan: 'course', from: typedBirthDate(s.from), to: typedBirthDate(s.to), times: s.times.map(shownTime) };
+      return { ...base, when: 'regular', plan: 'course', from: typedBirthDate(s.from), to: typedBirthDate(s.to), times: s.times };
     case 'every': {
       const [date, time] = s.lastTime.split('T');
-      return { ...base, when: 'regular', plan: 'every', every: String(s.every), everyUnit: s.unit, lastDate: typedBirthDate(date), lastHour: shownTime(time) };
+      return { ...base, when: 'regular', plan: 'every', every: String(s.every), everyUnit: s.unit, lastDate: typedBirthDate(date), lastHour: time };
     }
   }
 }

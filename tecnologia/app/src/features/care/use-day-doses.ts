@@ -36,6 +36,7 @@ export type FreeDose = {
   readonly noted: readonly {
     readonly id: string;
     readonly time: string;
+    readonly at: string; // HH:mm, to change it
     readonly setTime: (time: string) => void;
     readonly timeError: (time: string) => string | null; // the new time would break the limit
     readonly remove: () => void;
@@ -77,7 +78,7 @@ export function useDayDoses(date?: string, shared?: TreatmentsModel) {
   // by route keeps from noting more by mistake (decision 21).
   const nowTime = momentOf(new Date(clock.now())).time;
   const why = (block: FreeBlock | null) =>
-    !block ? null : block.reason === 'day' ? `Ya anotaste ${block.count} ${isToday ? 'hoy' : 'ese día'}.` : `La siguiente se puede anotar desde las ${shownTime(block.from)}.`;
+    !block ? null : block.reason === 'day' ? `Ya anotaste ${block.count} ${isToday ? 'hoy' : 'ese día'}.` : `La siguiente se puede anotar desde las ${shownTime(block.from)}`;
   const freeOf = (treatment: Treatment, noted: readonly Dose[]): FreeDose => {
     const limit = freeDoseLimit(treatment);
     const blocked = freeDoseBlock(
@@ -112,6 +113,7 @@ export function useDayDoses(date?: string, shared?: TreatmentsModel) {
         return {
           id: d.id,
           time: shownTime(d.time),
+          at: d.time,
           setTime: (time) => {
             if (!timeError(time)) store.setDose(treatment.id, { ...d, time });
           },

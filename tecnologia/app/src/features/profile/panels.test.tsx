@@ -53,7 +53,11 @@ async function openProfile(services: MemoryServices, fold?: 'Mi salud' | 'Para u
   if (fold) await unfold(fold);
 }
 
-const unfold = async (title: string) => act(async () => fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${title}\\. `) })));
+// «App y cuenta» is already open on entering (decision 21): unfolding it again would fold it.
+const unfold = async (title: string) => {
+  const row = screen.getByRole('button', { name: new RegExp(`^${title}\\. `) });
+  if (!row.props.accessibilityState?.expanded) await act(async () => fireEvent.press(row));
+};
 
 function saved(services: MemoryServices): PatientProfile {
   let profile: PatientProfile | null = null;
@@ -80,7 +84,8 @@ describe('Cuatro paneles en orden', () => {
     const buttons = screen.getAllByRole('button');
     const order = ['Mi salud', 'Para urgencias', 'App y cuenta'].map((t) => buttons.indexOf(fold(t)));
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    for (const t of ['Mi salud', 'Para urgencias', 'App y cuenta']) expect(fold(t).props.accessibilityState.expanded).toBe(false);
+    for (const t of ['Mi salud', 'Para urgencias']) expect(fold(t).props.accessibilityState.expanded).toBe(false);
+    expect(fold('App y cuenta').props.accessibilityState.expanded).toBe(true); // open on every visit (decision 21)
     expect(fold('Mi salud').props.accessibilityLabel).toBe('Mi salud. PCT · Bioquímica · 2019');
     expect(fold('Para urgencias').props.accessibilityLabel).toMatch(/^Para urgencias\. Sin añadir/);
     expect(fold('App y cuenta').props.accessibilityLabel).toMatch(/^App y cuenta\. Sistema · Copia (encendida|apagada)$/);
@@ -479,8 +484,8 @@ describe('Para urgencias', () => {
     // Under its group, read out by TalkBack.
     expect((screen.getByText('Añade al menos una alergia.').parent as { props: { accessibilityLiveRegion?: string } }).props.accessibilityLiveRegion).toBe('polite');
     await type('Añadir alergia', 'penicilina');
-    // As tall as the field beside it (56 dp, decision 21).
-    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Añadir' }).props.style)).toMatchObject({ minHeight: 56 });
+    // The dashed «+ Añadir» pill of the other adds, as tall as the field beside it (56 dp, decision 21).
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Añadir' }).props.style)).toMatchObject({ minHeight: 56, borderStyle: 'dashed' });
     await press('Añadir');
     expect(screen.getByRole('button', { name: 'Quitar Penicilina' })).toBeTruthy();
     expect(screen.getByText('¿Tienes otra?')).toBeTruthy();

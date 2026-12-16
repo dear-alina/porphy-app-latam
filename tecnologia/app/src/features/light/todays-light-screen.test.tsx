@@ -188,7 +188,7 @@ describe('today’s light', () => {
     await openLight(services);
     expect(await screen.findByText('Última lectura · cerca de Lima')).toBeTruthy();
     expect(screen.getByLabelText(heroLabel(7, 'Alto', 'Última lectura · cerca de Lima'))).toBeTruthy();
-    expect(screen.getByText('Sin conexión. Actualizado ayer, 9:12 · puede haber cambiado.')).toBeTruthy();
+    expect(screen.getByText('Sin conexión. Actualizado ayer, 9:12 a. m. · puede haber cambiado.')).toBeTruthy();
     expect(screen.queryByText('Por hora')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ver niveles de hoy' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Actualizar' })).toBeNull();

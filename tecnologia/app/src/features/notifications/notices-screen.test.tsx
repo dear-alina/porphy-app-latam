@@ -56,8 +56,9 @@ describe('«Mis avisos»', () => {
     expect(await notifications.permission()).toBe('undetermined');
     await press('switch', 'Recordarme registrar el día');
     expect(await notifications.permission()).toBe('granted');
-    expect(screen.getByLabelText('Hora del recordatorio').props.value).toBe('20:00');
-    await act(async () => fireEvent.changeText(screen.getByLabelText('Hora del recordatorio'), '2130'));
+    expect(screen.getByLabelText('Hora del recordatorio').props.value).toBe('8:00');
+    expect(screen.getByRole('radio', { name: 'p. m.' })).toBeSelected();
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Hora del recordatorio'), '930'));
     expect(new Date(notifications.planned[0].at).getHours()).toBe(21);
     expect(notifications.planned[0].title).toBe('¿Registras tu día?');
   });
@@ -65,7 +66,7 @@ describe('«Mis avisos»', () => {
   it('a reminder says neither the name nor the illness, opens «Cuidados», and turning its kind off removes it', async () => {
     const { notifications } = await open({ treatments: [TREATMENT] });
     expect(notifications.planned).toHaveLength(1);
-    expect(notifications.planned[0]).toMatchObject({ title: 'Toca tu tratamiento de las 9:00.', route: '/care', at: new Date(2026, 11, 11, 9, 0).getTime() });
+    expect(notifications.planned[0]).toMatchObject({ title: 'Toca tu tratamiento de las 9:00 a. m.', route: '/care', at: new Date(2026, 11, 11, 9, 0).getTime() });
     expect(JSON.stringify(notifications.planned)).not.toMatch(/Givlaari|porfiria|AIP/i);
     await act(async () => notifications.tap('/care'));
     expect(screen.getByText('Pantalla de cuidados')).toBeTruthy();
@@ -87,7 +88,7 @@ describe('«Mis avisos»', () => {
     await open({ treatments: [TREATMENT], path: '/notifications' });
     expect(screen.getByText('1 aviso')).toBeTruthy();
     await press('button', 'Próximos 7 días. 1 aviso');
-    expect(screen.getByLabelText('Mañana, 9:00: Tratamiento')).toBeTruthy();
+    expect(screen.getByLabelText('Mañana, 9:00 a. m.: Tratamiento')).toBeTruthy();
   });
 });
 

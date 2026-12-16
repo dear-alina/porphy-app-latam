@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { Porphy } from '@/shared/ui/porphy';
@@ -8,7 +9,8 @@ import { MILESTONES, type Reward } from './use-log-screen';
 // After saving a day for the first time (LOG-V2 openReward and openHospitalSaved): the days logged, the badge
 // reached or the next one; with ER or hospital, «Guardado. Cuídate hoy.» and the row of the ER card, which
 // opens it (G6).
-export function RewardSheet({ reward, onClose, onCard }: { reward: Reward | null; onClose: () => void; onCard: () => void }) {
+// `firstDay`: what the route adds when the first day is saved (the widget's invitation, spec log-widget).
+export function RewardSheet({ reward, onClose, onCard, firstDay }: { reward: Reward | null; onClose: () => void; onCard: () => void; firstDay?: ReactNode }) {
   const styles = useStyles();
   const { colors, type } = useTheme();
   if (!reward) return <BottomSheet visible={false} onClose={onClose}>{null}</BottomSheet>;
@@ -74,6 +76,7 @@ export function RewardSheet({ reward, onClose, onCard }: { reward: Reward | null
         {reward.when === 'hoy' ? 'Guardado por hoy' : `Guardado el ${reward.when}`}
       </Text>
       {reward.next !== null && <Text style={styles.sub}>Próxima insignia a los {reward.next} días</Text>}
+      {reward.after === 1 && firstDay}
     </BottomSheet>
   );
 }

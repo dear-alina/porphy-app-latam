@@ -12,7 +12,7 @@ describe('the plan', () => {
     expect(on(FRIDAY, list)).toEqual(['08:00 treatment', '09:00 treatment', '21:00 treatment']);
     expect(on('2026-12-12', list)).toEqual(['20:00 daily']);
     const friday = shownPlan(list, '2026-12-10').find((d) => d.date === FRIDAY)!;
-    expect(friday).toMatchObject({ title: 'Mañana', items: [{ time: '8:00', label: 'Tratamiento' }, { time: '9:00' }, { time: '21:00' }] });
+    expect(friday).toMatchObject({ title: 'Mañana', items: [{ time: '8:00 a. m.', label: 'Tratamiento' }, { time: '9:00 a. m.' }, { time: '9:00 p. m.' }] });
   });
 
   it('by priority: treatment, event, the question and the daily one', () => {
@@ -38,8 +38,8 @@ describe('the plan', () => {
   });
 
   it('the texts', () => {
-    expect(noticeText.treatment('09:00')).toBe('Toca tu tratamiento de las 9:00.');
-    expect(noticeText.treatment('01:30')).toBe('Toca tu tratamiento de la 1:30.');
+    expect(noticeText.treatment('09:00')).toBe('Toca tu tratamiento de las 9:00 a. m.');
+    expect(noticeText.treatment('01:30')).toBe('Toca tu tratamiento de la 1:30 a. m.');
     expect(noticeText['still-taking']()).toBe('¿Sigues con uno de tus tratamientos? Revísalo en Cuidados.');
     expect(noticeText.daily()).toBe('¿Registras tu día?');
     expect(noticeText.event()).toBe('Tu evento empieza en 1 hora.');

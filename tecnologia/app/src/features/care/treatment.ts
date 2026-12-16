@@ -1,3 +1,4 @@
+import { clockLabel } from '@/shared/domain/clock-time';
 import { addDays, dayMonthLabel, shortDayLabel, weekdayName } from '@/shared/domain/date-label';
 
 // A treatment the person says they follow, in their own words (RF-25, decision 6 of v1-resto-de-pantallas). The app
@@ -127,10 +128,8 @@ export function treatmentLine(t: Pick<Treatment, 'kind' | 'schedule' | 'route'>)
 }
 
 // «Hoy · 8:10», «9 ene · 9:00», «9 ene 2027 · 9:00».
-export function shownTime(time: string): string {
-  const [h, m] = time.split(':');
-  return `${Number(h)}:${m}`;
-}
+// «9:00 a. m.» (decision 21): what the person reads; it is kept as HH:mm.
+export const shownTime = (time: string): string => clockLabel(time);
 export function momentText(date: string, time: string, today: string): string {
   const day = date === today ? 'Hoy' : date === addDays(today, 1) ? 'Mañana' : date === addDays(today, -1) ? 'Ayer' : shortDayLabel(date, date > today ? undefined : today);
   return `${day} · ${shownTime(time)}`;

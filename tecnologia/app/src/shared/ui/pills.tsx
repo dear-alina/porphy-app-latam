@@ -20,11 +20,32 @@ export function Pill({ label, on, onPress, role = 'checkbox', fill, accessibilit
   );
 }
 
-// The dashed «+ Añadir …» pill: a button with the same shape.
-export function AddPill({ label, onPress, accessibilityLabel, icon }: { label: string; onPress: () => void; accessibilityLabel?: string; icon?: ReactNode }) {
+// The dashed «+ Añadir …» pill: a button with the same shape. `size="field"`: beside an outlined field, as tall as it
+// (56 dp, decision 21).
+export function AddPill({
+  label,
+  onPress,
+  accessibilityLabel,
+  icon,
+  size,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  accessibilityLabel?: string;
+  icon?: ReactNode;
+  size?: 'field';
+  disabled?: boolean;
+}) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress} style={[styles.pill, styles.add]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.pill, styles.add, size === 'field' && styles.addField, disabled && styles.addOff]}>
       {icon}
       <Text style={styles.addText}>{label}</Text>
     </Pressable>
@@ -105,4 +126,6 @@ const useStyles = makeStyles(({ colors }) => ({
   textOn: { fontFamily: fonts.bodyBold, color: colors.primary },
   add: { borderStyle: 'dashed', alignSelf: 'flex-start', flexDirection: 'row', gap: 4 },
   addText: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: colors.link },
+  addField: { minHeight: sizes.field, alignSelf: 'auto', paddingHorizontal: 16 },
+  addOff: { opacity: 0.45 },
 }));

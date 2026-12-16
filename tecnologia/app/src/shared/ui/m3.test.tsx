@@ -351,3 +351,16 @@ describe('Notices in three levels', () => {
     expect(splitFirstSentence('Te mandamos un enlace nuevo.')).toEqual(['Te mandamos un enlace nuevo.', '']);
   });
 });
+
+describe('the time field in 12 h (decision 21)', () => {
+  it('types «9:00», picks «p. m.» and hands back 21:00; a saved time shows with its half', async () => {
+    const { TimeField } = jest.requireActual('./time-field') as typeof import('./time-field');
+    const changes: string[] = [];
+    await render(<TimeField value="13:30" onChange={(t) => changes.push(t)} />);
+    expect(screen.getByLabelText('Hora').props.value).toBe('1:30');
+    expect(screen.getByRole('radio', { name: 'p. m.' })).toBeSelected();
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Hora'), '900'));
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'a. m.' })));
+    expect(changes).toEqual(['21:00', '09:00']);
+  });
+});

@@ -3,6 +3,7 @@ import { useFeature } from '@/features/app-update';
 import { useHomeTreatment } from '@/features/care';
 import { todayLocal, useConditions, useDailyLog, useLoggedCount } from '@/features/daily-log';
 import { lightFact, useTodaysLight } from '@/features/light';
+import { clockLabelOf } from '@/shared/domain/clock-time';
 import { useServices } from '@/platform/use-services';
 import { familyOfType } from '@/shared/domain/content';
 import { todayLabel } from '@/shared/domain/date-label';
@@ -17,7 +18,7 @@ export type { Pose, Scene, Stage, StageButton } from './stage';
 // «9:12», the time of a reading on the phone's clock.
 const clockTime = (iso: string) => {
   const at = new Date(iso);
-  return `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return clockLabelOf(at);
 };
 
 // The home screen (RF-12): the greeting, the emergency card's row, the «Hoy» card with its one fact and Porphy's

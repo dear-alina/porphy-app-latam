@@ -121,8 +121,8 @@ describe('texts', () => {
     expect(doseText(null)).toBeNull();
   });
   it('the moments', () => {
-    expect(momentText('2026-12-14', '08:10', '2026-12-14')).toBe('Hoy · 8:10');
-    expect(momentText('2027-01-09', '09:00', '2026-12-14')).toBe('9 ene · 9:00');
+    expect(momentText('2026-12-14', '08:10', '2026-12-14')).toBe('Hoy · 8:10 a. m.');
+    expect(momentText('2027-01-09', '09:00', '2026-12-14')).toBe('9 ene · 9:00 a. m.');
     expect(whenText('2026-12-18', '2026-12-16')).toBe('el viernes');
     expect(whenText('2027-01-09', '2026-12-16')).toBe('el 9 de enero');
     expect(whenText('2026-12-16', '2026-12-16')).toBe('hoy');

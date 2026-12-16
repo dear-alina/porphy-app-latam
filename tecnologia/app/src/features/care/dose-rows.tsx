@@ -85,7 +85,7 @@ export function FreeDoseRow({ dose, named, latest }: { dose: FreeDose; named?: b
             label="Cambiar"
             accessibilityLabel={`Cambiar la toma de ${dose.name} de las ${n.time}`}
             onPress={() => {
-              setTyped(n.time);
+              setTyped(n.at);
               setEditing(n.id);
             }}
           />

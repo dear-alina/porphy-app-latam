@@ -1,3 +1,4 @@
+import { clockLabelOf } from '@/shared/domain/clock-time';
 import { UV_LEVEL_LABEL, uvLevel, type LightReading, type UvLevel } from '@/shared/domain/light';
 
 export type HourLevel = UvLevel | 'none';
@@ -170,10 +171,10 @@ export function isTodays(reading: LightReading, now: Date): boolean {
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-// «Actualizado hoy, 9:12», «Actualizado ayer, 9:12» or «Actualizado el 2 de diciembre, 9:12», in 24 h.
+// «Actualizado hoy, 9:12 a. m.», «Actualizado ayer, 9:12 a. m.» or «Actualizado el 2 de diciembre, 9:12 a. m.».
 export function updatedText(fetchedAt: string, now: Date): string {
   const at = new Date(fetchedAt);
-  const time = `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+  const time = clockLabelOf(at);
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   const day =
     localDate(at) === localDate(now)

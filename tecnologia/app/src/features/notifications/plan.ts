@@ -1,3 +1,4 @@
+import { clockLabel, to12 } from '@/shared/domain/clock-time';
 import { addDays, toLocalDate } from '@/shared/domain/date-label';
 
 // The one plan of the notices (decision 7), pure: what «Lo programado» shows is what the phone will show.
@@ -23,10 +24,10 @@ export type PlanInput = {
   readonly loggedToday: boolean;
 };
 
-const shown = (time: string) => `${Number(time.slice(0, 2))}${time.slice(2)}`;
+const shown = (time: string) => clockLabel(time); // «9:00 a. m.» (decision 21)
 // None of them names the illness, a treatment, a symptom or a value.
 export const noticeText = {
-  treatment: (time: string) => `Toca tu tratamiento de ${time.startsWith('01') ? 'la' : 'las'} ${shown(time)}.`,
+  treatment: (time: string) => `Toca tu tratamiento de ${to12(time).time.startsWith('1:') ? 'la' : 'las'} ${shown(time)}`, // it already ends in «a. m.» or «p. m.»
   event: () => 'Tu evento empieza en 1 hora.',
   'still-taking': () => '¿Sigues con uno de tus tratamientos? Revísalo en Cuidados.',
   daily: () => '¿Registras tu día?',

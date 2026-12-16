@@ -19,7 +19,7 @@ import { WeekStrip } from './week-strip';
 
 // The prototype's «log» (LOG-V2): the week and the month, the chosen day, its marks, the mood, the light
 // for the skin types, the symptoms, and the save bar of G2. The log never interprets (RNF-07).
-export function LogScreen({ doses }: { doses?: (date: string) => ReactNode }) {
+export function LogScreen({ doses, firstDay }: { doses?: (date: string) => ReactNode; firstDay?: ReactNode }) {
   const styles = useStyles();
   const { colors, type } = useTheme();
   const router = useRouter();
@@ -68,6 +68,7 @@ export function LogScreen({ doses }: { doses?: (date: string) => ReactNode }) {
       <OwnFieldSheet key={`field:${vm.field?.code ?? ''}`} field={vm.field} history={vm.historyRows} dayTitle={vm.heading.title} value={vm.field ? vm.day.values[vm.field.code] : undefined} note={vm.field ? vm.day.notes[vm.field.code] ?? '' : ''} onChange={(v) => vm.field && vm.setValue(vm.field.code, v)} onNote={(n) => vm.field && vm.setNote(vm.field.code, n)} onRename={vm.renameField} onArchive={vm.archiveField} onDelete={vm.deleteField} onClose={vm.closeFieldSheet} />
       <RewardSheet
         reward={vm.reward}
+        firstDay={firstDay}
         onClose={vm.closeReward}
         onCard={() => {
           vm.closeReward();

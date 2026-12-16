@@ -1,4 +1,5 @@
 import { isFor, type Audience, type CommunityEvent } from '@/shared/domain/content';
+import { clockLabelOf } from '@/shared/domain/clock-time';
 import { shortDayLabel, toLocalDate } from '@/shared/domain/date-label';
 import type { PorphyriaType } from '@/shared/domain/profile';
 
@@ -12,10 +13,10 @@ export function visibleEvents(events: readonly CommunityEvent[], type: Porphyria
 
 const WEEKDAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-// «Mié 16 dic · 18:00 · En línea», in the phone's zone.
+// «Mié 16 dic · 6:00 p. m. · En línea», in the phone's zone.
 export function eventWhen(e: CommunityEvent): string {
   const at = new Date(e.startsAt);
-  return `${WEEKDAY[at.getDay()]} ${shortDayLabel(toLocalDate(at))} · ${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')} · ${e.online ? 'En línea' : 'Presencial'}`;
+  return `${WEEKDAY[at.getDay()]} ${shortDayLabel(toLocalDate(at))} · ${clockLabelOf(at)} · ${e.online ? 'En línea' : 'Presencial'}`;
 }
 
 const GROUP: Partial<Record<Audience, string>> = { hepatic: 'porfirias agudas', cutaneous: 'porfirias cutáneas' };

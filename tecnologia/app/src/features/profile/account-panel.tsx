@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { BottomSheet, SheetButton } from '@/shared/ui/bottom-sheet';
 import { SwitchRow } from '@/shared/ui/controls';
@@ -7,6 +8,7 @@ import { Dialog } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/form';
 import { PillGroup } from '@/shared/ui/pills';
 import { LegalSheet } from '@/shared/ui/legal-sheet';
+import { OpenRow } from '@/shared/ui/open-row';
 import type { SnackbarAction } from '@/shared/ui/snackbar';
 import { fonts, makeStyles, radii, sizes, space, useTheme } from '@/shared/ui/theme';
 import { Group, Panel } from './panel';
@@ -24,7 +26,20 @@ type AccountArgs = {
   locked?: boolean;
 };
 
-export function AccountPanel({ args, onSignOut, signingOut, say }: { args: AccountArgs; onSignOut: () => void; signingOut: boolean; say: (text: string, action?: SnackbarAction | null) => void }) {
+// `widgetRow`: «Widget de Porphy», which the route brings from the widget (spec log-widget).
+export function AccountPanel({
+  args,
+  onSignOut,
+  signingOut,
+  say,
+  widgetRow,
+}: {
+  args: AccountArgs;
+  onSignOut: () => void;
+  signingOut: boolean;
+  say: (text: string, action?: SnackbarAction | null) => void;
+  widgetRow?: ReactNode;
+}) {
   const styles = useStyles();
   const { colors } = useTheme();
   const router = useRouter();
@@ -43,6 +58,7 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: Accou
 
       <Group title="Avisos">
         <OpenRow title="Mis avisos" line="Recordatorios y lo que está programado" onPress={() => router.push('/notifications')} />
+        {widgetRow}
       </Group>
 
       <Group title="Celulares">
@@ -179,20 +195,6 @@ export function AccountPanel({ args, onSignOut, signingOut, say }: { args: Accou
 }
 
 // A row that opens its own screen.
-function OpenRow({ title, line, onPress }: { title: string; line: string; onPress: () => void }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityHint={line} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.flex}>
-        <Text style={styles.name}>{title}</Text>
-        <Text style={styles.line}>{line}</Text>
-      </View>
-      <Feather name="chevron-right" size={20} color={colors.onSurfaceVariant} />
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.outlineVariant },

@@ -4,7 +4,7 @@ import { useProfile } from '@/features/access-profile';
 import { todayLocal, useOwnFields } from '@/features/daily-log';
 import type { NotificationPermission } from '@/platform/local-notifications';
 import { useServices } from '@/platform/use-services';
-import { parseTime } from '@/shared/domain/clock-time';
+import { clockLabel, parseTime } from '@/shared/domain/clock-time';
 import { alertDays, alertSentence, alertTitle, DAYS_RANGE, VALUE_RANGE } from './log-alert';
 import { countText, shownPlan, type NoticePrefs } from './plan';
 import { useLogAlerts } from './use-log-alerts';
@@ -17,7 +17,7 @@ const SWITCHES: readonly { id: Exclude<keyof NoticePrefs, 'dailyTime'>; label: s
   { id: 'events', label: 'Eventos a los que me apunté', line: 'Antes de un evento al que te apuntaste' },
 ];
 
-const shownTime = (time: string) => time.replace(/^0/, '');
+const shownTime = (time: string) => clockLabel(time);
 type Draft = { readonly field: string | null; readonly value: number; readonly days: number };
 const NEW: Draft = { field: null, value: 5, days: 4 };
 
@@ -41,7 +41,7 @@ export function useNotices() {
   // Asked the first time something needs a notice, never on opening the app.
   const need = () => void notifications.permission().then((p) => (p === 'undetermined' ? notifications.requestPermission().then(setPermission) : setPermission(p)));
 
-  const [time, setTime] = useState(shownTime(prefs.dailyTime));
+  const [time, setTime] = useState(prefs.dailyTime);
   const days = shownPlan(plan ?? [], todayLocal(new Date(clock.now())));
 
   const log = content.logFor(type);

@@ -72,6 +72,8 @@ describe('root navigation', () => {
     const tabs = () => screen.getAllByRole('button').filter((b) => b.props.accessibilityState?.selected !== undefined);
     expect(tabs().map((tab) => within(tab).getByText(/^[A-Z][a-z]+$/).props.children)).toEqual(['Inicio', 'Registro', 'Cuidados', 'Perfil']);
     expect(screen.getByRole('button', { selected: true, name: /Inicio/ })).toBeTruthy();
+    // The prototype's icons: house, bars, stethoscope and person (decision 21).
+    for (const icon of ['home', 'log', 'care', 'profile']) expect(screen.getAllByTestId(`tab-icon-${icon}`, { includeHiddenElements: true }).length).toBeGreaterThan(0);
 
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /Registro/ })));
     expect(screen.getByText('Registro del día')).toBeTruthy();

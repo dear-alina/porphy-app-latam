@@ -153,7 +153,7 @@ describe('time of the data', () => {
   it('says how long ago, then the hour', () => {
     expect(agoText(fetchedAt, at(0))).toBe('Actualizado hace un momento');
     expect(agoText(fetchedAt, at(18))).toBe('Actualizado hace 18 min');
-    expect(agoText(fetchedAt, new Date(2026, 11, 4, 11, 0))).toBe('Actualizado hoy, 9:00');
+    expect(agoText(fetchedAt, new Date(2026, 11, 4, 11, 0))).toBe('Actualizado hoy, 9:00 a. m.');
   });
 
   it('the foot says the source and how long ago', () => {
@@ -174,11 +174,11 @@ describe('time of the data', () => {
     expect(isTodays(reading(), new Date(2026, 11, 5, 8))).toBe(false);
   });
 
-  it('says when it was updated, in 24 h', () => {
+  it('says when it was updated, with a. m. or p. m.', () => {
     const fetched = reading().fetchedAt;
-    expect(updatedText(fetched, new Date(2026, 11, 4, 15))).toBe('Actualizado hoy, 9:12');
-    expect(updatedText(fetched, new Date(2026, 11, 5, 8))).toBe('Actualizado ayer, 9:12');
-    expect(updatedText(fetched, new Date(2026, 11, 7, 8))).toBe('Actualizado el 4 de diciembre, 9:12');
+    expect(updatedText(fetched, new Date(2026, 11, 4, 15))).toBe('Actualizado hoy, 9:12 a. m.');
+    expect(updatedText(fetched, new Date(2026, 11, 5, 8))).toBe('Actualizado ayer, 9:12 a. m.');
+    expect(updatedText(fetched, new Date(2026, 11, 7, 8))).toBe('Actualizado el 4 de diciembre, 9:12 a. m.');
   });
 
   it('places the now mark and names the place', () => {

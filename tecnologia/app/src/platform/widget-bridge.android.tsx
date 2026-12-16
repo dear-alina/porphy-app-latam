@@ -1,4 +1,4 @@
-import { requestWidgetUpdate, type WidgetTaskHandler } from 'react-native-android-widget';
+import { getWidgetInfo, requestPinWidget, requestWidgetUpdate, type WidgetTaskHandler } from 'react-native-android-widget';
 import { toLocalDate } from '@/shared/domain/date-label';
 import type { KeyValue } from './key-value';
 import { LogWidget } from './log-widget.android';
@@ -24,6 +24,14 @@ export function createAndroidWidgetBridge(keyValue: KeyValue): WidgetBridge {
       keyValue.set(WIDGET_STATE_KEY, state);
       for (const name of NAMES) void requestWidgetUpdate({ widgetName: name, renderWidget: (info) => draw(name, state, info.width, info.height), widgetNotFound: () => {} }).catch(() => {});
     },
+    supported: () => true,
+    isPlaced: () =>
+      Promise.all(NAMES.map((name) => getWidgetInfo(name))).then(
+        (lists) => lists.some((l) => l.length > 0),
+        () => false,
+      ),
+    // The small one: Android shows it and lets the person place it; the wide one is in the widget list.
+    pin: () => requestPinWidget({ widgetName: 'LogSmall' }).catch(() => false),
   };
 }
 

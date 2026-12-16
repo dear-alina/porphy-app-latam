@@ -87,6 +87,7 @@ export function createMemoryServices(
     photoBackup?: MemoryPhotoBackup;
     notifications?: MemoryLocalNotifications;
     appInfo?: MemoryAppInfo;
+    widget?: MemoryWidgetBridge;
   } = {},
 ): MemoryServices {
   const clock = opts.clock ?? systemClock;
@@ -139,7 +140,7 @@ export function createMemoryServices(
     remoteConfig: createFirestoreRemoteConfig(localDb, keyValue),
     teamDb: createMemoryTeamDb(localDb),
     appInfo: opts.appInfo ?? createMemoryAppInfo(),
-    widget: createMemoryWidgetBridge(),
+    widget: opts.widget ?? createMemoryWidgetBridge(),
     video: createMemoryVideo(),
   };
 }

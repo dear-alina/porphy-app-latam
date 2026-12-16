@@ -51,8 +51,8 @@ function ana(type: PorphyriaType = 'PCT', extra: Partial<PatientProfile> = {}, o
 async function openProfile(services: MemoryServices) {
   await renderRouter(routes(services), { initialUrl: '/' });
   await act(async () => fireEvent.press(await screen.findByRole('button', { name: /Perfil/ })));
-  // «App y cuenta» starts folded, as the other two (decision 18 of v1-resto-de-pantallas).
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: /^App y cuenta\. / })));
+  // «App y cuenta» opens by itself on every visit (decision 21 of v1-resto-de-pantallas).
+  expect(screen.getByRole('button', { name: /^App y cuenta\. / }).props.accessibilityState.expanded).toBe(true);
 }
 
 function saved(services: MemoryServices): PatientProfile {

@@ -145,7 +145,7 @@ describe('adding and editing', () => {
 
     expect(screen.getByText('Medicamento · Cada mes')).toBeTruthy();
     expect(screen.getByText('Activo')).toBeTruthy();
-    expect(screen.getByText('9 ene · 9:00')).toBeTruthy();
+    expect(screen.getByText('9 ene · 9:00 a. m.')).toBeTruthy();
     expect(screen.getByText('Recordatorio · 9 ene · Givlaari')).toBeTruthy();
     expect(await notifications.permission()).not.toBe('undetermined');
     expect(peek(services, `tx-${start}`)).toMatchObject({ name: 'Givlaari', schedule: { mode: 'every', every: 1, unit: 'months', lastTime: '2026-12-09T09:00' }, remind: true });
@@ -172,10 +172,10 @@ describe('adding and editing', () => {
     const { services } = person('AIP', [treatment('a')], { doses: { a: doses } });
     await openCare(services);
     await press(/^Givlaari\. Medicamento/);
-    expect(screen.getByLabelText('12 dic · 9:00: No lo tomé')).toBeTruthy();
-    expect(screen.queryByLabelText('9 dic · 9:00: Sí, lo tomé')).toBeNull();
+    expect(screen.getByLabelText('12 dic · 9:00 a. m.: No lo tomé')).toBeTruthy();
+    expect(screen.queryByLabelText('9 dic · 9:00 a. m.: Sí, lo tomé')).toBeNull();
     await press('Ver todas');
-    expect(screen.getByLabelText('9 dic · 9:00: Sí, lo tomé')).toBeTruthy();
+    expect(screen.getByLabelText('9 dic · 9:00 a. m.: Sí, lo tomé')).toBeTruthy();
     await press('Borrar este tratamiento');
     await press('Borrar');
     expect(peek(services, 'a')).toBeNull();
@@ -192,7 +192,7 @@ describe('the doses', () => {
     await press('Sí, lo tomé');
     expect(screen.getByText(/^Tomado hoy/)).toBeTruthy();
     expect(peek(services, 'a/doses/2026-12-14_0900')).toEqual({ id: '2026-12-14_0900', date: '2026-12-14', time: '09:00', slot: '09:00', answer: 'yes' });
-    await press('Cambiar la toma de Givlaari de las 9:00');
+    await press('Cambiar la toma de Givlaari de las 9:00 a. m.');
     await press('No lo tomé');
     expect(peek(services, 'a/doses/2026-12-14_0900')).toMatchObject({ answer: 'no' });
   });
@@ -205,13 +205,13 @@ describe('the doses', () => {
     clock.at = new Date(2026, 11, 14, 20, 5).getTime();
     // The button looks at the clock when it is pressed, not only when it was drawn.
     await press('Tomé otra dosis');
-    expect(screen.getByText('14:20')).toBeTruthy();
-    expect(screen.getByText('20:05')).toBeTruthy();
-    await press('Cambiar la toma de Hemina de las 14:20');
-    await type('Hora', '13:00');
+    expect(screen.getByText('2:20 p. m.')).toBeTruthy();
+    expect(screen.getByText('8:05 p. m.')).toBeTruthy();
+    await press('Cambiar la toma de Hemina de las 2:20 p. m.');
+    await type('Hora', '1:00');
     await press('Guardar');
     expect(peek(services, `a/doses/free-${start}`)).toMatchObject({ time: '13:00', slot: null });
-    await press('Cambiar la toma de Hemina de las 13:00');
+    await press('Cambiar la toma de Hemina de las 1:00 p. m.');
     await press('Borrar');
     expect(peek(services, `a/doses/free-${start}`)).toBeNull();
   });
@@ -242,12 +242,12 @@ describe('limits and the log (decision 21)', () => {
     await press('Tomé una dosis');
     clock.at = new Date(2026, 11, 14, 9, 30).getTime();
     expect(screen.getByRole('button', { name: 'Tomé otra dosis' })).toBeDisabled();
-    expect(screen.getByText('La siguiente se puede anotar desde las 13:28.')).toBeTruthy();
+    expect(screen.getByText('La siguiente se puede anotar desde las 1:28 p. m.')).toBeTruthy();
     await press('Tomé otra dosis');
     expect(peek(services, `a/doses/free-${clock.at}`)).toBeNull();
     // Changing its time cannot leave two within the 4 hours either.
-    await press('Cambiar la toma de Diclofenaco de las 9:28');
-    await type('Hora', '07:00');
+    await press('Cambiar la toma de Diclofenaco de las 9:28 a. m.');
+    await type('Hora', '7:00');
     expect(screen.getByRole('button', { name: 'Guardar' })).not.toBeDisabled();
   });
 
@@ -258,11 +258,11 @@ describe('limits and the log (decision 21)', () => {
     ];
     const { services } = person('VP', [treatment('a', { name: 'Diclofenaco', schedule: { mode: 'as-needed' }, route: 'intramuscular', remind: false })], { doses: { a: doses } });
     await openCare(services);
-    expect(screen.getByText('9:28')).toBeTruthy(); // «Cuidados» shows them all
+    expect(screen.getByText('9:28 a. m.')).toBeTruthy(); // «Cuidados» shows them all
     await act(async () => router.navigate('/log'));
     expect(await screen.findByText('Diclofenaco · según necesidad · 2 hoy')).toBeTruthy();
-    expect(screen.queryByText('9:28')).toBeNull();
-    expect(screen.getByText('14:00')).toBeTruthy();
+    expect(screen.queryByText('9:28 a. m.')).toBeNull();
+    expect(screen.getByText('2:00 p. m.')).toBeTruthy();
     expect(screen.getByText('Ya anotaste 2 hoy.')).toBeTruthy();
   });
 });
@@ -305,7 +305,7 @@ describe('«Tratamientos de hoy» in the log', () => {
     const { services } = person('AIP', [treatment('a')]);
     await openLog(services);
     expect(screen.getByText('Tratamientos de hoy')).toBeTruthy();
-    expect(screen.getByText('Givlaari · 9:00')).toBeTruthy();
+    expect(screen.getByText('Givlaari · 9:00 a. m.')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getAllByRole('button', { name: 'Sí, lo tomé' }).at(-1)!));
     expect(peek(services, 'a/doses/2026-12-14_0900')).toMatchObject({ answer: 'yes' });
     expect(services.localDb.peek(`patients/${UID}/days/2026-12-14`)).toBeNull();

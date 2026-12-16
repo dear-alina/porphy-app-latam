@@ -40,7 +40,7 @@ export function EmergencyEditor({ vm }: { vm: EmergencyEditorModel }) {
                 <View style={styles.flex}>
                   <TextField label={vm.allergyField} kind="shortName" value={d.newAllergy} onChangeText={vm.setNewAllergy} onSubmitEditing={vm.addAllergy} returnKeyType="done" />
                 </View>
-                <Button kind="secondary" size="field" title="Añadir" disabled={!d.newAllergy.trim()} onPress={vm.addAllergy} />
+                <AddPill size="field" label="+ Añadir" accessibilityLabel="Añadir" disabled={!d.newAllergy.trim()} onPress={vm.addAllergy} />
               </View>
             ) : (
               <View style={styles.another}>

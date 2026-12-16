@@ -53,7 +53,7 @@ export function useProfileScreen() {
   const uid = session.current()?.uid ?? null;
   const state = useProfileState(uid);
   const [editing, setEditing] = useState<PanelName | null>(null);
-  // One folding panel open at a time; all folded each time the tab gets the focus.
+  // One folding panel open at a time; «App y cuenta» opens each time the tab gets the focus.
   const [unfolded, setUnfolded] = useState<FoldName | null>(null);
   // From the emergency card, `?edit=health` opens «Tu porfiria» already editing (decision 21).
   const { edit } = useLocalSearchParams<{ edit?: string }>();
@@ -64,7 +64,7 @@ export function useProfileScreen() {
         setUnfolded('health');
         setEditing('health');
         router.setParams({ edit: undefined });
-      } else setUnfolded(null);
+      } else setUnfolded('account'); // «App y cuenta» open on every visit (decision 21)
     }, [edit, router]),
   );
   // While a panel is being edited, no other opens or closes: first save or cancel.

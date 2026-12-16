@@ -66,6 +66,7 @@ export function RootNavigator() {
           <Stack.Screen name="my-porphyria" options={{ headerShown: false }} />
           <Stack.Screen name="community" options={{ headerShown: false }} />
           <Stack.Screen name="feedback" options={{ headerShown: false }} />
+          <Stack.Screen name="widget" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={open && signedIn && profile.status === 'missing'}>
           <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />

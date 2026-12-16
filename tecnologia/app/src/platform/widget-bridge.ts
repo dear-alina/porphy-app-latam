@@ -6,4 +6,10 @@ export type WidgetState = { signedIn: boolean; loggedToday: boolean; count: numb
 export type WidgetBridge = {
   // Draws the widget again with this state. Without a widget on the home screen it does nothing.
   refresh(state: WidgetState): void;
+  // Whether this phone has the widget at all (Android only), to invite the person to place it (decision 21).
+  supported(): boolean;
+  // Whether one of the two sizes is already on the home screen.
+  isPlaced(): Promise<boolean>;
+  // Opens Android's own notice to place the widget. false: the launcher cannot.
+  pin(): Promise<boolean>;
 };
