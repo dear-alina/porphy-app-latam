@@ -1,0 +1,4 @@
+# Los tokens dan acceso a las cuentas de prueba durante una hora.
+tokens.json
+# Los resúmenes crudos; el reporte que se guarda va a docs/05-validacion.
+resultados/

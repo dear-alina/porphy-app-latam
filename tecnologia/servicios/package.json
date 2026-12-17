@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "start": "node dist/server.js",
-    "deploy": "gcloud run deploy luz --source . --region southamerica-west1 --project porphyapp-latam --allow-unauthenticated --set-env-vars LIGHT_PROVIDER=open-meteo"
+    "deploy": "gcloud run deploy luz --source . --region southamerica-west1 --project porphyapp-latam --allow-unauthenticated --min-instances 0 --max-instances 10 --concurrency 80 --set-env-vars LIGHT_PROVIDER=open-meteo",
+    "deploy:carga": "gcloud run deploy luz-carga --source . --region southamerica-west1 --project porphyapp-latam --allow-unauthenticated --min-instances 0 --max-instances 10 --concurrency 80 --set-env-vars LIGHT_PROVIDER=fake"
   },
   "engines": {
     "node": ">=24"
