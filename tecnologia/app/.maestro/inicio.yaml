@@ -1,0 +1,15 @@
+appId: lat.porphyria.porphyapp.dev
+name: inicio
+tags: [sesion]
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 20000
+- assertVisible: "Tarjeta de urgencias"
+- assertVisible: "Inicio"
+- assertVisible: "Registro"
+- assertVisible: "Cuidados"
+- assertVisible: "Perfil"
+- takeScreenshot: capturas/01-inicio

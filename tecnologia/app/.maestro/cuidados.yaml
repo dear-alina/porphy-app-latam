@@ -1,0 +1,13 @@
+appId: lat.porphyria.porphyapp.dev
+name: cuidados
+tags: [sesion]
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Cuidados"
+    timeout: 20000
+- tapOn: "Cuidados"
+- assertVisible: "No se sincroniza con tu historia clínica."
+- assertVisible: "Añadir tratamiento"
+- takeScreenshot: capturas/07-cuidados

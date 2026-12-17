@@ -46,3 +46,9 @@ GoogleService-Info.plist
 
 # Reportes de cobertura
 coverage/
+
+# Resultados y capturas de Maestro; lo que se guarda va a docs/05-validacion.
+.maestro/resultados.xml
+capturas/
+.maestro/capturas/
+.maestro/salida/

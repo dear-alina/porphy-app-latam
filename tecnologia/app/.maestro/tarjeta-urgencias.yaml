@@ -1,0 +1,23 @@
+appId: lat.porphyria.porphyapp.dev
+name: tarjeta-urgencias
+tags: [sesion, sin-conexion]
+---
+# La tarjeta abre sin conexión, desde el Inicio.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 20000
+- setAirplaneMode: enabled
+- tapOn: "Tarjeta de urgencias"
+- extendedWaitUntil:
+    visible: "Guía para urgencias.*"
+    timeout: 10000
+- assertVisible: "Alergias:.*"
+- assertVisible: "Grupo sanguíneo:.*"
+- takeScreenshot: capturas/04-tarjeta
+- tapOn: "Guía para urgencias.*"
+- assertVisible: "Dosis"
+- takeScreenshot: capturas/05-guia-hemina
+- tapOn: "Cerrar"
+- setAirplaneMode: disabled

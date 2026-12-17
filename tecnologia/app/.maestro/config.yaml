@@ -1,0 +1,27 @@
+# E2E de PorphyApp con Maestro, contra la APK preview instalada en un celular por USB.
+# La sesión se inicia una vez con una cuenta de prueba. Maestro no puede abrir el correo: se escribe el correo de prueba
+# en la app, se genera el enlace con accounts:sendOobCode (returnOobLink) y se abre con
+#   adb shell am start -a android.intent.action.VIEW -d '<enlace>' lat.porphyria.porphyapp.dev
+#   maestro test .maestro --no-reinstall-driver --format junit --output .maestro/resultados.xml --test-output-dir .maestro/salida
+#
+# En Xiaomi (HyperOS):
+# - en Opciones de desarrollador, «Depuración por USB», «Instalar vía USB» y «Depuración USB (ajustes de seguridad)»;
+# - la primera vez se acepta en el celular el aviso que instala la app de Maestro, y después se corre con
+#   --no-reinstall-driver: `maestro hierarchy` la reinstala y Xiaomi lo vuelve a pedir;
+# - sin el inicio automático, launchApp no trae la app al frente:
+#     adb shell appops set dev.mobile.maestro.test 10008 allow
+#     adb shell appops set lat.porphyria.porphyapp.dev 10008 allow
+flows:
+  - inicio.yaml
+  - registrar-dia.yaml
+  - tarjeta-urgencias.yaml
+  - consultar-farmaco.yaml
+  - cuidados.yaml
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - inicio
+    - registrar-dia
+    - tarjeta-urgencias
+    - consultar-farmaco
+    - cuidados

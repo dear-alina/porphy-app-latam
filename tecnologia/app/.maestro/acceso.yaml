@@ -1,0 +1,13 @@
+appId: lat.porphyria.porphyapp.dev
+name: acceso
+tags: [sin-sesion]
+---
+# Solo con la app sin sesión: comprueba la pantalla de acceso. No va en config.yaml porque borra la sesión.
+#   maestro test .maestro/acceso.yaml
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Tu acompañante para la porfiria"
+    timeout: 20000
+- assertVisible: "de Porfirias Unidas Latinoamérica"
+- takeScreenshot: capturas/00-acceso

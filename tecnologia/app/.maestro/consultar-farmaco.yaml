@@ -1,0 +1,29 @@
+appId: lat.porphyria.porphyapp.dev
+name: consultar-farmaco
+tags: [sesion]
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 20000
+- tapOn: "Consultar un fármaco"
+- waitForAnimationToEnd
+# La primera vez pide marcar las tres frases.
+- runFlow:
+    when:
+      visible: "Marca las tres para seguir."
+    commands:
+      - tapOn: "La app no decide qué es seguro para mí.*"
+      - tapOn: "Que un medicamento no esté en la lista.*"
+      - tapOn: "Antes de tomar algo nuevo.*"
+      - tapOn: "Buscar en la lista"
+- tapOn: "Nombre del medicamento"
+- waitForAnimationToEnd
+- inputText: "ibuprofeno"
+- extendedWaitUntil:
+    visible: "Ibuprofeno"
+    timeout: 5000
+- assertVisible: "Probablemente no porfirinogénico"
+- assertVisible: "No estar en la lista no es lo mismo que ser seguro."
+- takeScreenshot: capturas/06-farmaco
