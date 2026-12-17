@@ -13,7 +13,7 @@ Hay tres grupos de pruebas, uno por carpeta de `tecnologia/`:
 | Carpeta | Comando | Qué ejecuta |
 |---|---|---|
 | [`app`](../../../tecnologia/app/package.json) | `npm run verify` | TypeScript (`tsc --noEmit`), ESLint (`expo lint`) y Jest con `jest-expo` y React Native Testing Library: 84 archivos de pruebas. |
-| [`firebase`](../../../tecnologia/firebase/package.json) | `npm test` | Las reglas de Firestore y de Storage en el emulador, con `@firebase/rules-unit-testing` y cuentas de cliente, en el proyecto `demo-porphyapp` ([Firestore](../../../tecnologia/firebase/firestore.rules.test.js), [Storage](../../../tecnologia/firebase/storage.rules.test.js)). |
+| [`firebase`](../../../tecnologia/firebase/package.json) | `npm test` | Las reglas de Firestore y de Storage en el emulador, con `@firebase/rules-unit-testing` y cuentas de cliente, en el proyecto `demo-porphyapp` [1] ([Firestore](../../../tecnologia/firebase/firestore.rules.test.js), [Storage](../../../tecnologia/firebase/storage.rules.test.js)). |
 | [`servicios`](../../../tecnologia/servicios/package.json) | `npm run typecheck` y `npm test` | Los tipos y las pruebas del servicio de PorphyApp con Jest y `supertest`, con el proveedor de luz falso y `verifyIdToken` sustituido. |
 
 Se ejecutan en dos momentos:
@@ -24,11 +24,23 @@ Se ejecutan en dos momentos:
 - **En GitHub Actions**, cada flujo corre su grupo cuando llegan a `main` cambios en su carpeta, y
   también se puede iniciar a mano: [App](../../../.github/workflows/app.yml) (`npm run verify` y, como
   aviso, `npx expo-doctor`), [Reglas de Firebase](../../../.github/workflows/firestore-rules.yml) y
-  [Servicios](../../../.github/workflows/servicios.yml), que además guarda el informe de cobertura.
+  [Servicios](../../../.github/workflows/servicios.yml). Los tres guardan el informe de cobertura.
 
 Después, el flujo [`preview`](../../../tecnologia/app/.eas/workflows/preview.yml) de EAS calcula el
 fingerprint nativo: si ya hay una APK con ese fingerprint, publica una actualización; si no, compila
 una APK nueva. Lo que cambia la app se prueba después en el celular de prueba.
+
+Dos pruebas más se corren a mano, porque necesitan un celular real o gastan recursos de Google Cloud:
+
+- **Maestro** recorre la APK preview en un celular Android conectado por USB, como lo haría una persona: toca,
+  escribe, activa el modo avión y lee la pantalla [2]. Los flujos están en
+  [`tecnologia/app/.maestro/`](../../../tecnologia/app/.maestro/).
+- **k6** simula 2 000 personas que sincronizan su día y piden la luz a la vez, contra Firestore y una copia del
+  servicio con el proveedor de luz falso, con umbrales de fallos y de tiempo [3]. El script y los pasos, de crear
+  las cuentas de prueba a borrarlas, están en [`tecnologia/carga/`](../../../tecnologia/carga/).
+
+Las cifras de la última medición, la cobertura incluida, están en
+[resultados de las pruebas](../../05-validacion/resultados-de-las-pruebas.md).
 
 ## Principios y patrones que se verifican
 
@@ -45,15 +57,15 @@ una APK nueva. Lo que cambia la app se prueba después en el celular de prueba.
 - **Observer.** El doble de `LocalDb` avisa a quien observa en cada cambio; `goOnline()` simula la
   vuelta de la red y `rejectNext()`, un rechazo de las reglas.
 
-Que la app conserve los datos al cerrarse y que Firestore sincronice al volver la red no lo prueba
-un doble: se revisa en el celular de prueba.
+Que Firestore sincronice al volver la red no lo prueba un doble: lo comprueba Maestro en el celular. Que la app
+conserve los datos al cerrarse se revisó en el celular de prueba.
 
 ## Qué cubre cada atributo
 
 **Disponibilidad (AC01, EQ-01; RNF-13, RNF-14).** Jest simula escrituras pendientes, aceptadas y
 rechazadas, y comprueba los seis estados del guardado y el borrador del día
-(`day-store.test.ts`, `use-daily-log.test.tsx`). En el celular de prueba se guarda un día en modo
-avión, la barra dice «Guardado en el celular · se sube con conexión» y, al volver la red, «Subido».
+(`day-store.test.ts`, `use-daily-log.test.tsx`). En el celular, el flujo `registrar-dia` de Maestro guarda un día
+en modo avión y comprueba que la barra dice «Guardado en el celular · se sube con conexión» y, al volver la red, «Subido».
 
 **Seguridad (AC02, EQ-02; RNF-02, RNF-03, RNF-05, RNF-08).** El emulador intenta leer y escribir
 `patients/{uid}` y `photos/{uid}/` con otra cuenta o sin sesión, escribir `app-config` o
@@ -71,8 +83,9 @@ al tipo o la familia afectados, una vez por celular (`app-update.test.tsx`). Que
 comprobó en el celular de prueba. Que el contenido clínico sea correcto lo revisa el comité de
 especialistas, con el paquete de contenido, en una versión posterior.
 
-**Rendimiento (AC04, EQ-04; RNF-16).** En la primera versión los tiempos se revisan a mano en el
-celular de prueba, en modo avión. Los tiempos de Jest no miden la rapidez de la app.
+**Rendimiento (AC04, EQ-04, EQ-08; RNF-16).** El flujo `tarjeta-urgencias` de Maestro abre la tarjeta en
+modo avión. En la primera versión los tiempos se revisan a mano en el celular de prueba; los de Jest no miden la
+rapidez de la app. La capacidad la mide k6: con 2 000 usuarios a la vez, 0 % de fallos y un percentil 95 de 20,6 ms.
 
 **Capacidad de interacción (AC05, EQ-05; RNF-19, RNF-20).** React Native Testing Library prueba
 confirmar y cancelar la llamada de emergencia (`emergency-card-screen.test.tsx`); en las pruebas, el
@@ -103,19 +116,19 @@ de una celda (`light/cache.test.ts`).
 
 Estas comprobaciones no están en la primera versión:
 
-- medir los tiempos con Android Studio Profiler o Perfetto en un celular de gama baja de referencia [1];
-- la prueba de carga de EQ-08 con k6, hasta 2 000 usuarios a la vez, con el proveedor de luz falso [2];
-- capturar el tráfico de una versión de prueba con mitmproxy [3];
-- vigilar el servicio con Cloud Monitoring, sin datos personales [4];
+- medir los tiempos con Android Studio Profiler o Perfetto en un celular de gama baja de referencia [4];
+- capturar el tráfico de una versión de prueba con mitmproxy [5];
+- vigilar el servicio con Cloud Monitoring, sin datos personales [6];
 - recuperar Firestore a un instante anterior (PITR) y ensayar la restauración dos veces al año, sin
-  devolver datos que la persona borró ni fotos cuyo permiso retiró [5];
+  devolver datos que la persona borró ni fotos cuyo permiso retiró [7];
 - la revisión con TalkBack y las pruebas con pacientes.
 
 ## Fuentes técnicas
 
-1. Android Developers. [Trazas y herramientas de rendimiento](https://developer.android.com/topic/performance/tracing).
-2. Grafana. [Umbrales de k6](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
-3. mitmproxy. [Captura e inspección de tráfico](https://docs.mitmproxy.org/stable/).
-4. Google Cloud. [Monitoreo sintético](https://docs.cloud.google.com/monitoring/uptime-checks/introduction).
-5. Firebase. [Recuperación a un instante anterior](https://firebase.google.com/docs/firestore/pitr).
-6. Firebase. [Pruebas de reglas de Firestore](https://firebase.google.com/docs/firestore/security/test-rules-emulator).
+1. Firebase. [Pruebas de reglas de Firestore](https://firebase.google.com/docs/firestore/security/test-rules-emulator).
+2. Maestro. [Documentación de Maestro](https://docs.maestro.dev/).
+3. Grafana. [Umbrales de k6](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
+4. Android Developers. [Trazas y herramientas de rendimiento](https://developer.android.com/topic/performance/tracing).
+5. mitmproxy. [Captura e inspección de tráfico](https://docs.mitmproxy.org/stable/).
+6. Google Cloud. [Monitoreo sintético](https://docs.cloud.google.com/monitoring/uptime-checks/introduction).
+7. Firebase. [Recuperación a un instante anterior](https://firebase.google.com/docs/firestore/pitr).

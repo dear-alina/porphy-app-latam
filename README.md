@@ -46,16 +46,21 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
 - [`docs/02-arquitectura-software/`](docs/02-arquitectura-software/): cómo se organiza el sistema a grandes rasgos.
 - [`docs/03-diseño-de-software/`](docs/03-diseño-de-software/): el diseño de los módulos y de cada pantalla, y la verificación de calidad.
 - [`docs/04-modelo-c4/`](docs/04-modelo-c4/): los diagramas de arquitectura, del más general al más detallado.
+- [`docs/05-validacion/`](docs/05-validacion/): los resultados de las pruebas: la cobertura, los flujos de Maestro en un
+  celular real y la prueba de carga con k6 para 2 000 personas a la vez, con sus reportes.
 - [`tecnologia/app/`](tecnologia/app/): la app Android, hecha con Expo y organizada con MVVM por
   funcionalidades. Tiene el acceso con Google o con un enlace por correo, el alta, el registro diario con sus
   lesiones de la piel, Cuidados con los tratamientos y sus avisos, la tarjeta de urgencias, la exportación del
   registro, la luz del día, la consulta de fármacos, Mi porfiria con sus vídeos, la Comunidad, el Perfil con la
   copia y las fotos en la nube, el widget y la actualización obligatoria. Funciona sin conexión.
+  Sus pruebas de punta a punta con Maestro están en [`tecnologia/app/.maestro/`](tecnologia/app/.maestro/).
 - [`tecnologia/firebase/`](tecnologia/firebase/): las reglas de Firestore y de Cloud Storage, con sus pruebas en
   el emulador, y el sitio de Firebase Hosting: la página de PorphyApp en [porphyapp.lat](https://porphyapp.lat), con la
   descarga de la APK y la API en Swagger, la página del enlace de acceso y los vídeos.
 - [`tecnologia/servicios/`](tecnologia/servicios/): el servicio de PorphyApp en Cloud Run, que da la luz del día,
   borra la cuenta y cierra la sesión en otros celulares.
+- [`tecnologia/carga/`](tecnologia/carga/): la prueba de carga con k6 contra Firestore y el servicio, y los pasos
+  para repetirla.
 - [`openspec/`](openspec/): las especificaciones vigentes de lo implementado y los cambios ya archivados.
 - [`.github/workflows/`](.github/workflows/): la verificación de la app, de las reglas y del servicio en GitHub
   Actions, en cada push a `main`.

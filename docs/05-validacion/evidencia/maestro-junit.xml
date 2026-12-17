@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="celular de prueba" tests="5" failures="0" time="227.056" timestamp="2026-12-16T23:20:17">
+    <testcase id="inicio" name="inicio" classname="inicio" file=".maestro\inicio.yaml" time="16.22" timestamp="2026-12-16T23:20:17" status="SUCCESS">
+      <properties>
+        <property name="tags" value="sesion"/>
+      </properties>
+    </testcase>
+    <testcase id="registrar-dia" name="registrar-dia" classname="registrar-dia" file=".maestro\registrar-dia.yaml" time="112.657" timestamp="2026-12-16T23:20:34" status="SUCCESS">
+      <properties>
+        <property name="tags" value="sesion, sin-conexion"/>
+      </properties>
+    </testcase>
+    <testcase id="tarjeta-urgencias" name="tarjeta-urgencias" classname="tarjeta-urgencias" file=".maestro\tarjeta-urgencias.yaml" time="32.295" timestamp="2026-12-16T23:22:26" status="SUCCESS">
+      <properties>
+        <property name="tags" value="sesion, sin-conexion"/>
+      </properties>
+    </testcase>
+    <testcase id="consultar-farmaco" name="consultar-farmaco" classname="consultar-farmaco" file=".maestro\consultar-farmaco.yaml" time="47.782" timestamp="2026-12-16T23:22:59" status="SUCCESS">
+      <properties>
+        <property name="tags" value="sesion"/>
+      </properties>
+    </testcase>
+    <testcase id="cuidados" name="cuidados" classname="cuidados" file=".maestro\cuidados.yaml" time="17.999" timestamp="2026-12-16T23:23:46" status="SUCCESS">
+      <properties>
+        <property name="tags" value="sesion"/>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>

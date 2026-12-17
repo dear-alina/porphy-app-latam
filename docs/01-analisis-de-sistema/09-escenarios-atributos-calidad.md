@@ -10,7 +10,7 @@
 | **Condición** | El celular no tiene cobertura, o el servicio de PorphyApp no responde. |
 | **Respuesta esperada** | La app funciona con lo que guarda el celular y, con la copia en la nube activa, sincroniza sola cuando vuelve la red, sin perder ni duplicar nada. |
 | **Medida** | Con la copia en la nube activa, todo lo anotado sin conexión llega al servidor al volver la red, sin duplicados, y el estado del guardado nunca dice «Subido» antes de que el servidor lo acepte. La meta de disponibilidad del servicio (99,5 % del mes) y la recuperación ante un desastre son de una versión posterior. |
-| **Verificación** | Jest, con el almacén en memoria, simula escrituras pendientes, aceptadas y rechazadas (`day-store.test.ts`, `save-status.ts`). En el celular de prueba se guardó un día en modo avión, la barra dijo «Guardado en el celular · se sube con conexión» y, al volver la red, «Subido». |
+| **Verificación** | Jest, con el almacén en memoria, simula escrituras pendientes, aceptadas y rechazadas (`day-store.test.ts`, `save-status.ts`). En un celular real, el flujo `registrar-dia` de Maestro guarda un día en modo avión, comprueba que la barra dice «Guardado en el celular · se sube con conexión» y, al volver la red, «Subido» ([resultados](../05-validacion/resultados-de-las-pruebas.md)). |
 | **Estado** | Cumplido en la primera versión. |
 
 ## EQ-02. Seguridad: datos que no salen sin permiso
@@ -49,8 +49,8 @@
 | **Condición** | El celular no tiene cobertura. |
 | **Respuesta esperada** | Se abre la tarjeta completa con lo que guarda el celular, sin esperar a la red. |
 | **Medida** | La meta es que la tarjeta aparezca en 1,5 segundos o menos y que abrir y guardar el registro del día tarde menos de un segundo. |
-| **Verificación** | La tarjeta se arma con una función pura sobre los datos del celular (`card-rows.ts`). En el celular de prueba, en modo avión, se revisa a mano. Medir los tiempos con una herramienta en un celular de gama baja de referencia es de una versión posterior. |
-| **Estado** | Revisado a mano en el celular de prueba. |
+| **Verificación** | La tarjeta se arma con una función pura sobre los datos del celular (`card-rows.ts`). En un celular real, el flujo `tarjeta-urgencias` de Maestro abre la tarjeta en modo avión ([resultados](../05-validacion/resultados-de-las-pruebas.md)); los tiempos se revisan a mano. Medir los tiempos con una herramienta en un celular de gama baja de referencia es de una versión posterior. |
+| **Estado** | La tarjeta abre sin conexión, comprobado con Maestro; los tiempos, revisados a mano en el celular de prueba. |
 
 ## EQ-05. Capacidad de interacción: usar la app en un mal día
 
@@ -91,7 +91,7 @@
 | **Verificación** | Ejecutar las pruebas automáticas y el linter en cada cambio. |
 | **Estado** | `npm run verify` (tipos, linter y pruebas) es obligatorio antes de cada push y se repite en GitHub Actions. |
 
-## EQ-08. Rendimiento: 2 000 personas a la vez (versión posterior)
+## EQ-08. Rendimiento: 2 000 personas a la vez
 
 | Elemento | Descripción |
 |---|---|
@@ -101,8 +101,8 @@
 | **Condición** | Servicios desplegados en el proyecto `porphyapp-latam` de Google Cloud, con las reglas de seguridad activas y sin datos reales. |
 | **Respuesta esperada** | Firestore acepta cada escritura de su dueño y rechaza las ajenas; el servicio de PorphyApp escala solo y responde la luz desde su caché sin saturar al proveedor. |
 | **Medida** | Con una rampa hasta 2 000 usuarios virtuales concurrentes, menos del 1 % de errores y el percentil 95 por debajo de 1 segundo, tanto al guardar el día como al consultar la luz. |
-| **Verificación** | Prueba de carga con k6 contra la API de Firestore, con sesiones de prueba, y contra el servicio, con el proveedor de luz sustituido por el falso (`LIGHT_PROVIDER=fake`). |
-| **Estado** | Versión posterior. En la primera versión, el servicio guarda la luz de cada celda 15 minutos y une los pedidos simultáneos de una celda en una sola consulta. |
+| **Verificación** | Prueba de carga con k6 (`tecnologia/carga/prueba.js`) contra la API REST de Firestore, con 2 000 cuentas de prueba, y contra una copia del servicio con el proveedor de luz falso (`LIGHT_PROVIDER=fake`). Mide Firestore, sus reglas y el servicio, no el SDK de cada celular. |
+| **Estado** | Cumplido el 16-12-2026: con 2 000 usuarios a la vez, 0 % de pedidos fallidos, percentil 95 de 20,6 ms y ninguna escritura ajena aceptada ([resultados](../05-validacion/resultados-de-las-pruebas.md)). |
 
 ## Resumen de escenarios
 
@@ -115,4 +115,4 @@
 | EQ-05 | Capacidad de interacción | Que la app se pueda usar con letra grande y sin errores en la emergencia. |
 | EQ-06 | Flexibilidad | Que se pueda abrir un país sin tocar las pantallas. |
 | EQ-07 | Mantenibilidad | Que los cambios se hagan sin afectar otras partes. |
-| EQ-08 | Rendimiento | Que 2 000 personas a la vez guarden su día y consulten la luz sin errores (versión posterior). |
+| EQ-08 | Rendimiento | Que 2 000 personas a la vez guarden su día y consulten la luz sin errores. |
