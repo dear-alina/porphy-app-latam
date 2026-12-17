@@ -52,7 +52,7 @@ Dónde se ejecuta cada contenedor está en [Despliegue](Despliegue.md).
 | **Firestore** | Base `(default)`, edición Standard, con reglas de seguridad | Guardar los datos de quien activó la copia en la nube (`patients/{uid}`), las inscripciones (`event-signups`), las opiniones (`feedback`), la configuración (`app-config/current`) y las correcciones (`corrections`) (ADR-003) | Datos de salud, cifrados en reposo |
 | **Cloud Storage** | Bucket de Firebase, con reglas de seguridad | Guardar las fotos de la piel, solo con consentimiento (ADR-010) | Fotos cifradas en el celular antes de subir, en `photos/{uid}/` |
 | **Servicio de PorphyApp** | Cloud Run, Node 24, Express | La luz del día, borrar la cuenta y cerrar la sesión en otros celulares (ADR-008) | Ninguno propio; la luz de cada celda, 15 minutos en memoria |
-| **Firebase Hosting** | Sitio estático | Publicar la página del enlace de acceso, `/.well-known/assetlinks.json` y los vídeos de cada tipo (`/contenido/videos`) | Ninguno de la persona |
+| **Firebase Hosting** | Sitio estático | Publicar la página de PorphyApp en `porphyapp.lat`, con el QR y la descarga de la APK (`/descargar`), el contrato de la API en Swagger (`/api/`) y el paso de `/v1/**` al servicio de PorphyApp. También la página del enlace de acceso, `/.well-known/assetlinks.json` y los vídeos de cada tipo (`/contenido/videos`) | Ninguno de la persona |
 
 ---
 
@@ -71,7 +71,9 @@ Dónde se ejecuta cada contenedor está en [Despliegue](Despliegue.md).
 | App móvil ↔ Widget del registro | — | La app actualiza el estado de hoy; el widget abre el registro | API nativa |
 | App móvil | Firestore | Con la copia en la nube, sincroniza al volver la red | SDK de Firestore (HTTPS) |
 | App móvil | Firestore | Envía inscripciones y opiniones; lee configuración y correcciones (ADR-009) | REST, HTTPS |
+| Paciente | Firebase Hosting | Abre la página de PorphyApp y descarga la APK | HTTPS |
 | App móvil | Firebase Hosting | Reproduce los vídeos | HTTPS |
+| Firebase Hosting | Servicio de PorphyApp | Pasa las llamadas de `/v1/**` | HTTPS |
 | App móvil | Servicio de PorphyApp | Pide la luz, borrar la cuenta o cerrar otro celular | HTTPS, token de la sesión |
 | App móvil | Cloud Storage | Sube y baja fotos cifradas, solo con consentimiento | SDK de Storage |
 | App móvil | Servicio de identidad | Inicia sesión y renueva el token | SDK de Auth |

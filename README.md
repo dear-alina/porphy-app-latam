@@ -52,7 +52,8 @@ paso, cómo se construye a partir de él la arquitectura de la app, respetando e
   registro, la luz del día, la consulta de fármacos, Mi porfiria con sus vídeos, la Comunidad, el Perfil con la
   copia y las fotos en la nube, el widget y la actualización obligatoria. Funciona sin conexión.
 - [`tecnologia/firebase/`](tecnologia/firebase/): las reglas de Firestore y de Cloud Storage, con sus pruebas en
-  el emulador, y el sitio de Firebase Hosting con la página del enlace de acceso y los vídeos.
+  el emulador, y el sitio de Firebase Hosting: la página de PorphyApp en [porphyapp.lat](https://porphyapp.lat), con la
+  descarga de la APK y la API en Swagger, la página del enlace de acceso y los vídeos.
 - [`tecnologia/servicios/`](tecnologia/servicios/): el servicio de PorphyApp en Cloud Run, que da la luz del día,
   borra la cuenta y cierra la sesión en otros celulares.
 - [`openspec/`](openspec/): las especificaciones vigentes de lo implementado y los cambios ya archivados.

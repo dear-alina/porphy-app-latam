@@ -2,10 +2,32 @@
   "hosting": {
     "public": "public",
     "ignore": ["firebase.json", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/descargar", "destination": "/apk/porphyapp.apk", "type": 302 }
+    ],
+    "rewrites": [
+      { "source": "/v1/**", "run": { "serviceId": "luz", "region": "southamerica-west1" } }
+    ],
     "headers": [
       {
         "source": "/.well-known/assetlinks.json",
         "headers": [{ "key": "Content-Type", "value": "application/json" }]
+      },
+      {
+        "source": "/apk/*.apk",
+        "headers": [
+          { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+          { "key": "Content-Disposition", "value": "attachment; filename=\"porphyapp.apk\"" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/contenido/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      },
+      {
+        "source": "/",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }]
       }
     ]
   },

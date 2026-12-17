@@ -7,3 +7,6 @@ public/contenido/videos/
 
 # Reportes de cobertura
 coverage/
+
+# APK de la página de descarga: se baja de EAS antes de publicar Hosting.
+public/apk/

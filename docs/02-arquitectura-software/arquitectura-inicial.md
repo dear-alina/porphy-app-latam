@@ -31,7 +31,8 @@ En **Google Cloud** hay un proyecto, `porphyapp-latam`, en la región `southamer
 - **El servicio de PorphyApp**, en Cloud Run, hace lo que el celular no puede hacer solo: pedir la luz
   del día sin dejar ver la IP del celular (ADR-005), y borrar la cuenta y cerrar la sesión de otros
   celulares con el Admin SDK (ADR-008).
-- **Firebase Hosting** sirve la página del enlace de acceso y los vídeos.
+- **Firebase Hosting** sirve la página de PorphyApp en `porphyapp.lat`, con la descarga de la APK y la API en
+  Swagger, además de la página del enlace de acceso y los vídeos.
 
 Si la persona activó la copia en la nube, la caché de Firestore sincroniza directo con
 `patients/{uid}` cuando vuelve la red: las escrituras no pasan por el servicio. Sin la copia, la red
