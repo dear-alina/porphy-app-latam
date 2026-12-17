@@ -2,41 +2,23 @@
 
 ## Descripción
 
-PorphyApp acompaña a las personas con porfiria en su día a día. Les ayuda a identificarse en una
-emergencia, a llevar un registro de cómo se sienten, a encontrar información fiable sobre su tipo
-de porfiria y a sentirse parte de una comunidad.
+PorphyApp es una aplicación diseñada para acompañar a las personas con porfiria en su vida cotidiana y facilitar el acceso a información relevante sobre su condición. Permite registrar síntomas, consultar información relacionada con su tipo de porfiria y disponer de una tarjeta de emergencia con datos médicos esenciales, incluso sin conexión a internet. Además, busca fortalecer el vínculo entre pacientes, familiares y su comunidad.
 
-No diagnostica, no interpreta síntomas y no recomienda tratamientos.
+PorphyApp es una herramienta de apoyo y organización de información. No realiza diagnósticos, no interpreta síntomas ni recomienda tratamientos.
 
 ## Caso de estudio
 
-La **_porfiria_** es una enfermedad rara que no avisa. Quien la tiene puede pasar semanas estable y,
-de pronto, sufrir una crisis que deja secuelas si no se atiende a tiempo y bien. Se estima que
-afecta a cerca de 1 de cada 25.000 personas, tanto en Estados Unidos como en Argentina, el país de
-donde salen casi todos los datos de Latinoamérica; aplicado a la región, serían unas 30.000
-personas ([StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK537178/);
-[Agnese, 2019](https://biomed.uninet.edu/2019/n2/agnese.html)).
+La **porfiria** es un grupo de enfermedades raras que pueden provocar crisis agudas y complicaciones importantes si no reciben una atención adecuada y oportuna. Se estima que afecta aproximadamente a 1 de cada 25 000 personas. Tomando como referencia esta prevalencia y las estimaciones disponibles para la región, se calcula que alrededor de 30 000 personas podrían vivir con porfiria en Latinoamérica ([StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK537178/); [Agnese, 2019](https://biomed.uninet.edu/2019/n2/agnese.html)).
 
-Esas personas no están solas. UPA Latinoamérica, a través de [porfiria.lat](https://porfiria.lat),
-ya reúne a pacientes, familias y especialistas de la región en una comunidad viva: se encuentran,
-comparten lo que viven y se cuidan entre sí. Es esa misma comunidad la que ha contado qué necesita
-de una app, y sus testimonios son la base de los requisitos de esta documentación. PorphyApp no
-llega a buscar a sus usuarios: nace dentro de un grupo que ya la espera, que conoce de primera mano
-el problema y que tiene en UPA un canal directo para recibirla, probarla y hacerla crecer.
+En Latinoamérica, UPA Latinoamérica, a través de [porfiria.lat](https://porfiria.lat), reúne a pacientes, familiares y especialistas que comparten experiencias, información y apoyo. Esta comunidad constituye el punto de partida del proyecto: sus necesidades y testimonios permiten comprender las dificultades que enfrentan los pacientes e identificar los requisitos de la aplicación. PorphyApp busca responder a esas necesidades desde una comunidad que ya existe y que puede participar en su validación y evolución.
 
-Lo que la comunidad no puede resolver por sí sola es el seguimiento. Entre una consulta y la
-siguiente nadie registra cómo evoluciona la persona, y lo poco que se sabe queda repartido entre
-informes, recetas, análisis y su propia memoria. Ese vacío pesa sobre todo en el momento más
-delicado. Cuando llega una crisis, la persona suele estar ante un equipo médico que no conoce su
-caso, y a veces ni la enfermedad. Tiene que explicar qué tipo de porfiria tiene, qué la protege y
-qué la pone en riesgo, y reconstruir qué pudo desencadenar el ataque, justo cuando menos fuerzas
-tiene para hacerlo.
+Una de las principales dificultades identificadas es la falta de continuidad en el seguimiento de los pacientes. Entre consultas médicas, la evolución de los síntomas, los tratamientos y otros datos relevantes suelen quedar dispersos entre documentos, recetas, resultados de análisis y recuerdos del propio paciente.
 
-PorphyApp parte de esa necesidad: reunir en un solo lugar, siempre a mano, la información que
-permite a cualquier médico entender de inmediato la condición de la persona, y acompañarla en su día a
-día para que el registro sea continuo y no dependa de recordar. Este es el problema que se toma como
-caso de estudio para el curso de Arquitectura de Software (IS488), y la documentación que sigue explica, paso a
-paso, cómo se construye a partir de él la arquitectura de la app, respetando el ciclo de vida de desarrollo de software.
+Esta situación se vuelve especialmente crítica durante una emergencia. El paciente puede ser atendido por personal médico que desconoce su historial e incluso tiene poco conocimiento sobre la porfiria. En ese momento, comunicar el tipo de porfiria, los factores de riesgo, los medicamentos que debe evitar y otros antecedentes relevantes puede resultar difícil, especialmente durante una crisis.
+
+Frente a este escenario, **PorphyApp busca centralizar la información del paciente y facilitar su acceso cuando más se necesita**, además de ofrecer un registro continuo de síntomas y tratamientos que no dependa únicamente de la memoria del usuario.
+
+Este problema constituye el caso de estudio del curso de **Arquitectura de Software (IS488)**. A partir de las necesidades identificadas, la documentación desarrolla progresivamente el análisis, diseño y construcción de la arquitectura de PorphyApp, siguiendo las etapas del ciclo de vida del desarrollo de software.
 
 ## Qué hay en cada carpeta
 
